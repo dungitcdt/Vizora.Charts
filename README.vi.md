@@ -1,10 +1,23 @@
 # Vizora.Charts 1.5.0
 
-[English](README.md) · **Tiếng Việt**
+[English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
-Thư viện biểu đồ Cartesian, Pie và Doughnut cho WinForms và WPF trên .NET Framework 4.8. Hai nền tảng dùng chung Core, không cần package đồ họa ngoài.
+Thư viện biểu đồ Cartesian, Radar, Pie, Doughnut và Gauge cho WinForms và WPF trên .NET Framework 4.8. Hai nền tảng dùng chung Core, không cần package đồ họa ngoài.
 
 ![Hiệu ứng hiển thị và đổi dữ liệu của Vizora.Charts](Motion.gif)
+
+## Thư viện hình ảnh
+
+Các ảnh dưới đây được kết xuất bằng WPF. Cả hai demo WinForms và WPF đều có đủ bốn mẫu. Bấm vào ảnh để xem kích thước đầy đủ.
+
+| Biểu đồ | Ảnh tĩnh | Hiển thị lần đầu và đổi dữ liệu |
+| --- | --- | --- |
+| **Radar** | [![So sánh sáu kỹ năng của hai nhóm](docs/images/radar.png)](docs/images/radar.png) | [![Chuyển động của biểu đồ Radar](docs/images/radar.gif)](docs/images/radar.gif) |
+| **Biểu đồ nến** | [![Giá mở, cao nhất, thấp nhất và đóng theo ngày](docs/images/candlestick.png)](docs/images/candlestick.png) | [![Chuyển động của biểu đồ Biểu đồ nến](docs/images/candlestick.gif)](docs/images/candlestick.gif) |
+| **Gauge nhiều giá trị** | [![Ba vòng đồng tâm ở mức 30, 50 và 70 trên thang 100](docs/images/multiple-values-gauge.png)](docs/images/multiple-values-gauge.png) | [![Chuyển động của biểu đồ Gauge nhiều giá trị](docs/images/multiple-values-gauge.gif)](docs/images/multiple-values-gauge.gif) |
+| **Pie có nhãn bên ngoài** | [![Tỷ lệ đơn hàng theo vùng với đường nối đến các lát nhỏ](docs/images/pie-outside.png)](docs/images/pie-outside.png) | [![Chuyển động của biểu đồ Pie có nhãn bên ngoài](docs/images/pie-outside.gif)](docs/images/pie-outside.gif) |
+
+Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ chọn **Đường nối** để giữ nhãn bên ngoài và ẩn các đường nối.
 
 ## Cài từ gói NuGet cục bộ
 

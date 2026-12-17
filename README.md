@@ -1,6 +1,6 @@
 # Vizora.Charts
 
-**English** · [Tiếng Việt](README.vi.md) · [WinForms](#winforms) · [WPF](#wpf) · [Animation](#animation) · [MIT license](LICENSE)
+**English** · [Tiếng Việt](README.vi.md) · [WinForms](#winforms) · [WPF](#wpf) · [Chart gallery](#chart-gallery) · [Animation](#animation) · [MIT license](LICENSE)
 
 Build interactive charts for **WinForms and WPF on .NET Framework 4.8**. Both controls use the same C# model, so you can share data, formatting, and custom series across desktop applications.
 
@@ -14,6 +14,8 @@ The chart above compares six months of sales against a target. [Create the model
 | Comparisons and composition | `ColumnSeries`, `BarSeries` with grouped, stacked, or 100% stacked values |
 | Relationships between values | `ScatterSeries`, `BubbleSeries` |
 | Profiles across a common scale | `RadarSeries` |
+| Daily price ranges | `CandlestickSeries` |
+| Multiple values on a shared scale | `GaugeSeries` |
 | Shares of a total | `PieSeries`, `DoughnutSeries` |
 
 ## Try the demos
@@ -41,6 +43,19 @@ Both demos open with **Column + Line**. Use the dropdown to explore 28 examples,
 | **Tối** | Switch between light and dark themes |
 
 ![Columns growing, a target line drawing from left to right, and doughnut slices sweeping into view](Motion.gif)
+
+## Chart gallery
+
+These previews use the WPF renderer. All four examples are available in both desktop demos. Select any image to see it at full size.
+
+| Chart | Still image | Entrance and data update |
+| --- | --- | --- |
+| **Radar** | [![Two teams compared across six skills](docs/images/radar.png)](docs/images/radar.png) | [![Animation of Radar](docs/images/radar.gif)](docs/images/radar.gif) |
+| **Candlestick** | [![Daily opening, high, low and closing prices](docs/images/candlestick.png)](docs/images/candlestick.png) | [![Animation of Candlestick](docs/images/candlestick.gif)](docs/images/candlestick.gif) |
+| **Multiple values gauge** | [![Three concentric rings at 30, 50 and 70 out of 100](docs/images/multiple-values-gauge.png)](docs/images/multiple-values-gauge.png) | [![Animation of Multiple values gauge](docs/images/multiple-values-gauge.gif)](docs/images/multiple-values-gauge.gif) |
+| **Pie with outside labels** | [![Regional order shares with leader lines to small slices](docs/images/pie-outside.png)](docs/images/pie-outside.png) | [![Animation of Pie with outside labels](docs/images/pie-outside.gif)](docs/images/pie-outside.gif) |
+
+In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối** (leader lines). Clear **Đường nối** to keep the labels outside without connectors.
 
 ## Add Vizora.Charts to your app
 
