@@ -29,12 +29,13 @@ internal sealed class Probe : IPolygonCanvas, IHoverCanvas
         Polygons.Add(vertices.ToArray());
         Opacity = opacity;
     }
-    public int Segments, Bars;
+    public int Segments, Bars, Lines;
     public BarGeometry Last;
     public double Measure(string text, double size, bool bold) => size * text.Length / 2;
     public void Text(string text, double x, double y, double size, int color, bool bold) => Labels.Add(text);
     public void Line(double x1, double y1, double x2, double y2, int color, double width)
     {
+        Lines++;
         if (width > 1) Segments++;
     }
     public void Fill(double x, double y, double width, double height, double radius, int color)
@@ -73,6 +74,8 @@ internal static partial class Program
             if (args.Contains("--hover-preview")) { HoverPreview(); return 0; }
             if (args.Contains("--motion-preview")) { MotionPreview(); return 0; }
             if (args.Contains("--motion-hosts")) { TestMotionHosts(); return 0; }
+            TestRadar();
+            TestCandlesAndRings();
             TestLegends();
             TestMotion();
             TestHover();
@@ -82,7 +85,7 @@ internal static partial class Program
             TestCircular();
             var chart = new ChartModel();
             var renderer = new ChartRenderer();
-            int changes = 0;
+            var changes = 0;
             chart.Changed += (_, _) => changes++;
             Gallery.Update(chart, 4, 0);
             var probe = new Probe();
@@ -106,22 +109,22 @@ internal static partial class Program
 
             using var forms = new MouseChart { Model = chart };
             var wpf = new Wpf.ChartControl { Model = chart };
-            for (int mode = 0; mode < Gallery.Modes.Length; mode++)
+            for (var mode = 0; mode < Gallery.Modes.Length; mode++)
             {
                 Gallery.Update(chart, mode, 0);
                 probe = new Probe();
                 renderer.Draw(probe, chart, 900, 450);
                 if (mode < 3) Check(probe.Bars == new[] { 0, 24, 12 }[mode] &&
                     probe.Segments == new[] { 22, 0, 11 }[mode], "geometry " + mode);
-                int width = mode % 2 == 0 ? 920 : 620;
-                bool circular = mode >= Gallery.FirstCircularMode && mode < Gallery.FirstInteractiveMode;
+                var width = mode % 2 == 0 ? 920 : 620;
+                var circular = mode >= Gallery.FirstCircularMode && mode < Gallery.FirstInteractiveMode;
                 if (circular)
                 {
                     probe = new Probe();
                     renderer.Draw(probe, chart, width, 440);
                 }
                 using var graphics = forms.CreateGraphics();
-                double scale = graphics.DpiX / 96.0;
+                var scale = graphics.DpiX / 96.0;
                 forms.Size = new System.Drawing.Size((int)Math.Round(width * scale), (int)Math.Round(440 * scale));
                 using var bitmap = new System.Drawing.Bitmap(forms.Width, forms.Height);
                 bitmap.SetResolution(graphics.DpiX, graphics.DpiY);
@@ -142,11 +145,11 @@ internal static partial class Program
                     // Look for a translucent blue area, excluding the opaque blue outline and legend.
                     bool IsBand(int r, int g, int b) => r > 180 && b - r > 22 && g > r;
                     int wfCount = 0, wpfCount = 0;
-                    for (int y = 90; y < 398; y += 3)
-                    for (int x = 60; x < width - 22; x += 3)
+                    for (var y = 90; y < 398; y += 3)
+                    for (var x = 60; x < width - 22; x += 3)
                     {
                         var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
-                        int offset = (y * width + x) * 4;
+                        var offset = (y * width + x) * 4;
                         if (IsBand(c.R, c.G, c.B)) wfCount++;
                         if (IsBand(pixels[offset+2], pixels[offset+1], pixels[offset])) wpfCount++;
                     }
@@ -156,11 +159,11 @@ internal static partial class Program
                 if (mode >= 8 && mode < Gallery.FirstCircularMode)
                 {
                     int gdi = 0, media = 0;
-                    for (int y = 86; y < 398; y += 2)
-                    for (int x = 60; x < width - 22; x += 2)
+                    for (var y = 86; y < 398; y += 2)
+                    for (var x = 60; x < width - 22; x += 2)
                     {
                         var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
-                        int offset = (y * width + x) * 4;
+                        var offset = (y * width + x) * 4;
                         if (c.B - c.R > 30 || c.G - c.R > 30) gdi++;
                         if (pixels[offset] - pixels[offset+2] > 30 || pixels[offset+1] - pixels[offset+2] > 30) media++;
                     }
@@ -168,7 +171,7 @@ internal static partial class Program
                 }
                 if (mode == 2 || mode >= 6)
                 {
-                    string prefix = mode == 2 ? "" : mode >= Gallery.FirstInteractiveMode ? $"Interactive-{mode}-" : circular ? $"Circular-{mode}-"
+                    var prefix = mode == 2 ? "" : mode >= Gallery.FirstInteractiveMode ? $"Interactive-{mode}-" : circular ? $"Circular-{mode}-"
                         : mode >= 8 ? $"Cartesian-{mode}-" : $"RangeBand-{mode}-";
                     bitmap.Save(prefix + "WinForms.png", System.Drawing.Imaging.ImageFormat.Png);
                     var encoder = new PngBitmapEncoder();
@@ -180,8 +183,8 @@ internal static partial class Program
                     VerifyCircularHosts(mode, forms, wpf, probe, bitmap, scale, pixels, width);
             }
             Gallery.Update(chart, 2, 0);
-            double? original = chart.Series[0].Items[0].Y;
-            int before = changes;
+            var original = chart.Series[0].Items[0].Y;
+            var before = changes;
             Gallery.Update(chart, 2, 1);
             Check(changes == before + 1 && chart.Series[0].Items[0].Y != original, "update existing model");
             using var demo = new Samples.WinForms.DemoForm();
@@ -190,7 +193,7 @@ internal static partial class Program
                 window.Chart.Series.Last() is LineSeries, "both demos open with column and line");
             var selector = Descendants(demo).OfType<Forms.ComboBox>().Single(c => c.Name == "Mode");
             var wpfSelector = (System.Windows.Controls.ComboBox)window.FindName("Mode");
-            foreach (int index in Enumerable.Range(0, Gallery.Modes.Length))
+            foreach (var index in Enumerable.Range(0, Gallery.Modes.Length))
             {
                 selector.SelectedIndex = index;
                 wpfSelector.SelectedIndex = index;

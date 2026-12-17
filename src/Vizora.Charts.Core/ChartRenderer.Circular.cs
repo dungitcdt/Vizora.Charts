@@ -65,6 +65,12 @@ public sealed partial class ChartRenderer
             top = 52;
         }
 
+        if (series is GaugeSeries gauge)
+        {
+            DrawGauge(canvas, model, gauge, new BarGeometry(0, top, width, height - top - 12), Empty);
+            return;
+        }
+
         var indexes = new List<int>();
         double total = 0;
         for (var i = 0; i < series.Items.Count; i++)
@@ -117,6 +123,16 @@ public sealed partial class ChartRenderer
                 new LegendItem(s.Label, s.Color, s.Index, s == SelectedSlice)).ToArray());
         var bounds = layout.Remaining;
         var radius = Math.Min(bounds.Width, bounds.Height) / 2 - 14;
+        var outside = series.ShowLabels && series.LabelPosition == PieLabelPosition.Outside;
+        var labelSize = (canvas as IChartTextDefaults)?.FontSize ?? 13;
+
+        if (outside)
+        {
+            var labelWidth = Math.Min(bounds.Width * .25,
+                infos.Max(info => canvas.Measure(info.PercentageText, labelSize, true)));
+            radius = Math.Min(bounds.Width / 2 - labelWidth - 34, bounds.Height / 2 - labelSize - 18);
+        }
+
         if (radius < 18) return;
         double cx = bounds.X + bounds.Width / 2, cy = bounds.Y + bounds.Height / 2;
         var hole = radius * series.InnerRadiusRatio;
@@ -150,7 +166,15 @@ public sealed partial class ChartRenderer
                 canvas.Line(a.X, a.Y, b.X, b.Y, theme.Background, separator);
             }
 
-            if (series.ShowLabels) DrawPercentage(canvas, g, item.Info);
+            if (series.ShowLabels && !outside)
+            {
+                DrawPercentage(canvas, g, item.Info);
+            }
+        }
+
+        if (outside)
+        {
+            DrawOutsideLabels(canvas, bounds, radius, labelSize, series.ShowLeaderLines);
         }
 
         if (hole > 34)

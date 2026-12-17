@@ -1,4 +1,4 @@
-# Vizora.Charts 1.3.0
+# Vizora.Charts 1.5.0
 
 [English](README.md) · **Tiếng Việt**
 
@@ -8,10 +8,10 @@ Thư viện biểu đồ Cartesian, Pie và Doughnut cho WinForms và WPF trên 
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.3.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.5.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.3.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.5.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -28,7 +28,7 @@ dotnet build Vizora.Charts.sln -c Release
 
 Hai demo dùng chung Gallery.cs và cùng dữ liệu giả lập. Chọn chế độ ở đầu cửa sổ. Di chuột lên điểm hoặc cột, thay đổi kích thước và thử Đổi dữ liệu. Số lần bấm giống nhau cho cùng bộ số trên hai ứng dụng. Mẫu Line theo ngày để trống ngày 06/01 nhằm kiểm tra việc ngắt đường.
 
-Hai demo có 25 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
+Hai demo có 28 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
 
 ### Hiệu ứng hiển thị và cập nhật dữ liệu
 
@@ -50,6 +50,8 @@ Gán lại series.Items hoặc thay đổi tập hợp model.Series để cập 
 Hai khung hình tương thích được ghép theo thứ tự chuỗi và thứ tự hình vẽ. Nếu có cập nhật liên tiếp, hiệu ứng chuyển tiếp từ khung hình gần nhất. Khi đổi loại biểu đồ hoặc số hình vẽ không khớp, phần bị thay đổi dùng lại hiệu ứng xuất hiện. Trục và nhãn dùng thang giá trị mới ngay khi cập nhật. Đổi tiêu đề, giao diện hoặc kích thước không tự phát lại hiệu ứng.
 
 ### Chú thích (Legend)
+
+Mặc định, chú thích và nhãn trục X, Y, Y phụ dùng font của control. WinForms dùng `plot.Font`. WPF dùng `FontFamily`, `FontSize`, `FontWeight` và `FontStyle`. Cả hai có thể kế thừa font từ cửa sổ cha. Chỉ các thuộc tính được đặt riêng cho Legend mới ghi đè font chung. Gọi `model.Legend.ResetFont()` để khôi phục kế thừa, hoặc đặt `FontFamily = ""` hay `FontSize = 0` để khôi phục từng thuộc tính.
 
 Hai demo dùng chung `ChartModel.Legend`. Bật **Chú thích**, chọn vị trí, phông, cỡ chữ, đậm hoặc nghiêng. Bật **Mẫu riêng** để thử ký hiệu tùy chỉnh.
 
@@ -164,6 +166,60 @@ chartControl.ViewChanged += (_, _) =>
 Sau lần vẽ đầu, dùng Zoom(1.25), ZoomAt(1.25, x, y), Pan(dx, dy), ResetView(), SelectPointAt(x, y), ClearSelection() hoặc Execute(ChartCommand.Next). Tọa độ dùng DIP tính từ góc trái trên của control. Pan nhận độ dịch của nội dung. SelectedPoint trả về Series, Point gốc và Tooltip. WPF hỗ trợ binding một chiều SelectedPoint và SelectedSlice. Ví dụ Text="{Binding ElementName=Plot, Path=SelectedPoint.Tooltip, Mode=OneWay}".
 
 ChartTheme.Light và ChartTheme.Dark là các cấu hình có sẵn. Để tùy biến, tạo ChartTheme với màu nền, chữ, chữ phụ, lưới, đường cơ sở, vùng chọn và dãy màu chuỗi. Series.Color đặt trực tiếp được ưu tiên hơn màu mặc định. Pie và Doughnut có Colors riêng. Backend đồ họa tùy chỉnh nên triển khai IClipCanvas để giới hạn nét vẽ trong vùng biểu đồ khi phóng to.
+
+## Nến, Gauge và nhãn Pie
+
+Gán prices hoặc progress vào thuộc tính Model của control WinForms hoặc WPF. Mỗi nến nhận mốc thời gian hoặc danh mục, tiếp theo là giá mở, cao nhất, thấp nhất và đóng. GaugeSeries kế thừa PieSeries. Mỗi điểm tạo một vòng từ trong ra ngoài, tính độc lập theo Maximum.
+
+```csharp
+var prices = new ChartModel();
+prices.Series.Add(new CandlestickSeries
+{
+    Items = new[]
+    {
+        new ChartPoint("Mon", 100, 115, 98, 110),
+        new ChartPoint("Tue", 110, 112, 96, 102)
+    }
+});
+
+var progress = new ChartModel();
+progress.Series.Add(new GaugeSeries
+{
+    Maximum = 100,
+    Items = new[]
+    {
+        new ChartPoint("Vanesa", 30),
+        new ChartPoint("Charles", 50),
+        new ChartPoint("Ana", 70)
+    }
+});
+```
+
+Với PieSeries và DoughnutSeries, đặt `LabelPosition = PieLabelPosition.Outside` để đưa phần trăm ra ngoài. Đặt `ShowLeaderLines = false` để ẩn đường nối mà vẫn giữ nhãn. Mặc định nhãn nằm bên trong và đường nối được bật khi chuyển ra ngoài.
+
+## Radar
+
+Chọn **Radar · so sánh năng lực** ở cả hai demo. Mỗi trục là một tiêu chí, bắt đầu từ đỉnh trên cùng theo chiều kim đồng hồ. Rê chuột hoặc bấm một đỉnh để xem giá trị. Có thể dùng các phím mũi tên để chọn điểm.
+
+~~~csharp
+var model = new ChartModel { Title = "Team skills", RadarMaximum = 100 };
+model.Series.Add(new RadarSeries
+{
+    Name = "Team A",
+    StrokeWidth = 2,
+    FillOpacity = 48,
+    ShowMarkers = true,
+    Items = new[]
+    {
+        new ChartPoint("Engineering", 94), new ChartPoint("Communication", 60),
+        new ChartPoint("Creativity", 86), new ChartPoint("Teamwork", 65),
+        new ChartPoint("Planning", 72), new ChartPoint("Analysis", 90)
+    }
+});
+chartControl.Model = model;
+~~~
+
+Thêm một `RadarSeries` để so sánh nhiều nhóm. Biểu đồ cần ít nhất ba tiêu chí khác nhau. Tên tiêu chí xác định trục theo thứ tự xuất hiện đầu tiên và phải duy nhất trong mỗi chuỗi. Điểm thiếu hoặc null làm ngắt đường và bỏ tô vùng của chuỗi đó. Radar dùng chung thang đo từ 0, không nhận số âm, trục phụ hoặc ghép với loại biểu đồ khác. Để `RadarMaximum` bằng null để tự tính, hoặc đặt giới hạn dương bao phủ mọi giá trị. Dùng `FillOpacity = 0` để chỉ vẽ đường hoặc override `DrawRadar` để tùy biến. Radar giữ tâm cố định, không zoom hoặc kéo vùng nhìn.
 
 ## Pie và Doughnut
 
@@ -290,7 +346,7 @@ chartControl.Model = forecast;
 
 Chạy sau khi build Release, trên Windows có môi trường desktop. Kiểm thử trả mã 1 khi lỗi, ghi lại WinForms.png, Wpf.png, RangeBand-*.png, Cartesian-*.png và Circular-*.png trong thư mục hiện hành. Ảnh dùng cùng kích thước logic, số pixel có thể khác theo DPI.
 
-Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 25 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
+Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 28 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
 
 Với chuỗi Line dày hơn bốn điểm trên một DIP chiều rộng vùng vẽ, Core giữ điểm đầu, cuối, thấp nhất và cao nhất của từng nhóm cùng cột hiển thị theo thứ tự dữ liệu. Điểm null ngắt đường. Tooltip và bàn phím làm việc trên điểm gốc được giữ. Zoom để xem chi tiết hơn. Phần tô Area vẫn dùng đầy đủ đỉnh. Bản này hỗ trợ một vùng vẽ cho biểu đồ tròn hoặc Cartesian, một trục X và tối đa hai trục Y.
 

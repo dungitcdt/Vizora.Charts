@@ -11,6 +11,38 @@ namespace Vizora.Charts.Wpf;
 
 public partial class ChartControl : FrameworkElement
 {
+    private static DependencyProperty InheritFont(DependencyProperty property)
+        => property.AddOwner(typeof(ChartControl), new FrameworkPropertyMetadata(
+            property.GetMetadata(typeof(Control)).DefaultValue,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender,
+            (obj, _) => ((ChartControl)obj).motion.Invalidate()));
+
+    public static readonly DependencyProperty FontFamilyProperty = InheritFont(Control.FontFamilyProperty);
+    public static readonly DependencyProperty FontSizeProperty = InheritFont(Control.FontSizeProperty);
+    public static readonly DependencyProperty FontWeightProperty = InheritFont(Control.FontWeightProperty);
+    public static readonly DependencyProperty FontStyleProperty = InheritFont(Control.FontStyleProperty);
+
+    public FontFamily FontFamily
+    {
+        get => (FontFamily)GetValue(FontFamilyProperty);
+        set => SetValue(FontFamilyProperty, value);
+    }
+    public double FontSize
+    {
+        get => (double)GetValue(FontSizeProperty);
+        set => SetValue(FontSizeProperty, value);
+    }
+    public FontWeight FontWeight
+    {
+        get => (FontWeight)GetValue(FontWeightProperty);
+        set => SetValue(FontWeightProperty, value);
+    }
+    public FontStyle FontStyle
+    {
+        get => (FontStyle)GetValue(FontStyleProperty);
+        set => SetValue(FontStyleProperty, value);
+    }
+
     public static readonly DependencyProperty ModelProperty = DependencyProperty.Register(
         nameof(Model), typeof(ChartModel), typeof(ChartControl),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
@@ -96,7 +128,7 @@ public partial class ChartControl : FrameworkElement
         base.OnRender(dc);
         StopHover();
         dc.DrawRectangle(Brushes.White, null, new Rect(RenderSize));
-        PaintChart(new WpfCanvas(dc, VisualTreeHelper.GetDpi(this).PixelsPerDip), ActualWidth, ActualHeight);
+        PaintChart(new WpfCanvas(dc, VisualTreeHelper.GetDpi(this).PixelsPerDip, this), ActualWidth, ActualHeight);
         dc.DrawDrawing(hoverLayer);
     }
 
@@ -154,7 +186,7 @@ public partial class ChartControl : FrameworkElement
     }
 }
 
-internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
+internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
 {
     public void PushClip(double x, double y, double width, double height)
         => dc.PushClip(new RectangleGeometry(new Rect(x, y, width, height)));
@@ -163,10 +195,16 @@ internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
     private readonly DrawingContext dc;
     private readonly double dpi;
 
-    public WpfCanvas(DrawingContext context, double pixelsPerDip)
+    public WpfCanvas(DrawingContext context, double pixelsPerDip, ChartControl? chart = null)
     {
         dc = context;
         dpi = pixelsPerDip;
+        if (chart == null) return;
+        FontFamily = chart.FontFamily.Source;
+        FontSize = chart.FontSize;
+        weight = chart.FontWeight;
+        Bold = weight.ToOpenTypeWeight() >= 600;
+        Italic = chart.FontStyle != FontStyles.Normal;
     }
 
     public double Opacity { get; set; } = 1;
@@ -178,13 +216,16 @@ internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
         return brush;
     }
 
+    private readonly FontWeight weight = FontWeights.Normal;
+    public double FontSize { get; } = 12;
+    public bool Bold { get; }
     public string FontFamily { get; set; } = "Segoe UI";
     public bool Italic { get; set; }
 
     private FormattedText Format(string text, double size, bool bold, int color) =>
         new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily(FontFamily), Italic ? FontStyles.Italic : FontStyles.Normal,
-                bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal), size, Brush(color), dpi);
+                bold == Bold ? weight : bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal), size, Brush(color), dpi);
 
     public double Measure(string text, double size, bool bold) => Format(text, size, bold, 0).Width;
 
@@ -193,6 +234,20 @@ internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
 
     public void Line(double x1, double y1, double x2, double y2, int color, double width)
         => dc.DrawLine(new Pen(Brush(color), width), new Point(x1, y1), new Point(x2, y2));
+
+    public void RotatedText(string text, double x, double y, double angle, double size, int color, bool bold)
+    {
+        dc.PushTransform(new RotateTransform(angle, x, y));
+
+        try
+        {
+            Text(text, x, y - size * .7, size, color, bold);
+        }
+        finally
+        {
+            dc.Pop();
+        }
+    }
 
     public void FillSector(SliceGeometry g, int color)
     {

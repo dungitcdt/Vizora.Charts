@@ -17,12 +17,12 @@ internal static partial class Program
         var model = new ChartModel();
         Gallery.Update(model, 23, 0);
         var renderer = new ChartRenderer();
-        int views = 0;
+        var views = 0;
         renderer.ViewChanged += (_, _) => views++;
         var probe = Draw();
         var marker = probe.Shapes[40].Bounds;
         double x = marker.X + marker.Width/2, y = marker.Y + marker.Height/2;
-        string? text = renderer.HitTest(x, y);
+        var text = renderer.HitTest(x, y);
         Check(text != null && renderer.SelectPointAt(x, y) && renderer.SelectedPoint?.Tooltip == text, "Cartesian point selection");
         Check(!renderer.ZoomAt(2, -1, -1) && !renderer.Zoom(double.NaN) && renderer.ZoomAt(2,x,y), "zoom bounds");
         Draw();
@@ -116,7 +116,7 @@ internal static partial class Program
     private static void TestDpi()
     {
         foreach (var culture in new[] { "vi-VN", "en-US" })
-        foreach (double scale in new[] { 1, 1.25, 1.5, 2 })
+        foreach (var scale in new[] { 1, 1.25, 1.5, 2 })
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
             int width = (int)(720 * scale), height = (int)(400 * scale);
@@ -125,7 +125,7 @@ internal static partial class Program
             using var wf = new MouseChart { Width = width, Height = height };
             var wpf = new Wpf.ChartControl();
             VisualTreeHelper.SetRootDpi(wpf, new DpiScale(scale, scale));
-            for (int i = 0; i < Gallery.Modes.Length; i++)
+            for (var i = 0; i < Gallery.Modes.Length; i++)
             {
                 var model = new ChartModel { Theme = culture == "vi-VN" ? ChartTheme.Dark : ChartTheme.Light };
                 Gallery.Update(model, i, 0);
@@ -141,11 +141,11 @@ internal static partial class Program
                 var bytes = new byte[width * height * 4];
                 target.CopyPixels(bytes, width * 4, 0);
                 int wfInk = 0, wpfInk = 0;
-                for (int y = 6; y < height; y += 5)
-                for (int x = 6; x < width; x += 5)
+                for (var y = 6; y < height; y += 5)
+                for (var x = 6; x < width; x += 5)
                 {
                     if ((image.GetPixel(x,y).ToArgb() & 0xffffff) != model.Theme.Background) wfInk++;
-                    int j = (y * width + x) * 4;
+                    var j = (y * width + x) * 4;
                     if ((bytes[j] | bytes[j+1] << 8 | bytes[j+2] << 16) != model.Theme.Background) wpfInk++;
                 }
                 if (wfInk < 15 || wpfInk < 15 || bytes[3] != 255) throw new Exception($"Blank frame {culture}, {scale}, {i}");

@@ -48,13 +48,20 @@
             </WrapPanel.Resources>
             <CheckBox Content="Chú thích" IsChecked="{Binding Chart.Legend.Visible}"/>
             <ComboBox x:Name="LegendSide" AutomationProperties.Name="Vị trí" MinWidth="96"/>
-            <ComboBox x:Name="LegendFont" AutomationProperties.Name="Phông chữ" MinWidth="106"
-                      SelectedItem="{Binding Chart.Legend.FontFamily}"/>
-            <ComboBox x:Name="LegendSize" AutomationProperties.Name="Cỡ chữ" MinWidth="58"/>
+            <ComboBox x:Name="LegendFont" AutomationProperties.Name="Phông chữ" MinWidth="116"/>
+            <ComboBox x:Name="LegendSize" AutomationProperties.Name="Cỡ chữ" MinWidth="88"/>
             <CheckBox Content="Đậm" IsChecked="{Binding Chart.Legend.Bold}" IsEnabled="{Binding Chart.Legend.Visible}"/>
             <CheckBox Content="Nghiêng" IsChecked="{Binding Chart.Legend.Italic}" IsEnabled="{Binding Chart.Legend.Visible}"/>
             <CheckBox Content="Mẫu riêng" IsChecked="{Binding Chart.Legend.Custom}" IsEnabled="{Binding Chart.Legend.Visible}"/>
         </WrapPanel>
+        <StackPanel x:Name="PieOptions" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10"
+                    Visibility="Collapsed">
+            <CheckBox x:Name="Outside" Content="Nhãn ngoài" Click="ChangeLabels" Margin="0,0,14,0"
+                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <CheckBox x:Name="Lines" Content="Đường nối" IsChecked="True" Click="ChangeLabels"
+                      IsEnabled="{Binding IsChecked, ElementName=Outside}"
+                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        </StackPanel>
         <TextBlock DockPanel.Dock="Bottom" x:Name="Hint" Margin="0,12,0,8" Foreground="#536981" TextWrapping="Wrap"/>
         <vc:ChartControl x:Name="Plot" Model="{Binding Chart}" HoverAnimationEnabled="{Binding IsChecked, ElementName=Animation}"
                          AnimationEnabled="{Binding IsChecked, ElementName=Motion}"/>

@@ -15,18 +15,18 @@ internal static partial class Program
     private static void TestMotion()
     {
         TestGdiMotionFrames();
-        foreach (int mode in Enumerable.Range(0, Gallery.Modes.Length))
+        foreach (var mode in Enumerable.Range(0, Gallery.Modes.Length))
         {
             var model = new ChartModel();
             var renderer = new ChartRenderer();
             var motion = new ChartMotion();
             Gallery.Update(model, mode, 0);
-            long revision = model.Revision;
+            var revision = model.Revision;
             Frame(0);
             var middle = Frame(300);
             if (mode == 18 || mode == 19)
                 Check(Math.Abs(middle.Sectors.Sum(s => s.Geometry.SweepAngle) - 180) < .001, "half sweep " + mode);
-            bool started = motion.Running;
+            var started = motion.Running;
             var result = Frame(600);
             var direct = new Probe();
             renderer.Draw(direct, model, 800, 420);
@@ -38,9 +38,9 @@ internal static partial class Program
             Gallery.Update(model, mode, 1);
             Frame(800);
             Frame(1000);
-            bool updating = motion.Running;
+            var updating = motion.Running;
             Frame(1200);
-            bool fromEmpty = motion.Running;
+            var fromEmpty = motion.Running;
             Frame(1400);
             Check(updating && fromEmpty == (mode == 22) && !motion.Running, "data animation " + mode);
             continue;
@@ -98,13 +98,13 @@ internal static partial class Program
         using var bitmap = new System.Drawing.Bitmap(800, 420);
         using var graphics = System.Drawing.Graphics.FromImage(bitmap);
         var canvas = new WinForms.GdiCanvas(graphics);
-        foreach (int mode in Enumerable.Range(0, Gallery.Modes.Length))
+        foreach (var mode in Enumerable.Range(0, Gallery.Modes.Length))
         {
             var model = new ChartModel();
             Gallery.Update(model, mode, 0);
             var renderer = new ChartRenderer();
             var motion = new ChartMotion();
-            foreach (double ms in new[] { 0, .0001, .001, .01, .1, 1, 16, 320, 650 }) Paint(ms);
+            foreach (var ms in new[] { 0, .0001, .001, .01, .1, 1, 16, 320, 650 }) Paint(ms);
             Gallery.Update(model, mode, 1);
             Paint(700);
             Paint(890);
@@ -140,9 +140,22 @@ internal static partial class Program
                 var selector = Descendants(form).OfType<Forms.ComboBox>().Single(c => c.Name == "Mode");
                 Check(Gallery.Modes.All(text => Forms.TextRenderer.MeasureText(text, selector.Font).Width +
                     Forms.SystemInformation.VerticalScrollBarWidth <= selector.Width), "WinForms mode names fit");
-                Check(Descendants(form).OfType<Forms.FlowLayoutPanel>().All(row =>
-                    row.Controls.Cast<Forms.Control>().All(c => row.ClientRectangle.Contains(c.Bounds))),
-                    "WinForms toolbar fits at minimum size");
+                CheckToolbar();
+                selector.SelectedIndex = 20;
+                var outside = Descendants(form).OfType<Forms.CheckBox>().Single(c => c.Text == "Nhãn ngoài");
+                var lines = Descendants(form).OfType<Forms.CheckBox>().Single(c => c.Text == "Đường nối");
+                outside.Checked = true;
+                Check(outside.Visible && lines.Visible && lines.Enabled, "Pie label options available");
+                CheckToolbar();
+
+                void CheckToolbar()
+                {
+                    var rows = Descendants(form).OfType<Forms.FlowLayoutPanel>();
+                    Check(rows.All(row => row.Controls.Cast<Forms.Control>()
+                        .Where(control => control.Visible)
+                        .All(control => row.ClientRectangle.Contains(control.Bounds))),
+                        $"WinForms toolbar fits at minimum size for mode {selector.SelectedIndex}");
+                }
             },
             form.Close);
         Exercise("WPF", () => wpf.IsAnimating, window.Show,
@@ -206,14 +219,14 @@ internal static partial class Program
     {
         Directory.CreateDirectory("artifacts/motion");
         const int width = 760, height = 392;
-        int index = 0;
-        foreach (int mode in new[] { 2, 18 })
+        var index = 0;
+        foreach (var mode in new[] { 2, 18 })
         {
             var model = new ChartModel();
             Gallery.Update(model, mode, 0);
             var motion = new ChartMotion();
             var renderer = new ChartRenderer();
-            for (int frame = 0; frame < 75; frame++)
+            for (var frame = 0; frame < 75; frame++)
             {
                 if (frame == 31 || frame == 52) Gallery.Update(model, mode, frame == 31 ? 1 : 2);
                 var scene = new DrawingVisual();

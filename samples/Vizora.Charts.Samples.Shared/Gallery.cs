@@ -12,6 +12,25 @@ public sealed class RoundedColumnSeries : ColumnSeries
 public static class Gallery
 {
     public const int DefaultMode = 2;
+    public const int RadarMode = 25;
+    public const int CandleMode = 26;
+    public const int GaugeMode = 27;
+
+    public static bool SupportsZoom(int mode) => mode == CandleMode || mode < FirstCircularMode ||
+        (mode >= FirstInteractiveMode && mode < RadarMode);
+
+    public static bool SetPieLabels(ChartModel model, bool outside, bool lines)
+    {
+        if (model.Series.Count != 1 || model.Series[0] is not CircularSeries pie || pie is GaugeSeries)
+        {
+            return false;
+        }
+
+        pie.LabelPosition = outside ? PieLabelPosition.Outside : PieLabelPosition.Inside;
+        pie.ShowLeaderLines = lines;
+        return true;
+    }
+
     public const int FirstInteractiveMode = 23;
     public const int FirstCircularMode = 18;
     public static readonly string[] Modes = {
@@ -22,7 +41,8 @@ public static class Gallery
         "Scatter", "Bubble", "Column + Line · 2 trục Y", "Column · nhóm xếp chồng",
         "Doughnut · doanh thu", "Pie · cơ cấu chi phí", "Pie · lát nhỏ",
         "Doughnut · một lát", "Pie · tổng bằng 0",
-        "Line · zoom và chọn điểm", "Line · 100.000 điểm"
+        "Line · zoom và chọn điểm", "Line · 100.000 điểm", "Radar · so sánh năng lực",
+        "Candlestick · giá OHLC", "Multiple values gauge"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
@@ -38,6 +58,9 @@ public static class Gallery
         18 or 19 or 20 or 21 => "Bấm vào lát hoặc dòng trong bảng để chọn. Bấm lại để bỏ chọn.",
         22 => "Bấm Đổi dữ liệu để chuyển qua lại giữa tổng bằng 0 và dữ liệu có giá trị.",
         23 or 24 => "Cuộn để zoom, kéo để di chuyển. Bấm vào điểm hoặc dùng phím mũi tên để chọn.",
+        RadarMode => "So sánh hai nhóm theo 6 tiêu chí trên thang 100. Rê chuột hoặc chọn từng đỉnh để xem điểm.",
+        CandleMode => "Rê chuột lên thân hoặc râu nến để xem giá mở, cao nhất, thấp nhất và đóng. Cuộn để zoom.",
+        GaugeMode => "Mỗi vòng dùng thang 0–100. Bấm vào một vòng để chọn hoặc Đổi dữ liệu để so sánh.",
         _ => Hint
     };
     public static void Update(ChartModel chart, int mode, int revision)
@@ -50,10 +73,66 @@ public static class Gallery
             chart.LabelFormatter = null;
             chart.ValueFormatter = null;
             chart.SecondaryValueFormatter = null;
+            chart.RadarMaximum = null;
+
+            if (mode == CandleMode)
+            {
+                chart.Title = "Giá giao dịch theo ngày";
+                chart.LabelFormatter = p => p.Date.ToString("dd/MM");
+                chart.ValueFormatter = value => value.ToString("0.##");
+                var points = new ChartPoint[24];
+                var previous = 105.0;
+
+                for (int i = 0; i < points.Length; i++)
+                {
+                    var open = previous + random.Next(-2, 3);
+                    var close = open + random.Next(-5, 8);
+                    var high = Math.Max(open, close) + random.Next(1, 5);
+                    var low = Math.Min(open, close) - random.Next(1, 5);
+                    points[i] = new ChartPoint(new DateTime(2026, 4, i + 1), open, high, low, close);
+                    previous = close;
+                }
+
+                chart.Series.Add(new CandlestickSeries { Name = "Giá", Items = points });
+                return;
+            }
+
+            if (mode == GaugeMode)
+            {
+                chart.Title = "Tiến độ theo thành viên";
+                chart.Series.Add(new GaugeSeries
+                {
+                    Colors = new[] { 0x2196f3, 0xf44336, 0x8bc34a },
+                    Items = new[]
+                    {
+                        new ChartPoint("Vanesa", revision == 0 ? 30 : random.Next(10, 96)),
+                        new ChartPoint("Charles", revision == 0 ? 50 : random.Next(10, 96)),
+                        new ChartPoint("Ana", revision == 0 ? 70 : random.Next(10, 96))
+                    }
+                });
+                return;
+            }
+
+            if (mode == RadarMode)
+            {
+                chart.Title = "Năng lực theo nhóm";
+                chart.RadarMaximum = 100;
+                var labels = new[] { "Kỹ thuật", "Giao tiếp", "Sáng tạo", "Hợp tác", "Tổ chức", "Phân tích" };
+                chart.Series.Add(Profile("Nhóm A", 94, 60, 86, 65, 72, 90));
+                chart.Series.Add(Profile("Nhóm B", 58, 92, 65, 89, 87, 54));
+                return;
+
+                RadarSeries Profile(string name, params int[] scores) => new RadarSeries
+                {
+                    Name = name,
+                    Items = labels.Select((label, i) => new ChartPoint(label,
+                        revision == 0 ? scores[i] : random.Next(40, 101))).ToArray()
+                };
+            }
             if (mode >= FirstInteractiveMode)
             {
-                bool large = mode == 24;
-                int count = large ? 100000 : 48;
+                var large = mode == 24;
+                var count = large ? 100000 : 48;
                 chart.Title = large ? "Tín hiệu · 100.000 điểm" : "Doanh thu theo ngày (triệu đồng)";
                 if (!large) chart.LabelFormatter = p => p.Date.ToString("dd/MM");
                 chart.ValueFormatter = v => v.ToString("0.##");

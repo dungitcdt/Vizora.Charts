@@ -42,7 +42,7 @@ public partial class ChartControl
         renderer.AdvanceHover(ChartRenderer.Now);
         if (!renderer.Animating) hoverTimer.Stop();
         using var overlay = hoverLayer.Open();
-        renderer.DrawHover(new WpfCanvas(overlay, VisualTreeHelper.GetDpi(this).PixelsPerDip));
+        renderer.DrawHover(new WpfCanvas(overlay, VisualTreeHelper.GetDpi(this).PixelsPerDip, this));
     }
 
     internal string? TrackPointer(double x, double y)

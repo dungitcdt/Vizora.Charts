@@ -12,16 +12,22 @@ public partial class ChartLegend
     {
         var layout = new Layout(area);
         if (!Visible) return layout;
+        var size = EffectiveFontSize(canvas);
+        var isBold = EffectiveBold(canvas);
         var side = area.Width >= 500;
-        var line = Math.Max(24, Math.Ceiling(FontSize * 1.5) + 4);
+        var line = Math.Max(24, Math.Ceiling(size * 1.5) + 4);
         var band = line + 6;
         var plotWidth = side ? Math.Min(area.Width * .55, area.Width - 245) : area.Width;
-        var plotHeight = side ? area.Height : Math.Max(area.Height * .52,
-            area.Height - 2 * band - (line + 2) * slices.Count);
+        var plotHeight = side
+            ? area.Height
+            : Math.Max(area.Height * .52,
+                area.Height - 2 * band - (line + 2) * slices.Count);
+        
         var x = side ? plotWidth + 8 : 12;
         var width = area.Width - x - (side ? 32 : 12);
         var height = side ? area.Height : area.Height - plotHeight;
         var capacity = (int)((height - 2 * band) / line);
+        
         if (width < 178 || capacity < 1 || (capacity == 1 && slices.Count > 1) || plotHeight < 64)
             return Arrange(canvas, theme, area, slices.Select(s =>
                 new LegendItem(s.Label, s.Color, s.Index, s == selected)).ToArray());
@@ -31,8 +37,10 @@ public partial class ChartLegend
         var visible = count < slices.Count ? count - 1 : count;
         var rowHeight = Math.Min(Math.Max(42, line), (height - 2 * band) / count);
         var y = area.Y + (side ? 0 : plotHeight) + Math.Max(0, (height - count * rowHeight - 2 * band) / 2);
-        for (int i = 0; i < visible; i++)
+     
+        for (var i = 0; i < visible; i++)
             layout.Rows.Add(new BarGeometry(x, y + band + i * rowHeight, width, rowHeight));
+     
         layout.Paint = () => WithFont(canvas, Paint);
         return layout;
 
@@ -41,15 +49,17 @@ public partial class ChartLegend
             var ink = TextColor ?? theme.Foreground;
             var right = x + width - 9;
             var valueRight = right - width * .26;
-            var valueWidth = Math.Min(width * .32, Math.Max(canvas.Measure("Giá trị", FontSize, true) + 2,
-                Math.Max(canvas.Measure(total, FontSize, true), slices.Max(s => canvas.Measure(s.ValueText, FontSize, Bold)))));
+            var valueWidth = Math.Min(width * .32, Math.Max(canvas.Measure("Giá trị", size, true) + 2,
+                Math.Max(canvas.Measure(total, size, true), slices.Max(s => canvas.Measure(s.ValueText, size, isBold)))));
             var labelWidth = valueRight - valueWidth - x - 16;
             var percentageWidth = right - valueRight - 6;
             Text(string.IsNullOrWhiteSpace(name) ? "Danh mục" : name, x + 9, y, labelWidth, true);
             Text("Giá trị", valueRight, y, valueWidth, true, true);
             Text("Tỷ lệ", right, y, percentageWidth, true, true);
+           
             canvas.Line(x, y + band - 3, x + width, y + band - 3, theme.Grid, 1);
-            for (int i = 0; i < visible; i++)
+         
+            for (var i = 0; i < visible; i++)
             {
                 var row = layout.Rows[i];
                 var info = slices[i];
@@ -57,7 +67,7 @@ public partial class ChartLegend
                 if (active) canvas.Fill(row.X, row.Y, row.Width, row.Height, 5, theme.Highlight);
                 var item = new LegendItem(info.Label, info.Color, info.Index, active);
                 DrawItem(canvas, item, new BarGeometry(row.X + 9, row.Y, labelWidth, row.Height), theme);
-                var ty = row.Y + row.Height / 2 - FontSize * .7;
+                var ty = row.Y + row.Height / 2 - size * .7;
                 Text(info.ValueText, valueRight, ty, valueWidth, active, true);
                 Text(info.PercentageText, right, ty, percentageWidth, active, true);
             }
@@ -68,6 +78,7 @@ public partial class ChartLegend
                 Text($"+ {slices.Count - visible} mục khác", x + 9, bottom, width - 18);
                 bottom += rowHeight;
             }
+
             canvas.Line(x, bottom, x + width, bottom, theme.Grid, 1);
             Text("Tổng", x + 9, bottom + 5, labelWidth, true);
             Text(total, valueRight, bottom + 5, valueWidth, true, true);
@@ -75,10 +86,10 @@ public partial class ChartLegend
 
             void Text(string text, double edge, double at, double max, bool strong = false, bool alignRight = false)
             {
-                strong |= Bold;
-                text = ChartRenderer.Fit(canvas, text, max, FontSize, strong);
-                canvas.Text(text, alignRight ? edge - canvas.Measure(text, FontSize, strong) : edge,
-                    at, FontSize, ink, strong);
+                strong |= isBold;
+                text = ChartRenderer.Fit(canvas, text, max, size, strong);
+                canvas.Text(text, alignRight ? edge - canvas.Measure(text, size, strong) : edge,
+                    at, size, ink, strong);
             }
         }
     }

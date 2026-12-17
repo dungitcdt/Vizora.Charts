@@ -6,14 +6,14 @@ namespace Vizora.Charts;
 
 // Record one layout, including native text measurements. Frames only replay geometry.
 // Nothing here owns a Graphics, DrawingContext, control or timer.
-internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas, IChartFontCanvas
+internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
 {
     private enum Kind { Line, Box, Polygon, Sector }
 
     private struct Shape
     {
         public Kind Kind;
-        public double X, Y, A, B, C, D;
+        public double X, Y, A, B, C, D, Corner;
         public int Color;
         public (double X, double Y)[]? Vertices;
 
@@ -49,7 +49,10 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
                     break;
                 case Kind.Polygon: ((IPolygonCanvas)canvas).FillPolygon(Vertices!, Color, (byte)C); break;
                 case Kind.Sector:
-                    if (D > .000001) canvas.FillSector(new SliceGeometry(X, Y, A, B, C, D), Color);
+                    if (D > .000001)
+                    {
+                        GaugeSeries.PaintArc(canvas, new SliceGeometry(X, Y, A, B, C, D), Color, Corner);
+                    }
                     break;
             }
         }
@@ -60,18 +63,19 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         public readonly List<Shape> Target = new();
         private Shape[]? source;
         private readonly Type type;
-        private readonly bool horizontal, bars, scatter, circular;
+        private readonly bool horizontal, bars, scatter, circular, radar;
         private readonly double baseline;
         private readonly BarGeometry plot;
         private double revealFrom;
-        private bool Reveal => !bars && !scatter && !circular;
+        private bool Reveal => !bars && !scatter && !circular && !radar;
 
         public Track(SeriesBase series, BarGeometry plot, double baseline)
         {
             type = series.GetType();
             horizontal = series.IsHorizontal;
-            bars = series.UsesColumnSlot;
+            bars = series.UsesColumnSlot && series is not CandlestickSeries;
             scatter = series is ScatterSeries;
+            radar = series is RadarSeries;
             circular = series is CircularSeries;
             this.plot = plot;
             this.baseline = baseline;
@@ -98,7 +102,40 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             var item = Target[index];
             if (t >= 1) return item;
             if (source != null) return source[index].Interpolate(item, t);
-            if (item.Kind == Kind.Sector)
+            if (radar)
+            {
+                var cx = plot.X + plot.Width / 2;
+                var cy = plot.Y + plot.Height / 2;
+                if (item.Kind == Kind.Polygon)
+                {
+                    var vertices = item.Vertices!;
+                    var points = new (double, double)[vertices.Length];
+                    for (var i = 0; i < points.Length; i++)
+                        points[i] = (cx + (vertices[i].X - cx) * t, cy + (vertices[i].Y - cy) * t);
+                    item.Vertices = points;
+                }
+                else
+                {
+                    item.X = cx + (item.X - cx) * t;
+                    item.Y = cy + (item.Y - cy) * t;
+                    if (item.Kind == Kind.Line)
+                    {
+                        item.A = cx + (item.A - cx) * t;
+                        item.B = cy + (item.B - cy) * t;
+                    }
+                    else if (item.Kind == Kind.Box)
+                    {
+                        item.A *= t;
+                        item.B *= t;
+                        item.C *= t;
+                    }
+                }
+            }
+            else if (item.Kind == Kind.Sector && typeof(GaugeSeries).IsAssignableFrom(type))
+            {
+                item.D *= t;
+            }
+            else if (item.Kind == Kind.Sector)
             {
                 // Sweep clockwise from the configured start angle, preserving all shared edges.
                 var start = Math.Min(item.C - baseline, 360 * t);
@@ -200,6 +237,9 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         else active.Target.Add(item);
     }
 
+    public double FontSize => (measuring as IChartTextDefaults)?.FontSize ?? 12;
+    public bool Bold => (measuring as IChartTextDefaults)?.Bold ?? false;
+
     public string FontFamily
     {
         get => (measuring as IChartFontCanvas)?.FontFamily ?? "Segoe UI";
@@ -231,11 +271,29 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     public void Fill(double x, double y, double width, double height, double radius, int color)
         => Add(new Shape { Kind = Kind.Box, X = x, Y = y, A = width, B = height, C = radius, Color = color });
 
+    public void RotatedText(string text, double x, double y, double angle, double size, int color, bool bold)
+    {
+        Static.Add(c =>
+        {
+            if (c is IRotatedTextCanvas rotated)
+            {
+                rotated.RotatedText(text, x, y, angle, size, color, bold);
+            }
+            else
+            {
+                c.Text(text, x, y, size, color, bold);
+            }
+        });
+    }
+
     public void FillSector(SliceGeometry sector, int color)
+        => FillGauge(sector, color, 0);
+
+    internal void FillGauge(SliceGeometry sector, int color, double corner)
         => Add(new Shape
         {
             Kind = Kind.Sector, X = sector.X, Y = sector.Y, A = sector.InnerRadius, B = sector.OuterRadius,
-            C = sector.StartAngle, D = sector.SweepAngle, Color = color
+            C = sector.StartAngle, D = sector.SweepAngle, Color = color, Corner = corner
         });
 
     public void FillPolygon(IReadOnlyList<(double X, double Y)> vertices, int color, byte opacity)

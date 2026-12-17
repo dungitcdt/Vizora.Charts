@@ -51,7 +51,7 @@ internal static partial class Program
             var p = first.At(i / 10.0, 80);
             return probe.Sectors.Count(s => s.Geometry.Contains(p.X, p.Y)) == 1;
         }), "every angle belongs to exactly one sector");
-        int changes = 0;
+        var changes = 0;
         renderer.SelectionChanged += (_, _) => changes++;
         var row = probe.Swatches[1];
         Check(renderer.SelectSliceAt(row.X, row.Y) && renderer.SelectedSlice?.Index == 3 && changes == 1,
@@ -80,7 +80,7 @@ internal static partial class Program
         pie.Axis = ValueAxis.Secondary;
         model.Series.Add(pie);
         Check(Draw().Sectors.Count == 0, "circular series rejects secondary axis");
-        bool invalid = false;
+        var invalid = false;
         try { _ = new DoughnutSeries { HoleRatio = 1 }; } catch (ArgumentOutOfRangeException) { invalid = true; }
         Check(invalid, "invalid hole radius rejected");
 
@@ -101,7 +101,7 @@ internal static partial class Program
             "empty chart drops old selection and geometry");
         Gallery.Update(model, 22, 1);
         Check(Draw().Sectors.Count == 2, "zero chart recovers after update");
-        for (int mode = Gallery.FirstCircularMode; mode < Gallery.FirstInteractiveMode; mode++)
+        for (var mode = Gallery.FirstCircularMode; mode < Gallery.FirstInteractiveMode; mode++)
         {
             Gallery.Update(model, mode, 0);
             var before = model.Series[0].Items;
@@ -173,8 +173,8 @@ internal static partial class Program
         bool ColorMatches(double x, double y, int expected)
         {
             var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
-            int offset = ((int)y * width + (int)x) * 4;
-            int rgb = pixels[offset+2] << 16 | pixels[offset+1] << 8 | pixels[offset];
+            var offset = ((int)y * width + (int)x) * 4;
+            var rgb = pixels[offset+2] << 16 | pixels[offset+1] << 8 | pixels[offset];
             return (c.ToArgb() & 0xffffff) == expected && rgb == expected;
         }
     }

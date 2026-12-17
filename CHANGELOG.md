@@ -1,5 +1,19 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.5.0 · 17/12/2026
+
+- Thêm CandlestickSeries với giá OHLC và GaugeSeries kế thừa PieSeries với các vòng đồng tâm.
+- Cho phép đặt nhãn Pie và Doughnut bên ngoài, bật hoặc tắt đường nối. Cập nhật cả hai demo WinForms và WPF.
+
+## 1.4.0 · 17/12/2026
+
+- Thêm RadarSeries và ChartModel.RadarMaximum cho biểu đồ nhiều tiêu chí. Hỗ trợ tô vùng, marker, legend, animation và chọn điểm bằng chuột hoặc bàn phím.
+- Thêm mẫu Radar so sánh năng lực của hai nhóm trên cả WinForms và WPF.
+
+## 1.3.1 · 17/12/2026
+
+- Legend và nhãn trục X, Y, Y phụ mặc định kế thừa font của chart trên WinForms và WPF. Thêm ChartLegend.ResetFont() để bỏ các tùy chỉnh font riêng.
+
 ## 1.3.0 · 17/12/2026
 
 - Thêm ChartLegend dùng chung cho WinForms và WPF, hỗ trợ ẩn hiện, bốn vị trí, font, màu chữ và override DrawMarker hoặc DrawItem.

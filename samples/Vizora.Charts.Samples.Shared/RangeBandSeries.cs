@@ -47,7 +47,7 @@ public class RangeBandSeries : SeriesBase
                 run.Clear();
                 continue;
             }
-            string text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   " +
+            var text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   " +
                 $"{context.FormatValue(min)} – {context.FormatValue(max)}";
             double x = context.X(point), top = context.Y(max), bottom = context.Y(min);
             run.Add(new Slice(x, top, bottom, text));
@@ -71,14 +71,14 @@ public class RangeBandSeries : SeriesBase
 
         var slices = run.ToArray();
         var polygon = new (double X, double Y)[2 * slices.Length];
-        for (int i = 0; i < slices.Length; i++)
+        for (var i = 0; i < slices.Length; i++)
         {
             var s = slices[i];
             polygon[i] = (s.X, s.Top);
             polygon[polygon.Length - 1 - i] = (s.X, s.Bottom);
         }
         canvas.FillPolygon(polygon, context.Color, FillOpacity);
-        for (int i = 1; i < slices.Length; i++)
+        for (var i = 1; i < slices.Length; i++)
         {
             var a = slices[i - 1];
             var b = slices[i];
@@ -94,17 +94,17 @@ public class RangeBandSeries : SeriesBase
         if (x < slices[left].X || x > slices[right].X) return null;
         while (right - left > 1)
         {
-            int middle = left + (right - left) / 2;
+            var middle = left + (right - left) / 2;
             if (slices[middle].X <= x) left = middle;
             else right = middle;
         }
         var a = slices[left];
         var b = slices[right];
-        double t = b.X == a.X ? 0 : (x - a.X) / (b.X - a.X);
-        double top = a.Top + (b.Top - a.Top) * t;
-        double bottom = a.Bottom + (b.Bottom - a.Bottom) * t;
+        var t = b.X == a.X ? 0 : (x - a.X) / (b.X - a.X);
+        var top = a.Top + (b.Top - a.Top) * t;
+        var bottom = a.Bottom + (b.Bottom - a.Bottom) * t;
         // Keep a collapsed band (min == max) selectable.
-        double tolerance = Math.Max(0, (4 - (bottom - top)) / 2);
+        var tolerance = Math.Max(0, (4 - (bottom - top)) / 2);
         if (y < top - tolerance || y > bottom + tolerance) return null;
         return t <= .5 ? a.Tooltip : b.Tooltip;
     }

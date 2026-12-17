@@ -15,7 +15,7 @@ internal static partial class Program
     {
         var model = new ChartModel();
         var renderer = new ChartRenderer();
-        for (int mode = 0; mode < Gallery.Modes.Length; mode++)
+        for (var mode = 0; mode < Gallery.Modes.Length; mode++)
         {
             Gallery.Update(model, mode, 0);
             var source = new Probe();
@@ -26,7 +26,12 @@ internal static partial class Program
                 continue;
             }
             double x = 0, y = 0;
-            if (source.Sectors.Count > 0)
+            if (mode == Gallery.GaugeMode)
+            {
+                var track = source.Sectors[0].Geometry;
+                (x, y) = track.At(75, track.InnerRadius + (track.OuterRadius - track.InnerRadius) / 6);
+            }
+            else if (source.Sectors.Count > 0)
             {
                 var g = source.Sectors[0].Geometry;
                 (x,y) = g.At(g.StartAngle + g.SweepAngle / 2, (g.OuterRadius + g.InnerRadius) / 2);
@@ -41,7 +46,7 @@ internal static partial class Program
             }
             else if (mode == 24)
             {
-                for (int row = 84; row < 380; row++)
+                for (var row = 84; row < 380; row++)
                     if (renderer.HitTest(235, row) != null) { x = 235; y = row; break; }
             }
             else
@@ -55,7 +60,7 @@ internal static partial class Program
             var first = Overlay(20);
             renderer.HoverAt(x,y,40,160);
             var last = Overlay(160);
-            bool grown = last.Sectors.Count > 0
+            var grown = last.Sectors.Count > 0
                 ? last.Sectors.Last().Geometry.OuterRadius > first.Sectors.Last().Geometry.OuterRadius
                 : last.Shapes.Count > 0 && last.Shapes[0].Bounds.Width > first.Shapes[0].Bounds.Width;
             Check(text != null && hover == text && grown && !renderer.Animating &&
@@ -145,8 +150,8 @@ internal static partial class Program
     {
         const int w = 760, h = 392;
         Directory.CreateDirectory("artifacts/hover");
-        int frame = 0;
-        foreach (int mode in new[] { 2, 18 })
+        var frame = 0;
+        foreach (var mode in new[] { 2, 18 })
         {
             var model = new ChartModel();
             Gallery.Update(model, mode, 0);
@@ -161,7 +166,7 @@ internal static partial class Program
                     var b = probe.Shapes[i].Bounds;
                     return (X: b.X + b.Width/2, Y: b.Y + b.Height/2);
                 }).ToArray();
-            for (int f = 0; f < 80; f++)
+            for (var f = 0; f < 80; f++)
             {
                 if (f >= 5 && f < 69 && (f - 5) % 16 == 0)
                 {

@@ -13,6 +13,7 @@ The chart above compares six months of sales against a target. [Create the model
 | Trends, targets, and gaps | `LineSeries`, `AreaSeries` |
 | Comparisons and composition | `ColumnSeries`, `BarSeries` with grouped, stacked, or 100% stacked values |
 | Relationships between values | `ScatterSeries`, `BubbleSeries` |
+| Profiles across a common scale | `RadarSeries` |
 | Shares of a total | `PieSeries`, `DoughnutSeries` |
 
 ## Try the demos
@@ -29,7 +30,7 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 25 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Use the dropdown to explore 28 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -51,10 +52,10 @@ Both demos open with **Column + Line**. Use the dropdown to explore 25 examples,
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.3.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.5.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.3.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.5.0 --source $feed
 ```
 
 ## Create the model
@@ -223,7 +224,63 @@ finally
 
 When you edit an array in place, call `model.Refresh()`. If another update arrives during an animation, compatible shapes continue moving from their current positions. Changing the series type or number of shapes can restart the entrance effect.
 
+## Candlesticks, gauges and pie labels
+
+Assign either model to the WinForms or WPF control's Model property. Each candle takes a category, date or numeric X followed by open, high, low and close. GaugeSeries extends PieSeries. Each point draws one ring from the inside out, measured independently against Maximum.
+
+```csharp
+var prices = new ChartModel();
+prices.Series.Add(new CandlestickSeries
+{
+    Items = new[]
+    {
+        new ChartPoint("Mon", 100, 115, 98, 110),
+        new ChartPoint("Tue", 110, 112, 96, 102)
+    }
+});
+
+var progress = new ChartModel();
+progress.Series.Add(new GaugeSeries
+{
+    Maximum = 100,
+    Items = new[]
+    {
+        new ChartPoint("Vanesa", 30),
+        new ChartPoint("Charles", 50),
+        new ChartPoint("Ana", 70)
+    }
+});
+```
+
+For PieSeries and DoughnutSeries, set `LabelPosition = PieLabelPosition.Outside` to move percentages outside. Set `ShowLeaderLines = false` to hide connectors while keeping labels visible. Labels default to Inside and connectors default to enabled for outside labels.
+
+## Radar
+
+Select **Radar · so sánh năng lực** in either demo. Each spoke represents a category. The scale starts at zero and increases outwards. Hover over a vertex for its value or use the arrow keys to select a point.
+
+~~~csharp
+var model = new ChartModel { Title = "Team skills", RadarMaximum = 100 };
+model.Series.Add(new RadarSeries
+{
+    Name = "Team A",
+    StrokeWidth = 2,
+    FillOpacity = 48,
+    ShowMarkers = true,
+    Items = new[]
+    {
+        new ChartPoint("Engineering", 94), new ChartPoint("Communication", 60),
+        new ChartPoint("Creativity", 86), new ChartPoint("Teamwork", 65),
+        new ChartPoint("Planning", 72), new ChartPoint("Analysis", 90)
+    }
+});
+plot.Model = model;
+~~~
+
+Add another `RadarSeries` to compare profiles. Axes follow the first appearance of each category, clockwise from the top. Use at least three distinct categories in total and at most one point per category in each series. Missing or null values break the outline and suppress the fill for that series. Negative values, secondary axes and mixed chart types are unsupported. Omit `RadarMaximum` for automatic scaling or set a positive maximum covering all values. Set `FillOpacity = 0` for an outline. Override `DrawRadar` for custom drawing. Radar uses a fixed view without Cartesian zoom or pan.
+
 ## Legend
+
+By default, the legend and X/Y tick labels use the control font, including the secondary Y axis. Set `plot.Font` in WinForms or `FontFamily`, `FontSize`, `FontWeight` and `FontStyle` in WPF. The controls also inherit font settings from their parent. Only the legend properties you set explicitly override the chart font. Call `model.Legend.ResetFont()` to restore inheritance, or set `FontFamily = ""` or `FontSize = 0` to reset just that setting.
 
 Configure `ChartModel.Legend` in either desktop app. Changes redraw the chart without replacing its data. Font sizes are in device-independent pixels.
 

@@ -17,6 +17,37 @@ public readonly struct ChartPoint
     public DateTime Date { get; }
     public double? Y { get; }
     public double Size { get; }
+    public double? Open { get; }
+    public double? High { get; }
+    public double? Low { get; }
+    public double? Close => Y;
+
+    public ChartPoint(DateTime date, double open, double high, double low, double close)
+        : this(date.Ticks / (double)TimeSpan.TicksPerDay, open, high, low, close)
+    {
+        Date = date;
+        Kind = AxisKind.DateTime;
+    }
+
+    public ChartPoint(string category, double open, double high, double low, double close)
+        : this(0, open, high, low, close)
+    {
+        Category = category ?? throw new ArgumentNullException(nameof(category));
+        Kind = AxisKind.Category;
+    }
+
+    public ChartPoint(double x, double open, double high, double low, double close) : this(x, close)
+    {
+        if (!Finite(open) || !Finite(high) || !Finite(low) || !Finite(close) ||
+            high < Math.Max(open, close) || low > Math.Min(open, close))
+        {
+            throw new ArgumentException("OHLC values must be finite and low <= open, close <= high.");
+        }
+
+        Open = open;
+        High = high;
+        Low = low;
+    }
     public AxisKind Kind { get; }
 
     public ChartPoint(string category, double? y) : this(0, y)
@@ -39,6 +70,7 @@ public readonly struct ChartPoint
     {
         if (!Finite(x)) throw new ArgumentOutOfRangeException(nameof(x));
         if (!Finite(size) || size < 0) throw new ArgumentOutOfRangeException(nameof(size));
+        Open = High = Low = null;
         Size = size;
         X = x;
         Y = y.HasValue && Finite(y.Value) ? y : null;
@@ -76,6 +108,14 @@ public abstract class ObservableObject : INotifyPropertyChanged
 
 public sealed class ChartModel : ObservableObject
 {
+    private double? radarMaximum;
+    public double? RadarMaximum
+    {
+        get => radarMaximum;
+        set => Set(ref radarMaximum, value == null || (value > 0 && !double.IsInfinity(value.Value))
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
     private ChartLegend legend = new();
     public ChartLegend Legend
     {

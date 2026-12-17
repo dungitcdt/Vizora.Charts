@@ -28,7 +28,18 @@ internal sealed class ValueScale
             var s = model.Series[i];
             if (s.Axis != axis) continue;
             if (s.RequiresZero) Include(0);
-            if (s is ColumnSeries column)
+            if (s is CandlestickSeries)
+            {
+                foreach (var point in s.Items)
+                {
+                    if (point.High.HasValue && point.Low.HasValue)
+                    {
+                        Include(point.High.Value);
+                        Include(point.Low.Value);
+                    }
+                }
+            }
+            else if (s is ColumnSeries column)
             {
                 percent |= column.Stacking == StackMode.Percent;
                 foreach (var bar in bars.Segments[i]) Include(bar.End);

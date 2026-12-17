@@ -56,7 +56,9 @@ public sealed class DemoForm : Form
         };
         var mode = new ChoiceBox { Name = "Mode", DropDownStyle = ComboBoxStyle.DropDownList };
         mode.Items.AddRange(Gallery.Modes);
-        int revision = 0;
+        var revision = 0;
+        var outside = new CheckBox { Text = "Nhãn ngoài", AutoSize = true, Anchor = AnchorStyles.None };
+        var lines = new CheckBox { Text = "Đường nối", AutoSize = true, Checked = true, Anchor = AnchorStyles.None };
         var update = ActionButton("Đổi dữ liệu", UpdateData);
         update.FlatAppearance.BorderSize = 0;
         update.BackColor = Color.FromArgb(46, 87, 195);
@@ -75,6 +77,9 @@ public sealed class DemoForm : Form
         var motion = new CheckBox { Text = "Chuyển động", AutoSize = true, Checked = true };
         motion.CheckedChanged += (_, _) => chart.AnimationEnabled = replay.Enabled = motion.Checked;
         var actions = Toolbar(minus, zoom, plus, reset, clear, replay, motion);
+        actions.Controls.AddRange(new Control[] { outside, lines });
+        outside.CheckedChanged += (_, _) => RefreshLabels();
+        lines.CheckedChanged += (_, _) => RefreshLabels();
         chart.ViewChanged += (_, _) => RefreshZoom();
         var hint = new Label
         {
@@ -92,11 +97,11 @@ public sealed class DemoForm : Form
         {
             if (!IsHandleCreated || layout.Width <= 0) return;
             var available = new Size(layout.Width, 0);
-            int height = header.GetPreferredSize(available).Height + header.Margin.Vertical
+            var height = header.GetPreferredSize(available).Height + header.Margin.Vertical
                 + actions.GetPreferredSize(available).Height + actions.Margin.Vertical
                 + options.GetPreferredSize(available).Height + options.Margin.Vertical
                 + chart.MinimumSize.Height + hint.GetPreferredSize(available).Height + hint.Margin.Vertical;
-            int required = Height - ClientSize.Height + Padding.Vertical + height;
+            var required = Height - ClientSize.Height + Padding.Vertical + height;
             var minimum = new Size(MinimumSize.Width, Math.Max(LogicalToDeviceUnits(400), required));
             if (MinimumSize != minimum) MinimumSize = minimum;
         };
@@ -118,6 +123,7 @@ public sealed class DemoForm : Form
         {
             hint.Text = Gallery.GetHint(mode.SelectedIndex);
             Gallery.Update(model, mode.SelectedIndex, revision);
+            RefreshLabels();
             chart.ReplayAnimation();
             RefreshZoom();
         };
@@ -126,7 +132,18 @@ public sealed class DemoForm : Form
         Shown += (_, _) => { layout.PerformLayout(); chart.Focus(); };
         ResumeLayout(true);
 
-        void UpdateData() => Gallery.Update(model, mode.SelectedIndex, ++revision);
+        void UpdateData()
+        {
+            Gallery.Update(model, mode.SelectedIndex, ++revision);
+            RefreshLabels();
+        }
+
+        void RefreshLabels()
+        {
+            var pie = Gallery.SetPieLabels(model, outside.Checked, lines.Checked);
+            outside.Visible = lines.Visible = pie;
+            lines.Enabled = outside.Checked;
+        }
 
         Button ActionButton(string text, Action action)
         {
@@ -147,7 +164,7 @@ public sealed class DemoForm : Form
 
         void RefreshZoom()
         {
-            bool axes = mode.SelectedIndex < Gallery.FirstCircularMode || mode.SelectedIndex >= Gallery.FirstInteractiveMode;
+            var axes = Gallery.SupportsZoom(mode.SelectedIndex);
             zoom.Text = axes ? $"{chart.ZoomFactor * 100:0}%" : "—";
             minus.Enabled = reset.Enabled = axes && chart.ZoomFactor > 1;
             plus.Enabled = axes && chart.ZoomFactor < 32;
@@ -158,8 +175,8 @@ public sealed class DemoForm : Form
     {
         var show = new CheckBox { Text = "Chú thích", AutoSize = true, Checked = true };
         var position = Choice("Vị trí", DemoLegend.Positions, 0, i => legend.Position = (LegendPosition)i);
-        var font = Choice("Phông chữ", DemoLegend.Fonts, 0, i => legend.FontFamily = DemoLegend.Fonts[i]);
-        var size = Choice("Cỡ chữ", DemoLegend.Sizes, 1, i => legend.FontSize = int.Parse(DemoLegend.Sizes[i]));
+        var font = Choice("Phông chữ", DemoLegend.Fonts, 0, legend.SelectFont);
+        var size = Choice("Cỡ chữ", DemoLegend.Sizes, 0, legend.SelectSize);
         var bold = new CheckBox { Text = "Đậm", AutoSize = true };
         var italic = new CheckBox { Text = "Nghiêng", AutoSize = true };
         var custom = new CheckBox { Text = "Mẫu riêng", AutoSize = true };
@@ -225,7 +242,7 @@ public sealed class DemoForm : Form
         private void FitItems()
         {
             if (!IsHandleCreated) return;
-            int longest = 0;
+            var longest = 0;
             foreach (var item in Items)
                 longest = Math.Max(longest, TextRenderer.MeasureText(GetItemText(item), Font).Width);
             Width = longest + SystemInformation.VerticalScrollBarWidth + Font.Height;

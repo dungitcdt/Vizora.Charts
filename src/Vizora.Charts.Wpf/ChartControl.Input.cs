@@ -50,7 +50,7 @@ public partial class ChartControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        bool shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+        var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
         ChartCommand? command = e.Key switch
         {
             Key.Left => shift ? ChartCommand.PanLeft : ChartCommand.Previous,

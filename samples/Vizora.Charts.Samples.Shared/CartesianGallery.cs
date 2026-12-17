@@ -16,7 +16,7 @@ internal static class CartesianGallery
                     "Khối kinh doanh doanh nghiệp TP. Hồ Chí Minh", "Văn phòng Cần Thơ",
                     "Chi nhánh Hải Phòng", "Văn phòng Bình Dương"
                 };
-                for (int i = 0; i < 2; i++)
+                for (var i = 0; i < 2; i++)
                 {
                     var values = i == 0 ? new[] { 32, 18, -14, 21, -9, 29 } : new[] { 43, -8, 24, 17, 14, 38 };
                     chart.Series.Add(new BarSeries {
@@ -29,8 +29,8 @@ internal static class CartesianGallery
             case 10:
             case 11:
             case 12:
-                bool horizontal = mode == 11 || mode == 12;
-                bool percent = mode == 10 || mode == 12;
+                var horizontal = mode == 11 || mode == 12;
+                var percent = mode == 10 || mode == 12;
                 chart.Title = percent ? "Tỷ trọng doanh thu theo kênh" : "Doanh thu theo kênh (triệu đồng)";
                 string[] channels = { "Cửa hàng", "Trực tuyến", "Đại lý" };
                 int[][] amounts = {
@@ -38,9 +38,9 @@ internal static class CartesianGallery
                     new[] { 28, 34, 45, 36, 57, 53, 64, 78 },
                     new[] { 22, 21, 24, 39, 33, 45, 29, 49 }
                 };
-                for (int i = 0; i < channels.Length; i++)
+                for (var i = 0; i < channels.Length; i++)
                 {
-                    ColumnSeries s = horizontal ? new BarSeries() : new ColumnSeries();
+                    var s = horizontal ? new BarSeries() : new ColumnSeries();
                     s.Name = channels[i];
                     s.Stacking = percent ? StackMode.Percent : StackMode.Stacked;
                     s.Items = amounts[i].Select((v,j) => new ChartPoint($"T{j+1:00}",
@@ -57,18 +57,18 @@ internal static class CartesianGallery
                 break;
             case 14:
             case 15:
-                bool bubble = mode == 15;
+                var bubble = mode == 15;
                 chart.Title = "Chi phí quảng cáo và doanh thu (triệu đồng)";
-                for (int team = 0; team < 2; team++)
+                for (var team = 0; team < 2; team++)
                 {
-                    ScatterSeries s = bubble
+                    var s = bubble
                         ? new BubbleSeries { Radius = 21, SizeFormatter = n => $"{n:0} đơn" }
                         : new ScatterSeries { Radius = 5 };
                     s.Name = team == 0 ? "Miền Bắc" : "Miền Nam";
                     s.Items = Enumerable.Range(0, bubble ? 7 : 22).Select(j =>
                     {
-                        int x = 5 + j * (bubble ? 6 : 2) + team * (bubble ? 3 : 1);
-                        int y = 18 + 3 * x + random.Next(-16, 17) + team * 27;
+                        var x = 5 + j * (bubble ? 6 : 2) + team * (bubble ? 3 : 1);
+                        var y = 18 + 3 * x + random.Next(-16, 17) + team * 27;
                         return new ChartPoint(x, y, random.Next(35, 340));
                     }).ToArray();
                     chart.Series.Add(s);
@@ -88,10 +88,10 @@ internal static class CartesianGallery
                 break;
             case 17:
                 chart.Title = "Doanh thu theo vùng và kênh (triệu đồng)";
-                for (int region = 0; region < 2; region++)
-                for (int k = 0; k < 2; k++)
+                for (var region = 0; region < 2; region++)
+                for (var k = 0; k < 2; k++)
                 {
-                    string area = region == 0 ? "Bắc" : "Nam";
+                    var area = region == 0 ? "Bắc" : "Nam";
                     chart.Series.Add(new ColumnSeries {
                         Stacking = StackMode.Stacked, StackGroup = area,
                         Name = area + (k == 0 ? " · Cửa hàng" : " · Online"),

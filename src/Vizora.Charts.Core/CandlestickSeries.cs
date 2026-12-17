@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+
+namespace Vizora.Charts;
+
+public class CandlestickSeries : SeriesBase
+{
+    private int fallingColor = 0xe04b54;
+    private double widthRatio = .84;
+
+    public override bool UsesColumnSlot => true;
+
+    public int RisingColor
+    {
+        get => Color ?? 0x009681;
+        set => Color = value;
+    }
+
+    public int FallingColor
+    {
+        get => fallingColor;
+        set => Set(ref fallingColor, value);
+    }
+
+    public double WidthRatio
+    {
+        get => widthRatio;
+        set => Set(ref widthRatio, value > 0 && value <= 1
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
+    internal string? Validate()
+    {
+        var seen = new HashSet<(string?, double)>();
+
+        foreach (var point in Items)
+        {
+            if (!point.Y.HasValue)
+            {
+                continue;
+            }
+
+            if (point.Open == null)
+            {
+                return "Nến cần đủ giá mở, cao nhất, thấp nhất và đóng";
+            }
+
+            if (!seen.Add((point.Category, point.X)))
+            {
+                return "Mỗi thời điểm chỉ có một nến trong một chuỗi";
+            }
+        }
+
+        return null;
+    }
+
+    public override void Draw(SeriesContext context)
+    {
+        var width = Math.Max(1, context.SlotWidth * WidthRatio);
+        var format = context.FormatValue;
+
+        foreach (var point in Items)
+        {
+            if (point.Open is not double open || point.Y is not double close)
+            {
+                continue;
+            }
+
+            var high = point.High!.Value;
+            var low = point.Low!.Value;
+            var x = context.X(point) + context.Offset;
+
+            if (x + width / 2 < context.Plot.X || x - width / 2 > context.Plot.X + context.Plot.Width)
+            {
+                continue;
+            }
+
+            var top = context.Y(high);
+            var bottom = context.Y(low);
+            var y1 = context.Y(open);
+            var y2 = context.Y(close);
+            var height = Math.Max(1.5, Math.Abs(y1 - y2));
+            var body = new BarGeometry(x - width / 2, (y1 + y2 - height) / 2, width, height);
+            var color = close >= open ? RisingColor : FallingColor;
+            DrawCandle(context.Canvas, point, body, top, bottom, color);
+
+            var hitWidth = Math.Max(width, 5);
+            var hit = new BarGeometry(x - hitWidth / 2, top - 2, hitWidth, bottom - top + 4);
+            var text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}  " +
+                $"O {format(open)}   H {format(high)}   L {format(low)}   C {format(close)}";
+            context.RegisterPoint(point, hit, text);
+        }
+    }
+
+    protected virtual void DrawCandle(IChartCanvas canvas, ChartPoint point,
+        BarGeometry body, double highY, double lowY, int color)
+    {
+        var x = body.X + body.Width / 2;
+        canvas.Line(x, highY, x, lowY, color, 1);
+        canvas.Fill(body.X, body.Y, body.Width, body.Height, 0, color);
+    }
+}

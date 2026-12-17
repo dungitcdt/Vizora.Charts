@@ -94,6 +94,11 @@ public sealed partial class ChartRenderer
                     {
                         var index = cachedModel!.Series.IndexOf(hit.Series);
                         var color = Color(hit.Series, Math.Max(0, index));
+                        if (hit.Series is CandlestickSeries candles && hit.Point is ChartPoint point)
+                        {
+                            color = point.Close >= point.Open ? candles.RisingColor : candles.FallingColor;
+                        }
+
                         Transition(new Highlight(hit, (c, t) => DrawPointHover(c, hit, color, t)), now, milliseconds);
                     }
 

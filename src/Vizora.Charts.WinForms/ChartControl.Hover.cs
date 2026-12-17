@@ -90,7 +90,7 @@ public partial class ChartControl
     private void PaintLayers(Graphics target)
     {
         if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
-        float dpi = target.DpiX;
+        var dpi = target.DpiX;
         if (chartLayer == null || chartLayer.Size != ClientSize || Math.Abs(scale * 96 - dpi) > .01)
         {
             StopHover();
@@ -109,7 +109,7 @@ public partial class ChartControl
             g.ScaleTransform(scale, scale);
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            PaintChart(new GdiCanvas(g), ClientSize.Width / scale, ClientSize.Height / scale);
+            PaintChart(new GdiCanvas(g, Font), ClientSize.Width / scale, ClientSize.Height / scale);
             layerDirty = false;
         }
 
@@ -117,7 +117,7 @@ public partial class ChartControl
         if (!renderer.HasHighlight) return;
         target.ScaleTransform(scale, scale);
         target.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        renderer.DrawHover(new GdiCanvas(target));
+        renderer.DrawHover(new GdiCanvas(target, Font));
     }
 
     protected override void OnBackColorChanged(EventArgs e)

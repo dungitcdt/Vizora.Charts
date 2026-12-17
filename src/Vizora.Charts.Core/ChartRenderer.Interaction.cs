@@ -42,6 +42,7 @@ public sealed partial class ChartRenderer
 
     private readonly List<Hit> hits = new();
     private BarGeometry plot;
+    private bool radarPlot;
     private double margin;
     private double offsetX, offsetY;
     private bool dragging, moved;
@@ -49,7 +50,7 @@ public sealed partial class ChartRenderer
     public double ZoomFactor { get; private set; } = 1;
     public PointInfo? SelectedPoint { get; private set; }
     public event EventHandler? ViewChanged;
-    public bool CanZoom => plot.Width > 0;
+    public bool CanZoom => plot.Width > 0 && !radarPlot;
     public bool IsDragging => dragging;
 
     public void InvalidateModel(ChartModel? model)
@@ -57,7 +58,7 @@ public sealed partial class ChartRenderer
         if (model == null || model != cachedModel || model.Revision != revision) ResetInteraction();
     }
 
-    private bool InPlot(double x, double y) => CanZoom
+    private bool InPlot(double x, double y) => plot.Width > 0
         && x >= plot.X - margin
         && x <= plot.X + plot.Width + margin
         && y >= plot.Y - margin
@@ -82,7 +83,7 @@ public sealed partial class ChartRenderer
 
     public bool ZoomAt(double factor, double x, double y)
     {
-        if (!InPlot(x, y) || !(factor > 0) || double.IsInfinity(factor)) return false;
+        if (!CanZoom || !InPlot(x, y) || !(factor > 0) || double.IsInfinity(factor)) return false;
         var zoom = Math.Max(1, Math.Min(32, ZoomFactor * factor));
         var ratio = zoom / ZoomFactor;
         return SetView(zoom, offsetX * ratio + (x - plot.X) / plot.Width * (ratio - 1),

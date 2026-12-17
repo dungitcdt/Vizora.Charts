@@ -3,8 +3,11 @@ namespace Vizora.Charts.Samples;
 public sealed class DemoLegend : ChartLegend
 {
     public static string[] Positions { get; } = new[] { "Tự động", "Trên", "Dưới", "Trái", "Phải" };
-    public static string[] Fonts { get; } = new[] { "Segoe UI", "Arial", "Georgia", "Consolas" };
-    public static string[] Sizes { get; } = new[] { "11", "13", "15", "18", "22" };
+    public static string[] Fonts { get; } = new[] { "Theo biểu đồ", "Segoe UI", "Arial", "Georgia", "Consolas" };
+    public static string[] Sizes { get; } = new[] { "Tự động", "11", "13", "15", "18", "22" };
+
+    public void SelectFont(int index) => FontFamily = index == 0 ? "" : Fonts[index];
+    public void SelectSize(int index) => FontSize = index == 0 ? 0 : int.Parse(Sizes[index]);
 
     private bool custom;
     public bool Custom { get => custom; set => Set(ref custom, value); }

@@ -11,12 +11,35 @@ public interface ICircularCanvas : IChartCanvas
 // Degrees clockwise from the positive X direction. The start ray belongs to this slice.
 public readonly struct SliceGeometry
 {
-    public double X { get; }
-    public double Y { get; }
-    public double InnerRadius { get; }
-    public double OuterRadius { get; }
-    public double StartAngle { get; }
-    public double SweepAngle { get; }
+    public double X
+    {
+        get;
+    }
+
+    public double Y
+    {
+        get;
+    }
+
+    public double InnerRadius
+    {
+        get;
+    }
+
+    public double OuterRadius
+    {
+        get;
+    }
+
+    public double StartAngle
+    {
+        get;
+    }
+
+    public double SweepAngle
+    {
+        get;
+    }
 
     public SliceGeometry(double x, double y, double inner, double outer, double start, double sweep)
     {
@@ -50,14 +73,43 @@ public readonly struct SliceGeometry
 
 public sealed class SliceInfo
 {
-    public int Index { get; }
-    public ChartPoint Point { get; }
-    public string Label { get; }
+    public int Index
+    {
+        get;
+    }
+
+    public ChartPoint Point
+    {
+        get;
+    }
+
+    public string Label
+    {
+        get;
+    }
+
     public double Value => Point.Y!.Value;
-    public double Percentage { get; }
-    public int Color { get; }
-    public string ValueText { get; }
-    public string PercentageText { get; }
+
+    public double Percentage
+    {
+        get;
+    }
+
+    public int Color
+    {
+        get;
+    }
+
+    public string ValueText
+    {
+        get;
+    }
+
+    public string PercentageText
+    {
+        get;
+    }
+
     public string Tooltip => $"{Label}  ·  {ValueText}  ({PercentageText})";
 
     internal SliceInfo(int index, ChartPoint point, string label, double percentage,
@@ -73,6 +125,12 @@ public sealed class SliceInfo
     }
 }
 
+public enum PieLabelPosition
+{
+    Inside,
+    Outside
+}
+
 public abstract class CircularSeries : SeriesBase
 {
     private static readonly int[] DefaultColors =
@@ -82,6 +140,8 @@ public abstract class CircularSeries : SeriesBase
 
     private double startAngle = -90;
     private bool showLabels = true;
+    private PieLabelPosition labelPosition;
+    private bool showLeaderLines = true;
     private IReadOnlyList<int> colors = Array.Empty<int>();
     private Func<double, string>? percentFormatter;
 
@@ -97,6 +157,18 @@ public abstract class CircularSeries : SeriesBase
     {
         get => showLabels;
         set => Set(ref showLabels, value);
+    }
+
+    public PieLabelPosition LabelPosition
+    {
+        get => labelPosition;
+        set => Set(ref labelPosition, value);
+    }
+
+    public bool ShowLeaderLines
+    {
+        get => showLeaderLines;
+        set => Set(ref showLeaderLines, value);
     }
 
     public IReadOnlyList<int> Colors

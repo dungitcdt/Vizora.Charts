@@ -83,6 +83,12 @@ public partial class ChartControl : Control
         InvalidateChart();
     }
 
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        if (IsHandleCreated) InvalidateChart();
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         var state = e.Graphics.Save();
@@ -158,7 +164,7 @@ public partial class ChartControl : Control
     }
 }
 
-internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
+internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
 {
     private readonly Stack<GraphicsState> states = new();
 
@@ -170,7 +176,18 @@ internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
 
     public void PopClip() => g.Restore(states.Pop());
     private readonly Graphics g;
-    public GdiCanvas(Graphics graphics) => g = graphics;
+    public GdiCanvas(Graphics graphics, Font? font = null)
+    {
+        g = graphics;
+        if (font == null) return;
+        FontFamily = font.FontFamily.Name;
+        FontSize = font.SizeInPoints * 96.0 / 72;
+        Bold = font.Bold;
+        Italic = font.Italic;
+    }
+
+    public double FontSize { get; } = 12;
+    public bool Bold { get; }
     public double Opacity { get; set; } = 1;
     private Color Rgb(int rgb) => Color.FromArgb((int)Math.Round(Opacity * 255), Color.FromArgb(rgb));
 
@@ -197,6 +214,22 @@ internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
     {
         using var pen = new Pen(Rgb(color), (float)width);
         g.DrawLine(pen, (float)x1, (float)y1, (float)x2, (float)y2);
+    }
+
+    public void RotatedText(string text, double x, double y, double angle, double size, int color, bool bold)
+    {
+        var state = g.Save();
+
+        try
+        {
+            g.TranslateTransform((float)x, (float)y);
+            g.RotateTransform((float)angle);
+            Text(text, 0, -size * .7, size, color, bold);
+        }
+        finally
+        {
+            g.Restore(state);
+        }
     }
 
     public void FillSector(SliceGeometry g, int color)
@@ -226,7 +259,7 @@ internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
     {
         if (vertices.Count < 3 || opacity == 0) return;
         var points = new PointF[vertices.Count];
-        for (int i = 0; i < points.Length; i++)
+        for (var i = 0; i < points.Length; i++)
             points[i] = new PointF((float)vertices[i].X, (float)vertices[i].Y);
         using var brush = new SolidBrush(Color.FromArgb(opacity, Rgb(color)));
         g.FillPolygon(brush, points, FillMode.Alternate);

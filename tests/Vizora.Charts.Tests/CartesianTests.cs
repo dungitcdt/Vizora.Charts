@@ -49,7 +49,7 @@ internal static partial class Program
         c.Axis = ValueAxis.Secondary;
         Check(Draw().Shapes.Count == 4, "separate value and percentage axes");
         model.Series.Clear();
-        string longName = new string('X', 100);
+        var longName = new string('X', 100);
         model.Series.Add(new BarSeries { Name = "North", Items = new[] { new ChartPoint(longName, -4) } });
         model.Series.Add(new BarSeries { Name = "South", Items = new[] { new ChartPoint(longName, 8) } });
         probe = Draw(440);
@@ -62,7 +62,7 @@ internal static partial class Program
         model.Series.Add(new LineSeries());
         Check(Draw().Labels.Any(t => t.Contains("thanh ngang")) && Hit(left) == null, "incompatible orientation clears hit data");
 
-        foreach (int mode in new[] { 9, 10, 11, 12 })
+        foreach (var mode in new[] { 9, 10, 11, 12 })
         {
             Gallery.Update(model, mode, 0);
             probe = Draw();
@@ -103,7 +103,7 @@ internal static partial class Program
         Check(probe.Shapes.Count == 2 && Near(probe.Shapes[0].Bounds.Radius, 2 * probe.Shapes[1].Bounds.Radius)
             && Hit(probe.Shapes[1].Bounds)?.Contains("25 orders") == true && !probe.Labels.Contains("2000"),
             "bubble area scales across series, topmost hit, zero size excluded");
-        bool rejected = false;
+        var rejected = false;
         try { _ = new ChartPoint(0, 0, -1); } catch (ArgumentOutOfRangeException) { rejected = true; }
         Check(rejected, "negative bubble size rejected");
 
@@ -119,7 +119,7 @@ internal static partial class Program
         Gallery.Update(model, 0, 0);
         Check(model.SecondaryValueFormatter == null && !Draw().Labels.Any(s => s.Contains("%")), "switch resets axis format");
 
-        for (int mode = 8; mode < Gallery.FirstCircularMode; mode++)
+        for (var mode = 8; mode < Gallery.FirstCircularMode; mode++)
         {
             Gallery.Update(model, mode, 0);
             var previous = model.Series.SelectMany(s => s.Items).ToArray();

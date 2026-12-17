@@ -34,9 +34,9 @@ internal static partial class Program
         Check(renderer.HitTest(p[0].X, p[0].Y) == "X0  ·  Limits   -10u – -6u" &&
             renderer.HitTest(p[2].X, p[3].Y) == "X4  ·  Limits   8u – 10u",
             "inclusive edges, formatted extrema and negative values");
-        double x = p[0].X + .75 * (p[1].X - p[0].X);
-        double top = p[0].Y + .75 * (p[1].Y - p[0].Y);
-        double bottom = p[5].Y + .75 * (p[4].Y - p[5].Y);
+        var x = p[0].X + .75 * (p[1].X - p[0].X);
+        var top = p[0].Y + .75 * (p[1].Y - p[0].Y);
+        var bottom = p[5].Y + .75 * (p[4].Y - p[5].Y);
         Check(renderer.HitTest(x, top - 1) == null && renderer.HitTest(x, bottom + 1) == null &&
             renderer.HitTest(x, (top + bottom) / 2) == "X1  ·  Limits   -2u – 2u",
             "interpolated edges, not bounding box, with nearest sample");
@@ -76,7 +76,7 @@ internal static partial class Program
             "date labels and missing June");
         Gallery.Update(demo, 6, 0);
         var original = demo.Series.First().Items.ToArray();
-        int changes = 0;
+        var changes = 0;
         demo.Changed += (_, _) => changes++;
         Gallery.Update(demo, 6, 1);
         Check(changes == 1 && !original.SequenceEqual(demo.Series.First().Items),
