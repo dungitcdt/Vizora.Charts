@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Vizora.Charts;
+
+// Record one layout, including native text measurements. Frames only replay geometry.
+// Nothing here owns a Graphics, DrawingContext, control or timer.
+internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
+{
+    private enum Kind { Line, Box, Polygon, Sector }
+
+    private struct Shape
+    {
+        public Kind Kind;
+        public double X, Y, A, B, C, D;
+        public int Color;
+        public (double X, double Y)[]? Vertices;
+
+        public Shape Interpolate(Shape to, double t)
+        {
+            if (t >= 1) return to;
+            if (t <= 0) return this;
+            to.X = Mix(X, to.X);
+            to.Y = Mix(Y, to.Y);
+            to.A = Mix(A, to.A);
+            to.B = Mix(B, to.B);
+            to.C = Mix(C, to.C);
+            to.D = Mix(D, to.D);
+            if (Vertices != null && to.Vertices != null)
+            {
+                var points = new (double, double)[Vertices.Length];
+                for (var i = 0; i < points.Length; i++)
+                    points[i] = (Mix(Vertices[i].X, to.Vertices[i].X), Mix(Vertices[i].Y, to.Vertices[i].Y));
+                to.Vertices = points;
+            }
+
+            return to;
+            double Mix(double a, double b) => a + (b - a) * t;
+        }
+
+        public void Draw(IHoverCanvas canvas)
+        {
+            switch (Kind)
+            {
+                case Kind.Line: canvas.Line(X, Y, A, B, Color, C); break;
+                case Kind.Box:
+                    if (A > 0 && B > 0) canvas.Fill(X, Y, A, B, Math.Min(C, Math.Min(A, B) / 2), Color);
+                    break;
+                case Kind.Polygon: ((IPolygonCanvas)canvas).FillPolygon(Vertices!, Color, (byte)C); break;
+                case Kind.Sector:
+                    if (D > .000001) canvas.FillSector(new SliceGeometry(X, Y, A, B, C, D), Color);
+                    break;
+            }
+        }
+    }
+
+    private sealed class Track
+    {
+        public readonly List<Shape> Target = new();
+        private Shape[]? source;
+        private readonly Type type;
+        private readonly bool horizontal, bars, scatter, circular;
+        private readonly double baseline;
+        private readonly BarGeometry plot;
+        private double revealFrom;
+        private bool Reveal => !bars && !scatter && !circular;
+
+        public Track(SeriesBase series, BarGeometry plot, double baseline)
+        {
+            type = series.GetType();
+            horizontal = series.IsHorizontal;
+            bars = series.UsesColumnSlot;
+            scatter = series is ScatterSeries;
+            circular = series is CircularSeries;
+            this.plot = plot;
+            this.baseline = baseline;
+        }
+
+        public bool SameType(Track other) => other.type == type && other.horizontal == horizontal;
+
+        // Use the last displayed frame as the starting point when updates arrive in a burst.
+        public void ContinueFrom(Track previous, double progress)
+        {
+            if (Target.Count != previous.Target.Count) return;
+            for (var i = 0; i < Target.Count; i++)
+                if (Target[i].Kind != previous.Target[i].Kind || Target[i].Vertices?.Length != previous.Target[i].Vertices?.Length)
+                    return;
+            source = new Shape[Target.Count];
+            for (var i = 0; i < source.Length; i++) source[i] = previous.At(i, progress);
+            revealFrom = previous.Revealed(progress);
+        }
+
+        private double Revealed(double t) => revealFrom + (1 - revealFrom) * t;
+
+        private Shape At(int index, double t)
+        {
+            var item = Target[index];
+            if (t >= 1) return item;
+            if (source != null) return source[index].Interpolate(item, t);
+            if (item.Kind == Kind.Sector)
+            {
+                // Sweep clockwise from the configured start angle, preserving all shared edges.
+                var start = Math.Min(item.C - baseline, 360 * t);
+                var end = Math.Min(item.C + item.D - baseline, 360 * t);
+                item.C = baseline + start;
+                item.D = Math.Max(0, end - start);
+            }
+            else if (item.Kind == Kind.Box && bars)
+            {
+                if (horizontal)
+                {
+                    item.X = baseline + (item.X - baseline) * t;
+                    item.A *= t;
+                }
+                else
+                {
+                    item.Y = baseline + (item.Y - baseline) * t;
+                    item.B *= t;
+                }
+            }
+            else if (item.Kind == Kind.Box && scatter)
+            {
+                item.X += item.A * (1 - t) / 2;
+                item.Y += item.B * (1 - t) / 2;
+                item.A *= t;
+                item.B *= t;
+                item.C *= t;
+            }
+
+            return item;
+        }
+
+        public void Draw(IHoverCanvas canvas, double t)
+        {
+            if (t >= 1) source = null;
+            var fraction = Revealed(t);
+            var clip = Reveal && fraction < 1;
+            if (clip && fraction <= 0) return;
+            if (clip) canvas.PushClip(plot.X - 12, plot.Y - 12, (plot.Width + 24) * fraction, plot.Height + 24);
+            try
+            {
+                for (var i = 0; i < Target.Count; i++) At(i, t).Draw(canvas);
+            }
+            finally
+            {
+                if (clip) canvas.PopClip();
+            }
+        }
+    }
+
+    private IChartCanvas? measuring;
+    private readonly List<Action<IHoverCanvas>> before = new(), after = new();
+    private readonly List<Track> tracks = new();
+    private Track? active;
+    private bool circular;
+    private double progress;
+    private List<Action<IHoverCanvas>> Static => tracks.Count == 0 ? before : after;
+    internal bool HasData => tracks.Any(t => t.Target.Count != 0);
+
+    internal MotionScene(ChartRenderer renderer, IHoverCanvas canvas, ChartModel model, double width, double height)
+    {
+        measuring = canvas;
+        renderer.Draw(this, model, width, height);
+        measuring = null;
+    }
+
+    internal void Begin(SeriesBase series, BarGeometry plot, double baseline)
+    {
+        circular = series is CircularSeries;
+        active = new Track(series, plot, baseline);
+        tracks.Add(active);
+    }
+
+    internal void End() => active = null;
+    internal bool Matches(MotionScene previous) => tracks.Count == previous.tracks.Count && tracks.Select((track, i) => track.SameType(previous.tracks[i])).All(same => same);
+
+    internal void ContinueFrom(MotionScene previous)
+    {
+        for (var i = 0; i < tracks.Count; i++)
+            tracks[i].ContinueFrom(previous.tracks[i], previous.progress);
+    }
+
+    internal void Paint(IHoverCanvas canvas, double t)
+    {
+        progress = t;
+        foreach (var op in before) op(canvas);
+        foreach (var track in tracks) track.Draw(canvas, t);
+        if (circular) canvas.Opacity = Math.Max(0, (t - .72) / .28);
+        try
+        {
+            foreach (var op in after) op(canvas);
+        }
+        finally { canvas.Opacity = 1; }
+    }
+
+    private void Add(Shape item)
+    {
+        if (active == null) Static.Add(c => item.Draw(c));
+        else active.Target.Add(item);
+    }
+
+    public double Measure(string text, double size, bool bold) => measuring!.Measure(text, size, bold);
+
+    public void Text(string text, double x, double y, double size, int color, bool bold)
+        => Static.Add(c => c.Text(text, x, y, size, color, bold));
+
+    public void Line(double x, double y, double x2, double y2, int color, double width)
+        => Add(new Shape { Kind = Kind.Line, X = x, Y = y, A = x2, B = y2, C = width, Color = color });
+
+    public void Fill(double x, double y, double width, double height, double radius, int color)
+        => Add(new Shape { Kind = Kind.Box, X = x, Y = y, A = width, B = height, C = radius, Color = color });
+
+    public void FillSector(SliceGeometry sector, int color)
+        => Add(new Shape
+        {
+            Kind = Kind.Sector, X = sector.X, Y = sector.Y, A = sector.InnerRadius, B = sector.OuterRadius,
+            C = sector.StartAngle, D = sector.SweepAngle, Color = color
+        });
+
+    public void FillPolygon(IReadOnlyList<(double X, double Y)> vertices, int color, byte opacity)
+        => Add(new Shape { Kind = Kind.Polygon, Vertices = vertices.ToArray(), Color = color, C = opacity });
+
+    public void PushClip(double x, double y, double width, double height)
+        => Static.Add(c => c.PushClip(x, y, width, height));
+
+    public void PopClip() => Static.Add(c => c.PopClip());
+}

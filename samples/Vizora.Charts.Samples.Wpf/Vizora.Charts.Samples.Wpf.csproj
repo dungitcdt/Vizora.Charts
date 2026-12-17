@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>..\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Vizora.Charts.Wpf\Vizora.Charts.Wpf.csproj" />
+    <ProjectReference Include="..\..\samples\Vizora.Charts.Samples.Shared\Vizora.Charts.Samples.Shared.csproj" />
+  </ItemGroup>
+</Project>

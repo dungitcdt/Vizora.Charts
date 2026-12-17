@@ -1,0 +1,181 @@
+using System;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("Vizora.Charts.WinForms")]
+[assembly: InternalsVisibleTo("Vizora.Charts.Wpf")]
+[assembly: InternalsVisibleTo("Vizora.Charts.Tests")]
+
+namespace Vizora.Charts;
+
+internal interface IHoverCanvas : ICircularCanvas, IClipCanvas
+{
+    double Opacity { set; }
+}
+
+public sealed partial class ChartRenderer
+{
+    // Only the overlay changes during a transition. Hit regions keep their original geometry.
+    private sealed class Highlight
+    {
+        internal readonly object Key;
+        internal readonly Action<IHoverCanvas, double> Paint;
+        internal double Strength;
+
+        internal Highlight(object key, Action<IHoverCanvas, double> paint)
+        {
+            Key = key;
+            Paint = paint;
+        }
+    }
+
+    private Highlight? incoming, outgoing;
+    private double started, duration, from, fadeFrom;
+    internal static double Now => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
+    internal bool Animating { get; private set; }
+    internal bool HasHighlight => incoming != null || outgoing != null;
+
+    internal void ResetHover()
+    {
+        incoming = outgoing = null;
+        Animating = false;
+    }
+
+    internal void AdvanceHover(double now)
+    {
+        if (!Animating) return;
+        var t = duration <= 0 ? 1 : Math.Min(1, Math.Max(0, (now - started) / duration));
+        var rest = (1 - t) * (1 - t) * (1 - t);
+        if (incoming != null) incoming.Strength = 1 - (1 - from) * rest;
+        if (outgoing != null) outgoing.Strength = fadeFrom * rest;
+        if (t >= 1)
+        {
+            outgoing = null;
+            Animating = false;
+        }
+    }
+
+    private void Transition(Highlight? next, double now, int milliseconds)
+    {
+        if (incoming?.Key == next?.Key) return;
+        AdvanceHover(now);
+        if (outgoing != null && next?.Key == outgoing.Key) next = outgoing;
+        if (incoming != null) outgoing = incoming;
+        else if (next == outgoing) outgoing = null;
+        incoming = next;
+        from = incoming?.Strength ?? 0;
+        fadeFrom = outgoing?.Strength ?? 0;
+        started = now;
+        duration = milliseconds;
+        Animating = true;
+        AdvanceHover(now);
+    }
+
+    internal void LeaveHover(double now, int milliseconds) => Transition(null, now, milliseconds);
+
+    internal string? HoverAt(double x, double y, double now, int milliseconds)
+    {
+        if (!dragging)
+        {
+            foreach (var slice in slices)
+            {
+                if (!slice.Shape.Contains(x, y) && slice.Row?.Contains(x, y) != true) continue;
+                if (incoming?.Key != slice.Info)
+                    Transition(new Highlight(slice.Info, (c, t) => DrawSliceHover(c, slice.Shape, slice.Row, slice.Info, t)), now, milliseconds);
+                return slice.Info.Tooltip;
+            }
+
+            if (InPlot(x, y))
+            {
+                var hit = ResolveHit(x, y, out var text);
+                if (hit != null)
+                {
+                    if (incoming?.Key != hit)
+                    {
+                        var index = cachedModel!.Series.IndexOf(hit.Series);
+                        var color = Color(hit.Series, Math.Max(0, index));
+                        Transition(new Highlight(hit, (c, t) => DrawPointHover(c, hit, color, t)), now, milliseconds);
+                    }
+
+                    return text;
+                }
+
+                LeaveHover(now, milliseconds);
+                return text;
+            }
+        }
+
+        LeaveHover(now, milliseconds);
+        return null;
+    }
+
+    internal void DrawHover(IHoverCanvas canvas)
+    {
+        if (!HasHighlight) return;
+        var clip = plot.Width > 0;
+        if (clip) canvas.PushClip(plot.X - margin, plot.Y - margin, plot.Width + 2 * margin, plot.Height + 2 * margin);
+        try
+        {
+            if (outgoing?.Strength > .001) outgoing.Paint(canvas, outgoing.Strength);
+            if (incoming?.Strength > .001) incoming.Paint(canvas, incoming.Strength);
+        }
+        finally
+        {
+            canvas.Opacity = 1;
+            if (clip) canvas.PopClip();
+        }
+    }
+
+    private void DrawPointHover(IHoverCanvas canvas, Hit hit, int color, double t)
+    {
+        var b = hit.Bounds;
+        if (hit.Series.UsesColumnSlot)
+        {
+            var extra = 3 * t;
+            canvas.Opacity = .23 * t;
+            canvas.Fill(b.X - extra, b.Y - extra, b.Width + 2 * extra, b.Height + 2 * extra, b.Radius + extra, color);
+            canvas.Opacity = .25 * t;
+            canvas.Fill(b.X, b.Y, b.Width, b.Height, b.Radius, 0xffffff);
+            return;
+        }
+
+        double x = hit.X, y = hit.Y;
+        var scatter = hit.Series is ScatterSeries;
+        var radius = scatter ? b.Radius : 4.5;
+        if (!scatter)
+        {
+            canvas.Opacity = .34 * t;
+            canvas.Line(x, y + (plot.Y - y) * t, x, y + (plot.Y + plot.Height - y) * t, color, 1);
+        }
+
+        Circle(radius + 9 * t, color, .24 * t);
+        if (!Matches(hit))
+        {
+            Circle(radius + 2 * t, color, t);
+            Circle(scatter ? radius : 2 + t, scatter ? 0xffffff : theme.Background, scatter ? .2 * t : t);
+        }
+
+        return;
+
+        void Circle(double r, int fill, double opacity)
+        {
+            canvas.Opacity = opacity;
+            canvas.Fill(x - r, y - r, 2 * r, 2 * r, r, fill);
+        }
+    }
+
+    private static void DrawSliceHover(IHoverCanvas canvas, SliceGeometry g, BarGeometry? row, SliceInfo info, double t)
+    {
+        canvas.Opacity = .16 * t;
+        canvas.FillSector(g, 0xffffff);
+        if (row.HasValue)
+        {
+            var r = row.Value;
+            canvas.Fill(r.X, r.Y, r.Width, r.Height, 5, info.Color);
+        }
+
+        canvas.Opacity = t;
+        canvas.FillSector(new SliceGeometry(g.X, g.Y, g.OuterRadius - .5, g.OuterRadius + 5 * t,
+            g.StartAngle, g.SweepAngle), info.Color);
+    }
+}

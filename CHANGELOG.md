@@ -1,0 +1,31 @@
+# Lịch sử thay đổi Vizora.Charts
+
+## 1.2.0 · 17/12/2026
+
+- Đổi tên solution, project, assembly, namespace, gói NuGet và hai ứng dụng mẫu sang Vizora.Charts. Ứng dụng dùng tên cũ cần cập nhật tham chiếu và build lại.
+
+- WinForms và WPF có hiệu ứng khi hiện dữ liệu lần đầu và khi cập nhật. Thêm AnimationEnabled, InitialAnimationDuration, UpdateAnimationDuration, IsAnimating và ReplayAnimation().
+- Hai demo mở ở Column + Line, có nút Phát lại, ô Chuyển động và tùy chọn Rê chuột riêng.
+- WinForms xử lý góc bo dưới một pixel để tránh lỗi GraphicsPath.AddArc ở các khung hình đầu tiên. Bổ sung kiểm thử GDI+ cho 25 chế độ.
+- Các thành viên public và protected của 1.1.0 được giữ lại trong namespace mới.
+
+## 1.1.0 · 17/12/2026
+
+- Thêm hiệu ứng khi rê chuột vào điểm, thanh, cột, vùng dữ liệu và lát Pie hoặc Doughnut. Rê lên dòng trong bảng cũng làm nổi lát tương ứng.
+- Hai control có HoverAnimationEnabled và HoverDuration. Hai thuộc tính này hỗ trợ binding trên WPF. Demo có ô Hiệu ứng để bật hoặc tắt ngay.
+- WinForms giữ ảnh nền theo kích thước và DPI. WPF dùng DrawingGroup cho lớp hiệu ứng. Bộ đếm thời gian chỉ chạy khi chuyển trạng thái. Vùng nhận chuột, tỷ lệ và lựa chọn giữ nguyên.
+- Ba gói NuGet cùng phiên bản 1.1.0. Không xóa chữ ký public hoặc protected của 1.0.0.
+
+## 1.0.0 · 17/12/2026
+
+Bản đóng gói đầu tiên cho net48. Core dùng chung cho hai control WinForms và WPF.
+
+- Line, Column, Bar, Area, Scatter, Bubble, nhóm, xếp chồng, tỷ lệ 100%, trục Y phụ, Pie và Doughnut. Dải min–max và cột bo góc là ví dụ mở rộng trong Samples.Shared.
+- Zoom, pan, reset cho Cartesian. Chọn điểm, cột, vùng, lát và duyệt bằng bàn phím. Trạng thái vùng nhìn và phần tử đã chọn thuộc từng control.
+- Theme sáng và tối, bảng màu tùy chỉnh, 25 mẫu dùng cùng nguồn dữ liệu trên hai nền tảng.
+- Giảm mẫu Line theo cột hiển thị. Vẽ lại theo vùng nhìn, dùng lại thông tin trục X khi model và chiều rộng không đổi. Rê chuột chỉ truy vấn vùng đã đăng ký.
+- Thêm ba gói NuGet cục bộ và hai ứng dụng kiểm tra cài đặt. Danh sách chữ ký public/protected nằm trong PublicAPI.txt.
+
+### Khi nâng cấp từ bản thử nghiệm mốc 4
+
+Không thấy chữ ký bị xóa khi so sánh với các DLL mốc 4 trên máy phát triển. Control nhận tiêu điểm và xử lý phím điều hướng khi có tiêu điểm. Ứng dụng đang nghe SelectionChanged cần kiểm tra cả SelectedPoint và SelectedSlice. Nếu tự triển khai canvas, thêm IClipCanvas để hỗ trợ cắt vùng vẽ khi zoom. Khi thay đổi nội dung mảng Items tại chỗ, gọi ChartModel.Refresh() để xóa dữ liệu đã lưu cho lần vẽ trước.

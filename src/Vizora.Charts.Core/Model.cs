@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+
+namespace Vizora.Charts;
+
+public enum AxisKind { Category, Linear, DateTime }
+public enum ValueAxis { Primary, Secondary }
+public enum StackMode { None, Stacked, Percent }
+
+public readonly struct ChartPoint
+{
+    public string? Category { get; }
+    public double X { get; }
+    public DateTime Date { get; }
+    public double? Y { get; }
+    public double Size { get; }
+    public AxisKind Kind { get; }
+
+    public ChartPoint(string category, double? y) : this(0, y)
+    {
+        Category = category ?? throw new ArgumentNullException(nameof(category));
+        Kind = AxisKind.Category;
+    }
+
+    public ChartPoint(DateTime date, double? y) : this(date.Ticks / (double)TimeSpan.TicksPerDay, y)
+    {
+        Kind = AxisKind.DateTime;
+        Date = date;
+    }
+
+    public ChartPoint(double x, double? y) : this(x, y, 1)
+    {
+    }
+
+    public ChartPoint(double x, double? y, double size)
+    {
+        if (!Finite(x)) throw new ArgumentOutOfRangeException(nameof(x));
+        if (!Finite(size) || size < 0) throw new ArgumentOutOfRangeException(nameof(size));
+        Size = size;
+        X = x;
+        Y = y.HasValue && Finite(y.Value) ? y : null;
+        Kind = AxisKind.Linear;
+        Category = null;
+        Date = default;
+    }
+
+    private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+}
+
+public static class ChartData
+{
+    public static ChartPoint[] Map<T>(IEnumerable<T> rows, Func<T, string> x, Func<T, double?> y)
+        => rows.Select(r => new ChartPoint(x(r), y(r))).ToArray();
+
+    public static ChartPoint[] Map<T>(IEnumerable<T> rows, Func<T, double> x, Func<T, double?> y)
+        => rows.Select(r => new ChartPoint(x(r), y(r))).ToArray();
+
+    public static ChartPoint[] Map<T>(IEnumerable<T> rows, Func<T, DateTime> x, Func<T, double?> y)
+        => rows.Select(r => new ChartPoint(x(r), y(r))).ToArray();
+}
+
+public abstract class ObservableObject : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected void Set<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string name = "")
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return;
+        field = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+}
+
+public sealed class ChartModel : ObservableObject
+{
+    private ChartTheme theme = ChartTheme.Light;
+
+    public ChartTheme Theme
+    {
+        get => theme;
+        set => Set(ref theme, value ?? throw new ArgumentNullException(nameof(value)));
+    }
+
+    internal long Revision { get; private set; }
+    internal long DataRevision { get; private set; }
+    private string title = "";
+    private Func<double, string>? format;
+    private Func<double, string>? secondaryFormat;
+    private Func<ChartPoint, string>? label;
+    private readonly HashSet<SeriesBase> observed = new();
+    private int depth;
+    private bool dirty;
+
+    public string Title
+    {
+        get => title;
+        set => Set(ref title, value);
+    }
+
+    public Func<double, string>? ValueFormatter
+    {
+        get => format;
+        set => Set(ref format, value);
+    }
+
+    public Func<double, string>? SecondaryValueFormatter
+    {
+        get => secondaryFormat;
+        set => Set(ref secondaryFormat, value);
+    }
+
+    public Func<ChartPoint, string>? LabelFormatter
+    {
+        get => label;
+        set => Set(ref label, value);
+    }
+
+    public ObservableCollection<SeriesBase> Series { get; } = new();
+    public event EventHandler? Changed;
+
+    public ChartModel()
+    {
+        PropertyChanged += OnChanged;
+        Series.CollectionChanged += (_, _) =>
+        {
+            foreach (var s in observed) s.PropertyChanged -= OnChanged;
+            observed.Clear();
+            foreach (var s in Series)
+                if (observed.Add(s))
+                    s.PropertyChanged += OnChanged;
+            Refresh();
+        };
+    }
+
+    private void OnChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (sender == this && e.PropertyName == nameof(Theme) && depth == 0)
+            Changed?.Invoke(this, EventArgs.Empty);
+        else Notify(sender is SeriesBase && e.PropertyName == nameof(SeriesBase.Items));
+    }
+
+    public void BeginUpdate() => depth++;
+
+    public void EndUpdate()
+    {
+        if (depth == 0) throw new InvalidOperationException("Call BeginUpdate first.");
+        if (--depth == 0 && dirty) Notify(false);
+    }
+
+    public void Refresh() => Notify(true);
+
+    private void Notify(bool data)
+    {
+        if (data) DataRevision++;
+        dirty = depth > 0;
+        if (!dirty)
+        {
+            Revision++;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+}

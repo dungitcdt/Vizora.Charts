@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RestoreSources>$(MSBuildThisFileDirectory)..\..\artifacts\packages</RestoreSources>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Vizora.Charts.Wpf" Version="[1.2.0]" />
+  </ItemGroup>
+</Project>

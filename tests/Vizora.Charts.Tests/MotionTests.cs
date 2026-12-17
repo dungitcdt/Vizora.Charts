@@ -1,0 +1,225 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Vizora.Charts.Samples;
+using Forms = System.Windows.Forms;
+
+namespace Vizora.Charts.Tests;
+
+internal static partial class Program
+{
+    private static void TestMotion()
+    {
+        TestGdiMotionFrames();
+        foreach (int mode in Enumerable.Range(0, Gallery.Modes.Length))
+        {
+            var model = new ChartModel();
+            var renderer = new ChartRenderer();
+            var motion = new ChartMotion();
+            Gallery.Update(model, mode, 0);
+            long revision = model.Revision;
+            Frame(0);
+            var middle = Frame(300);
+            if (mode == 18 || mode == 19)
+                Check(Math.Abs(middle.Sectors.Sum(s => s.Geometry.SweepAngle) - 180) < .001, "half sweep " + mode);
+            bool started = motion.Running;
+            var result = Frame(600);
+            var direct = new Probe();
+            renderer.Draw(direct, model, 800, 420);
+            Check(started == (mode != 22) && !motion.Running && model.Revision == revision &&
+                result.Segments == direct.Segments && result.Shapes.SequenceEqual(direct.Shapes) &&
+                result.Sectors.SequenceEqual(direct.Sectors) && result.Labels.SequenceEqual(direct.Labels) &&
+                result.Polygons.SelectMany(x => x).SequenceEqual(direct.Polygons.SelectMany(x => x)),
+                "initial animation matches final layout " + mode);
+            Gallery.Update(model, mode, 1);
+            Frame(800);
+            Frame(1000);
+            bool updating = motion.Running;
+            Frame(1200);
+            bool fromEmpty = motion.Running;
+            Frame(1400);
+            Check(updating && fromEmpty == (mode == 22) && !motion.Running, "data animation " + mode);
+            continue;
+
+            Probe Frame(double time)
+            {
+                var p = new Probe();
+                motion.Render(renderer, p, model, 800, 420, true, 600, 400, time);
+                if (p.ClipDepth != 0 || p.LastAlpha != 1) throw new Exception("Canvas state " + mode);
+                return p;
+            }
+        }
+
+        var chart = new ChartModel();
+        var bars = new ColumnSeries();
+        var player = new ChartMotion();
+        var plot = new ChartRenderer();
+        bars.Items = Values(20);
+        chart.Series.Add(bars);
+
+        double start = Height(0), half = Height(300), old = Height(600);
+        Check(start == 0 && old > 0 && Near(half, old / 2), "column grows from baseline");
+        var points = Values(60);
+        bars.Items = points;
+        Check(Near(Height(800), old) && Near(Height(1000), old * 2), "interpolated Items replacement");
+        points[0] = new ChartPoint("A", 80);
+        chart.Refresh();
+        Check(Near(Height(1010), old * 2) && Near(Height(1410), old * 4), "retarget in-flight frame after Refresh");
+        chart.Title = "Caption";
+        Height(1700);
+        Check(!player.Running && Height(1710, 850) > 0 && !player.Running, "resize and title skip animation");
+        chart.Title = "";
+        player.Replay();
+        Check(Height(1900) == 0 && player.Running, "explicit replay");
+        bars.Items = Values(20);
+        Check(Near(Height(1920, update: 0), old) && !player.Running, "disable data animation");
+        player.Clear();
+        Check(Near(Height(2100, initial: 0), old) && !player.Running, "disable entrance");
+        return;
+
+        ChartPoint[] Values(double value) => new[] { new ChartPoint("A", value), new ChartPoint("B", 100) };
+
+        double Height(int ms, int w = 800, int initial = 600, int update = 400)
+        {
+            var p = new Probe();
+            player.Render(plot, p, chart, w, 420, true, initial, update, ms);
+            return p.Shapes.FirstOrDefault().Bounds.Height;
+        }
+
+        bool Near(double a, double b) => Math.Abs(a - b) < .0001;
+    }
+
+    private static void TestGdiMotionFrames()
+    {
+        using var bitmap = new System.Drawing.Bitmap(800, 420);
+        using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+        var canvas = new WinForms.GdiCanvas(graphics);
+        foreach (int mode in Enumerable.Range(0, Gallery.Modes.Length))
+        {
+            var model = new ChartModel();
+            Gallery.Update(model, mode, 0);
+            var renderer = new ChartRenderer();
+            var motion = new ChartMotion();
+            foreach (double ms in new[] { 0, .0001, .001, .01, .1, 1, 16, 320, 650 }) Paint(ms);
+            Gallery.Update(model, mode, 1);
+            Paint(700);
+            Paint(890);
+            Paint(1080);
+            continue;
+            void Paint(double ms) => motion.Render(renderer, canvas, model, 800, 420, true, 650, 380, ms);
+        }
+        Check(true, "GDI+ subpixel and update frames in all demo modes");
+    }
+
+    private static void TestMotionHosts()
+    {
+        // Report UI thread failures to the test runner without opening a modal error dialog.
+        Forms.Application.SetUnhandledExceptionMode(Forms.UnhandledExceptionMode.CatchException);
+        Forms.Application.ThreadException += (_, e) =>
+        {
+            Console.Error.WriteLine(e.Exception);
+            Environment.Exit(1);
+        };
+        using var form = new Samples.WinForms.DemoForm { ShowInTaskbar = false, Opacity = 0 };
+        var window = new Samples.Wpf.MainWindow { ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
+        var forms = form.Controls.OfType<WinForms.ChartControl>().Single();
+        var wpf = (Wpf.ChartControl)window.FindName("Plot");
+        var header = form.Controls.OfType<Forms.Panel>().Single();
+
+        forms.InitialAnimationDuration = wpf.InitialAnimationDuration = 1200;
+        forms.UpdateAnimationDuration = wpf.UpdateAnimationDuration = 600;
+        Exercise("WinForms", () => forms.IsAnimating, form.Show,
+            () => Click("Đổi dữ liệu"), () => Click("Phát lại"),
+            () => header.Controls.OfType<Forms.CheckBox>().Single(b => b.Text == "Chuyển động").Checked = false,
+            form.Close);
+        Exercise("WPF", () => wpf.IsAnimating, window.Show,
+            () => Gallery.Update(window.Chart, 2, 1), wpf.ReplayAnimation,
+            () => ((System.Windows.Controls.CheckBox)window.FindName("Motion")).IsChecked = false,
+            window.Close);
+        return;
+
+        void Pump(int ms)
+        {
+            if (form.Visible)
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                do
+                {
+                    Forms.Application.DoEvents();
+                    forms.Update();
+                    System.Threading.Thread.Sleep(10);
+                } while (clock.ElapsedMilliseconds < ms);
+                return;
+            }
+            var frame = new DispatcherFrame();
+            var timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(ms) };
+            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+
+        void Exercise(string name, Func<bool> running, Action show, Action update, Action replay, Action disable, Action close)
+        {
+            try
+            {
+                show();
+                CheckRunning(true, "first show");
+                Pump(1300);
+                CheckRunning(false, "entrance finished");
+                update();
+                CheckRunning(true, "new data");
+                Pump(650);
+                CheckRunning(false, "update finished");
+                replay();
+                CheckRunning(true, "replay");
+                disable();
+                CheckRunning(false, "disabled");
+            }
+            finally { close(); }
+            Check(!running(), name + " closed");
+            return;
+
+            void CheckRunning(bool state, string step)
+            {
+                Pump(150);
+                Check(running() == state, name + " " + step);
+            }
+        }
+
+        void Click(string label) => header.Controls.OfType<Forms.Button>().Single(b => b.Text == label).PerformClick();
+    }
+
+    private static void MotionPreview()
+    {
+        Directory.CreateDirectory("artifacts/motion");
+        const int width = 760, height = 392;
+        int index = 0;
+        foreach (int mode in new[] { 2, 18 })
+        {
+            var model = new ChartModel();
+            Gallery.Update(model, mode, 0);
+            var motion = new ChartMotion();
+            var renderer = new ChartRenderer();
+            for (int frame = 0; frame < 75; frame++)
+            {
+                if (frame == 31 || frame == 52) Gallery.Update(model, mode, frame == 31 ? 1 : 2);
+                var scene = new DrawingVisual();
+                using (var dc = scene.RenderOpen())
+                {
+                    dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
+                    motion.Render(renderer, new Wpf.WpfCanvas(dc, 1), model, width, height, true, 650, 380, frame * 40);
+                }
+                var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(scene);
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                using var file = File.Create($"artifacts/motion/{index++:000}.png");
+                encoder.Save(file);
+            }
+        }
+    }
+}

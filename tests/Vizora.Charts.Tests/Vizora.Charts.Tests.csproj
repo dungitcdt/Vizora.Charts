@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Vizora.Charts.WinForms\Vizora.Charts.WinForms.csproj" />
+    <ProjectReference Include="..\..\src\Vizora.Charts.Wpf\Vizora.Charts.Wpf.csproj" />
+    <ProjectReference Include="..\..\samples\Vizora.Charts.Samples.Shared\Vizora.Charts.Samples.Shared.csproj" />
+    <ProjectReference Include="..\..\samples\Vizora.Charts.Samples.WinForms\Vizora.Charts.Samples.WinForms.csproj" />
+    <ProjectReference Include="..\..\samples\Vizora.Charts.Samples.Wpf\Vizora.Charts.Samples.Wpf.csproj" />
+  </ItemGroup>
+</Project>

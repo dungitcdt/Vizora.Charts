@@ -1,0 +1,260 @@
+using System;
+using System.ComponentModel;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+namespace Vizora.Charts.WinForms;
+
+public partial class ChartControl : Control
+{
+    private readonly ChartRenderer renderer = new();
+    private readonly ToolTip tip = new();
+    private ChartModel? model;
+    private float scale = 1;
+    private string? hover;
+
+    [Browsable(false)]
+    public SliceInfo? SelectedSlice => renderer.SelectedSlice;
+
+    public event EventHandler? SelectionChanged;
+    public void ClearSelection() => renderer.ClearSelection();
+    public bool SelectSliceAt(double x, double y) => renderer.SelectSliceAt(x, y);
+
+    public ChartControl()
+    {
+        DoubleBuffered = true;
+        SetStyle(ControlStyles.Selectable, true);
+        TabStop = true;
+        hoverTimer.Tick += Frame;
+        motionTimer.Tick += MotionTick;
+        renderer.ViewChanged += (_, _) =>
+        {
+            InvalidateChart();
+            ViewChanged?.Invoke(this, EventArgs.Empty);
+        };
+        ResizeRedraw = true;
+        BackColor = Color.White;
+        renderer.SelectionChanged += (_, _) =>
+        {
+            InvalidateChart();
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        };
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ChartModel? Model
+    {
+        get => model;
+        set
+        {
+            if (model != null) model.Changed -= RefreshChart;
+            model = value;
+            if (model != null && IsHandleCreated) model.Changed += RefreshChart;
+            RefreshChart(this, EventArgs.Empty);
+        }
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        layerDirty = true;
+        if (model != null)
+        {
+            model.Changed -= RefreshChart;
+            model.Changed += RefreshChart;
+        }
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        StopMotion();
+        StopHover();
+        chartLayer?.Dispose();
+        chartLayer = null;
+        if (model != null) model.Changed -= RefreshChart;
+        base.OnHandleDestroyed(e);
+    }
+
+    private void RefreshChart(object sender, EventArgs e)
+    {
+        renderer.InvalidateModel(model);
+        InvalidateChart();
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var state = e.Graphics.Save();
+        try
+        {
+            PaintLayers(e.Graphics);
+        }
+        finally { e.Graphics.Restore(state); }
+
+        base.OnPaint(e);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left)
+        {
+            Focus();
+            if (IsAnimating)
+            {
+                InvalidateChart();
+                base.OnMouseDown(e);
+                return;
+            }
+
+            StopHover();
+            Invalidate();
+            if (!SelectSliceAt(e.X / scale, e.Y / scale) && renderer.BeginDrag(e.X / scale, e.Y / scale))
+                Capture = true;
+        }
+
+        base.OnMouseDown(e);
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (renderer.IsDragging)
+        {
+            renderer.DragTo(e.X / scale, e.Y / scale);
+            return;
+        }
+
+        var text = TrackPointer(e.X / scale, e.Y / scale);
+        if (hover == text) return;
+        hover = text;
+        if (text == null) tip.Hide(this);
+        else tip.Show(text, this, e.X + 12, e.Y + 15);
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        renderer.LeaveHover(ChartRenderer.Now, hoverDuration);
+        RequestFrame();
+        tip.Hide(this);
+        hover = null;
+        base.OnMouseLeave(e);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            StopHover();
+            chartLayer?.Dispose();
+            chartLayer = null;
+            hoverTimer.Dispose();
+            StopMotion();
+            motionTimer.Dispose();
+            tip.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+}
+
+internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas
+{
+    private readonly Stack<GraphicsState> states = new();
+
+    public void PushClip(double x, double y, double width, double height)
+    {
+        states.Push(g.Save());
+        g.SetClip(new RectangleF((float)x, (float)y, (float)width, (float)height), CombineMode.Intersect);
+    }
+
+    public void PopClip() => g.Restore(states.Pop());
+    private readonly Graphics g;
+    public GdiCanvas(Graphics graphics) => g = graphics;
+    public double Opacity { get; set; } = 1;
+    private Color Rgb(int rgb) => Color.FromArgb((int)Math.Round(Opacity * 255), Color.FromArgb(rgb));
+
+    private static Font Font(double size, bool bold) => new("Segoe UI", (float)size,
+        bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+
+    public double Measure(string text, double size, bool bold)
+    {
+        using var font = Font(size, bold);
+        return g.MeasureString(text, font, PointF.Empty, StringFormat.GenericTypographic).Width;
+    }
+
+    public void Text(string text, double x, double y, double size, int color, bool bold)
+    {
+        using var font = Font(size, bold);
+        using var brush = new SolidBrush(Rgb(color));
+        g.DrawString(text, font, brush, (float)x, (float)y, StringFormat.GenericTypographic);
+    }
+
+    public void Line(double x1, double y1, double x2, double y2, int color, double width)
+    {
+        using var pen = new Pen(Rgb(color), (float)width);
+        g.DrawLine(pen, (float)x1, (float)y1, (float)x2, (float)y2);
+    }
+
+    public void FillSector(SliceGeometry g, int color)
+    {
+        using var path = new GraphicsPath(FillMode.Alternate);
+        if (g.SweepAngle >= 360)
+        {
+            path.AddEllipse(Bounds(g.OuterRadius));
+            if (g.InnerRadius > 0) path.AddEllipse(Bounds(g.InnerRadius));
+        }
+        else
+        {
+            path.AddArc(Bounds(g.OuterRadius), (float)g.StartAngle, (float)g.SweepAngle);
+            if (g.InnerRadius > 0)
+                path.AddArc(Bounds(g.InnerRadius), (float)(g.StartAngle + g.SweepAngle), (float)-g.SweepAngle);
+            else path.AddLine((float)g.X, (float)g.Y, (float)g.X, (float)g.Y);
+            path.CloseFigure();
+        }
+
+        using var brush = new SolidBrush(Rgb(color));
+        this.g.FillPath(brush, path);
+        return;
+        RectangleF Bounds(double r) => new((float)(g.X - r), (float)(g.Y - r), (float)(2 * r), (float)(2 * r));
+    }
+
+    public void FillPolygon(IReadOnlyList<(double X, double Y)> vertices, int color, byte opacity)
+    {
+        if (vertices.Count < 3 || opacity == 0) return;
+        var points = new PointF[vertices.Count];
+        for (int i = 0; i < points.Length; i++)
+            points[i] = new PointF((float)vertices[i].X, (float)vertices[i].Y);
+        using var brush = new SolidBrush(Color.FromArgb(opacity, Rgb(color)));
+        g.FillPolygon(brush, points, FillMode.Alternate);
+    }
+
+    public void Fill(double x, double y, double width, double height, double radius, int color)
+    {
+        if (width <= 0 || height <= 0) return;
+        using var brush = new SolidBrush(Rgb(color));
+        float l = (float)x, t = (float)y, w = (float)width, h = (float)height, d = (float)(radius * 2);
+        // A growing bar can start below float precision at its screen coordinates.
+        // GDI+ rejects AddArc when its bounding box collapses to zero.
+        d = Math.Min(d, Math.Min(w, h));
+        if (d < 1)
+        {
+            g.FillRectangle(brush, l, t, w, h);
+            return;
+        }
+
+        if (d == w && d == h)
+        {
+            g.FillEllipse(brush, l, t, w, h);
+            return;
+        }
+
+        using var path = new GraphicsPath();
+        path.AddArc(l, t, d, d, 180, 90);
+        path.AddArc(l + w - d, t, d, d, 270, 90);
+        path.AddArc(l + w - d, t + h - d, d, d, 0, 90);
+        path.AddArc(l, t + h - d, d, d, 90, 90);
+        path.CloseFigure();
+        g.FillPath(brush, path);
+    }
+}

@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.idea/
+*.suo
+*.user
+WinForms.png
+Wpf.png
+RangeBand-*.png
+Cartesian-*.png
+Circular-*.png
+Interactive-*.png
+artifacts/
+.packages/

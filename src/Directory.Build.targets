@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.2.0</Version>
+    <PackageVersion>1.2.0</PackageVersion>
+    <Authors>Vizora.Charts</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Description>$(MSBuildProjectName) for .NET Framework 4.8. Animated Cartesian and circular charts with data transitions, hover, selection, pan and zoom.</Description>
+    <PackageTags>chart;net48;desktop</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)..\artifacts\packages</PackageOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Vizora.Charts.Tests" Condition="'$(MSBuildProjectName)' != 'Vizora.Charts.Core'" />
+    <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
