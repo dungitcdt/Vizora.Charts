@@ -28,7 +28,7 @@ public sealed partial class ChartRenderer
         return null;
     }
 
-    private static string Fit(IChartCanvas canvas, string text, double width, double size = 12, bool bold = false)
+    internal static string Fit(IChartCanvas canvas, string text, double width, double size = 12, bool bold = false)
     {
         if (canvas.Measure(text, size, bold) <= width) return text;
         int lo = 0, hi = text.Length;
@@ -45,7 +45,7 @@ public sealed partial class ChartRenderer
     private int Color(SeriesBase s, int i) => s.Color ?? theme.Palette[i % theme.Palette.Count];
     private static string Name(SeriesBase s, int i) => string.IsNullOrWhiteSpace(s.Name) ? $"Series {i + 1}" : s.Name;
 
-    private double Header(IChartCanvas canvas, ChartModel model, double width)
+    private BarGeometry Header(IChartCanvas canvas, ChartModel model, double width, double height)
     {
         double top = 12;
         if (!string.IsNullOrEmpty(model.Title))
@@ -54,45 +54,36 @@ public sealed partial class ChartRenderer
             top += 36;
         }
 
-        double left = 16;
-        for (var i = 0; i < model.Series.Count; i++)
-        {
-            var s = model.Series[i];
-            var suffix = s.Axis == ValueAxis.Secondary ? " (phải)" : "";
-            var name = Fit(canvas, Name(s, i), width - 56 - canvas.Measure(suffix, 13), 13) + suffix;
-            var length = canvas.Measure(name, 13) + 40;
-            if (left > 16 && left + length > width)
-            {
-                left = 16;
-                top += 23;
-            }
-
-            canvas.Fill(left, top + 5, 10, 10, 3, Color(s, i));
-            canvas.Text(name, left + 17, top, 13, Muted);
-            left += length;
-        }
-
-        return top + 36;
+        var entries = model.Series.Select((s, i) => new LegendItem(
+            Name(s, i) + (s.Axis == ValueAxis.Secondary ? " (phải)" : ""), Color(s, i), i)).ToArray();
+        var layout = model.Legend.Arrange(canvas, theme, new BarGeometry(0, top, width, height - top), entries);
+        layout.Paint();
+        return layout.Remaining;
     }
 
     public void Draw(IChartCanvas canvas, ChartModel? model, double width, double height)
     {
         InvalidateModel(model);
         ResetHover();
+
         plot = default;
         hits.Clear();
         slices.Clear();
         currentSeries = null;
+
         if (SelectedSlice != null
             && (model?.Series.Count != 1
                 || model.Series[0] != selectedSeries
                 || SelectedSlice.Index >= selectedSeries!.Items.Count
                 || !selectedSeries.Items[SelectedSlice.Index].Equals(SelectedSlice.Point)))
             ClearSelection();
+
         if (model == null || width < 150 || height < 110) return;
+
         cachedModel = model;
         revision = model.Revision;
         theme = model.Theme;
+
         if (theme.Background != 0xffffff) canvas.Fill(0, 0, width, height, 0, theme.Background);
 
         var series = model.Series;
@@ -161,11 +152,12 @@ public sealed partial class ChartRenderer
 
         var domain = domainCache;
         var padding = series.Max(s => s.MarkerPadding);
-        var top = Header(canvas, model, width) + padding;
-        var bottom = height - 42 - padding;
+        var area = Header(canvas, model, width, height);
+        var top = area.Y + padding;
+        var bottom = area.Y + area.Height - 42 - padding;
         if (bottom - top < 20) return;
 
-        var target = (int)(horizontal ? width / 100 : (bottom - top) / 55);
+        var target = (int)(horizontal ? area.Width / 100 : (bottom - top) / 55);
         var primary = ValueScale.Create(model, bars, ValueAxis.Primary, target);
         var other = secondary ? ValueScale.Create(model, bars, ValueAxis.Secondary, target) : null;
 
@@ -176,13 +168,13 @@ public sealed partial class ChartRenderer
         }
 
         var showPrimary = series.Any(s => s.Axis == ValueAxis.Primary);
-        var left = 26
+        var left = area.X + 26
             + (horizontal
-                ? Math.Min(width * .33, domain.Labels.Max(p => canvas.Measure(domain.Format(p), 12)))
+                ? Math.Min(area.Width * .33, domain.Labels.Max(p => canvas.Measure(domain.Format(p), 12)))
                 : showPrimary
                     ? AxisWidth(primary)
                     : 0);
-        var right = width - 22 - (other == null ? 0 : 10 + AxisWidth(other));
+        var right = area.X + area.Width - 22 - (other == null ? 0 : 10 + AxisWidth(other));
         if (right - left < 25) return;
         if (!domain.Arrange(horizontal ? top : left, horizontal ? bottom : right, padding)) return;
 
@@ -200,7 +192,7 @@ public sealed partial class ChartRenderer
             if (horizontal)
             {
                 if (pos < nextLabel) continue;
-                var text = Fit(canvas, domain.Format(point), left - 26);
+                var text = Fit(canvas, domain.Format(point), left - area.X - 26);
                 canvas.Text(text, left - 12 - canvas.Measure(text, 12), pos - 8, 12, Muted);
                 nextLabel = pos + 17;
             }
@@ -228,7 +220,9 @@ public sealed partial class ChartRenderer
                 var s = series[i];
                 var axis = s.Axis == ValueAxis.Secondary ? other! : primary;
                 (canvas as MotionScene)?.Begin(s, plot, s.UsesColumnSlot ? Project(axis, 0) : 0);
+
                 var offset = s.UsesColumnSlot ? (bars.Slots[i] - (bars.SlotCount - 1) / 2.0) * slotWidth : 0;
+
                 s.Draw(new SeriesContext(canvas, Color(s, i), Position, v => Project(axis, v),
                     slotWidth, offset, Name(s, i), domain.Format, axis.Format,
                     read => hits.Add(new Hit(s, null, default, read)), bars.Segments[i], maximumSize, plot, theme,
@@ -257,7 +251,7 @@ public sealed partial class ChartRenderer
 
         void DrawScale(ValueScale scale, bool onRight, bool grid)
         {
-            double next = 0;
+            double next = area.X;
             var begin = horizontal ? offsetX / ZoomFactor : 1 - (offsetY + 1) / ZoomFactor;
             var ticks = ZoomFactor == 1
                 ? scale.Ticks
@@ -277,7 +271,7 @@ public sealed partial class ChartRenderer
                 if (horizontal)
                 {
                     canvas.Line(pos, top, pos, bottom, line, 1);
-                    var x = Math.Min(width - w - 5, pos - w / 2);
+                    var x = Math.Min(area.X + area.Width - w - 5, pos - w / 2);
                     if (x < next) continue;
                     canvas.Text(text, x, bottom + 13, 12, Muted);
                     next = x + w + 8;

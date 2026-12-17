@@ -158,7 +158,7 @@ public partial class ChartControl : Control
     }
 }
 
-internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas
+internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
 {
     private readonly Stack<GraphicsState> states = new();
 
@@ -174,8 +174,11 @@ internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas
     public double Opacity { get; set; } = 1;
     private Color Rgb(int rgb) => Color.FromArgb((int)Math.Round(Opacity * 255), Color.FromArgb(rgb));
 
-    private static Font Font(double size, bool bold) => new("Segoe UI", (float)size,
-        bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+    public string FontFamily { get; set; } = "Segoe UI";
+    public bool Italic { get; set; }
+
+    private Font Font(double size, bool bold) => new(FontFamily, (float)size,
+        (bold ? FontStyle.Bold : FontStyle.Regular) | (Italic ? FontStyle.Italic : FontStyle.Regular), GraphicsUnit.Pixel);
 
     public double Measure(string text, double size, bool bold)
     {

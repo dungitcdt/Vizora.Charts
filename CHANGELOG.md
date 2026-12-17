@@ -1,5 +1,10 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.3.0 · 17/12/2026
+
+- Thêm ChartLegend dùng chung cho WinForms và WPF, hỗ trợ ẩn hiện, bốn vị trí, font, màu chữ và override DrawMarker hoặc DrawItem.
+- Hai demo có thanh tùy chỉnh chú thích và ví dụ DemoLegend. Pie và Doughnut cho phép chọn lát từ cả bảng tự động lẫn chú thích gọn.
+
 ## 1.2.0 · 17/12/2026
 
 - Đổi tên solution, project, assembly, namespace, gói NuGet và hai ứng dụng mẫu sang Vizora.Charts. Ứng dụng dùng tên cũ cần cập nhật tham chiếu và build lại.

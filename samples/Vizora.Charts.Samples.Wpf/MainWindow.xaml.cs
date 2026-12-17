@@ -8,12 +8,22 @@ namespace Vizora.Charts.Samples.Wpf;
 public partial class MainWindow : Window
 {
     private int revision;
-    public ChartModel Chart { get; } = new();
+    public ChartModel Chart { get; } = new() { Legend = new DemoLegend() };
     [STAThread]
     public static void Main() => new Application().Run(new MainWindow());
     public MainWindow()
     {
         InitializeComponent();
+        LegendSide.ItemsSource = DemoLegend.Positions;
+        LegendSide.SelectedIndex = 0;
+        LegendSide.SelectionChanged += (_, _) => Chart.Legend.Position = (LegendPosition)LegendSide.SelectedIndex;
+        LegendFont.ItemsSource = DemoLegend.Fonts;
+        LegendSize.ItemsSource = DemoLegend.Sizes;
+        LegendSize.SelectedIndex = 1;
+        LegendSize.SelectionChanged += (_, _) =>
+        {
+            if (LegendSize.SelectedItem is string size) Chart.Legend.FontSize = int.Parse(size);
+        };
         DataContext = this;
         Mode.ItemsSource = Gallery.Modes;
         Plot.SelectionChanged += (_, _) => Hint.Text = Plot.SelectedPoint?.Tooltip ?? Plot.SelectedSlice?.Tooltip ?? Gallery.GetHint(Mode.SelectedIndex);

@@ -51,10 +51,10 @@ Both demos open with **Column + Line**. Use the dropdown to explore 25 examples,
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.2.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.3.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.2.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.3.0 --source $feed
 ```
 
 ## Create the model
@@ -222,6 +222,28 @@ finally
 ```
 
 When you edit an array in place, call `model.Refresh()`. If another update arrives during an animation, compatible shapes continue moving from their current positions. Changing the series type or number of shapes can restart the entrance effect.
+
+## Legend
+
+Configure `ChartModel.Legend` in either desktop app. Changes redraw the chart without replacing its data. Font sizes are in device-independent pixels.
+
+~~~csharp
+model.Legend = new ChartLegend
+{
+    Visible = true,
+    Position = LegendPosition.Right,
+    FontFamily = "Georgia",
+    FontSize = 15,
+    Bold = true,
+    Italic = false
+};
+~~~
+
+Set `model.Legend.Visible = false` to reclaim the space. Choose `Top`, `Bottom`, `Left`, or `Right` for a compact legend. The default `Auto` places Cartesian legends above the plot. Pie and doughnut charts use a table with values and percentages when space permits. Click a legend entry to select its slice. The chart shortens long labels and summarizes overflow as a count.
+
+Set `TextColor` to an RGB integer (for example `0x176F80`) or leave it null to follow the theme. A custom canvas can implement `IChartFontCanvas` to support font family and italics.
+
+In both demos, use **Chú thích** to toggle the legend and **Mẫu riêng** to try a custom marker. Derive from `ChartLegend` and override `DrawMarker` for the symbol or `DrawItem` for the complete entry. Assign your subclass to `model.Legend`. See [DemoLegend.cs](samples/Vizora.Charts.Samples.Shared/DemoLegend.cs).
 
 ## Animation
 

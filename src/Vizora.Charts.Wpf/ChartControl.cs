@@ -154,7 +154,7 @@ public partial class ChartControl : FrameworkElement
     }
 }
 
-internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas
+internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
 {
     public void PushClip(double x, double y, double width, double height)
         => dc.PushClip(new RectangleGeometry(new Rect(x, y, width, height)));
@@ -178,9 +178,12 @@ internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas
         return brush;
     }
 
+    public string FontFamily { get; set; } = "Segoe UI";
+    public bool Italic { get; set; }
+
     private FormattedText Format(string text, double size, bool bold, int color) =>
         new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal,
+            new Typeface(new FontFamily(FontFamily), Italic ? FontStyles.Italic : FontStyles.Normal,
                 bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal), size, Brush(color), dpi);
 
     public double Measure(string text, double size, bool bold) => Format(text, size, bold, 0).Width;

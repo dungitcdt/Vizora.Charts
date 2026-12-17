@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Vizora.Charts.Samples;
+using Forms = System.Windows.Forms;
 
 namespace Vizora.Charts.Tests;
 
@@ -47,6 +48,15 @@ internal sealed class Probe : IPolygonCanvas, IHoverCanvas
 
 internal static partial class Program
 {
+    private static IEnumerable<Forms.Control> Descendants(Forms.Control parent)
+    {
+        foreach (Forms.Control child in parent.Controls)
+        {
+            yield return child;
+            foreach (var nested in Descendants(child)) yield return nested;
+        }
+    }
+
     private static void Check(bool pass, string name)
     {
         if (!pass) throw new Exception(name);
@@ -63,6 +73,7 @@ internal static partial class Program
             if (args.Contains("--hover-preview")) { HoverPreview(); return 0; }
             if (args.Contains("--motion-preview")) { MotionPreview(); return 0; }
             if (args.Contains("--motion-hosts")) { TestMotionHosts(); return 0; }
+            TestLegends();
             TestMotion();
             TestHover();
             TestInteraction();
@@ -175,16 +186,15 @@ internal static partial class Program
             Check(changes == before + 1 && chart.Series[0].Items[0].Y != original, "update existing model");
             using var demo = new Samples.WinForms.DemoForm();
             var window = new Samples.Wpf.MainWindow();
-            Check(demo.Controls.OfType<WinForms.ChartControl>().Single().Model?.Series.First() is ColumnSeries &&
+            Check(Descendants(demo).OfType<WinForms.ChartControl>().Single().Model?.Series.First() is ColumnSeries &&
                 window.Chart.Series.Last() is LineSeries, "both demos open with column and line");
-            var selector = demo.Controls.OfType<System.Windows.Forms.Panel>().Single()
-                .Controls.OfType<System.Windows.Forms.ComboBox>().Single();
+            var selector = Descendants(demo).OfType<Forms.ComboBox>().Single(c => c.Name == "Mode");
             var wpfSelector = (System.Windows.Controls.ComboBox)window.FindName("Mode");
             foreach (int index in Enumerable.Range(0, Gallery.Modes.Length))
             {
                 selector.SelectedIndex = index;
                 wpfSelector.SelectedIndex = index;
-                var formsModel = demo.Controls.OfType<WinForms.ChartControl>().Single().Model!;
+                var formsModel = Descendants(demo).OfType<WinForms.ChartControl>().Single().Model!;
                 Check(formsModel.Title == window.Chart.Title &&
                     formsModel.Series.Select(s => s.GetType()).SequenceEqual(window.Chart.Series.Select(s => s.GetType())) &&
                     formsModel.Series.SelectMany(s => s.Items).SequenceEqual(window.Chart.Series.SelectMany(s => s.Items)) &&

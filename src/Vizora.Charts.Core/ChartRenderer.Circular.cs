@@ -93,44 +93,44 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        // Reserve a table on the right, or move it under the chart on portrait surfaces.
-        var side = width >= 500;
-        var available = height - top - 12;
-        var plotWidth = side ? Math.Min(width * .55, width - 245) : width;
-        var plotHeight = side ? available : Math.Max(available * .52, available - 62 - 26 * indexes.Count);
-        var radius = Math.Min(plotWidth, plotHeight) / 2 - 14;
+        var infos = new List<SliceInfo>();
+        foreach (var index in indexes)
+        {
+            var point = series.Items[index];
+            var value = point.Y!.Value;
+            var percent = value / total * 100;
+            var pct = series.PercentageFormatter?.Invoke(percent) ?? (percent < .05 ? "<0.1%" : $"{percent:0.#}%");
+            var info = new SliceInfo(index, point, Label(point), percent, series.GetSliceColor(index, point), Value(value), pct);
+            if (SelectedSlice?.Index == index)
+            {
+                if (SelectedSlice.Tooltip == info.Tooltip && SelectedSlice.Color == info.Color &&
+                    SelectedSlice.Percentage == info.Percentage) info = SelectedSlice;
+                else SelectedSlice = info;
+            }
+            infos.Add(info);
+        }
+        var area = new BarGeometry(0, top, width, height - top - 12);
+        var legend = model.Legend;
+        var layout = legend.Position == LegendPosition.Auto
+            ? legend.ArrangeTable(canvas, theme, area, infos, SelectedSlice, series.Name, Value(total))
+            : legend.Arrange(canvas, theme, area, infos.Select(s =>
+                new LegendItem(s.Label, s.Color, s.Index, s == SelectedSlice)).ToArray());
+        var bounds = layout.Remaining;
+        var radius = Math.Min(bounds.Width, bounds.Height) / 2 - 14;
         if (radius < 18) return;
-        double cx = plotWidth / 2, cy = top + plotHeight / 2;
+        double cx = bounds.X + bounds.Width / 2, cy = bounds.Y + bounds.Height / 2;
         var hole = radius * series.InnerRadiusRatio;
-        var tableX = side ? plotWidth + 8 : 12;
-        var tableWidth = width - tableX - (side ? 32 : 12);
-        var tableHeight = side ? available : available - plotHeight;
-        var capacity = tableWidth < 178 ? 0 : Math.Max(0, (int)((tableHeight - 60) / 24));
-        var visible = Math.Min(indexes.Count, capacity);
-        var overflow = visible < indexes.Count;
-        if (overflow && visible > 0) visible--;
-        var rows = visible + (overflow ? 1 : 0);
-        var rowHeight = Math.Max(24, Math.Min(42, (tableHeight - 60) / Math.Max(1, rows)));
-        var tableY = top + (side ? 0 : plotHeight) + Math.Max(0, (tableHeight - rows * rowHeight - 60) / 2);
         var start = series.StartAngle % 360;
         (canvas as MotionScene)?.Begin(series, default, start);
         double sum = 0, angle = start;
         for (var n = 0; n < indexes.Count; n++)
         {
-            var index = indexes[n];
-            var p = series.Items[index];
-            var value = p.Y!.Value;
-            sum += value;
+            var info = infos[n];
+            sum += info.Point.Y!.Value;
             var end = n == indexes.Count - 1 ? start + 360 : start + sum / total * 360;
-            var percent = value / total * 100;
-            var pct = series.PercentageFormatter?.Invoke(percent) ?? (percent < .05 ? "<0.1%" : $"{percent:0.#}%");
-            var info = new SliceInfo(index, p, Label(p), percent, series.GetSliceColor(index, p), Value(value), pct);
-            var selected = SelectedSlice?.Index == index;
-            if (selected && SelectedSlice != null && SelectedSlice.Tooltip == info.Tooltip && SelectedSlice.Color == info.Color && SelectedSlice.Percentage == info.Percentage)
-                info = SelectedSlice;
-            else if (selected) SelectedSlice = info;
+            var selected = info == SelectedSlice;
             var geometry = new SliceGeometry(cx, cy, hole, radius + (selected ? 8 : 0), angle, end - angle);
-            BarGeometry? row = n < visible ? new BarGeometry(tableX, tableY + 29 + n * rowHeight, tableWidth, rowHeight) : null;
+            BarGeometry? row = n < layout.Rows.Count ? layout.Rows[n] : null;
             slices.Add((geometry, info, row));
             if (end > angle) series.DrawSlice(canvas, geometry, info, selected);
             angle = end;
@@ -165,8 +165,7 @@ public sealed partial class ChartRenderer
             Center(SelectedSlice?.ValueText ?? Value(total), cy - 5, hole > 65 ? 23 : 17, true, Ink);
         }
 
-        if (tableHeight >= 84 && tableWidth >= 178)
-            DrawSliceTable(canvas, series, tableX, tableY, tableWidth, visible, rowHeight, Value(total));
+        layout.Paint();
         return;
 
         void Empty(string message)
@@ -199,51 +198,5 @@ public sealed partial class ChartRenderer
         var rgb = slice.Color;
         var brightness = .299 * ((rgb >> 16) & 255) + .587 * ((rgb >> 8) & 255) + .114 * (rgb & 255);
         canvas.Text(text, center.X - width / 2, center.Y - 9, 13, brightness > 146 ? 0x172d47 : 0xffffff, true);
-    }
-
-    private void DrawSliceTable(IChartCanvas canvas, CircularSeries series, double x, double y,
-        double width, int visible, double rowHeight, string total)
-    {
-        var right = x + width - 9;
-        var valueRight = right - Math.Min(86, width * .26);
-        var valueWidth = Math.Min(width * .32, Math.Max(48, slices.Max(s => canvas.Measure(s.Info.ValueText, 13))));
-        var labelWidth = valueRight - valueWidth - x - 40;
-        canvas.Text(Fit(canvas, string.IsNullOrWhiteSpace(series.Name) ? "Danh mục" : series.Name,
-            labelWidth + 22, 12, true), x + 9, y + 3, 12, Muted, true);
-        Right("Giá trị", valueRight, y + 2, valueWidth, true);
-        Right("Tỷ lệ", right, y + 2, right - valueRight - 6, true);
-        canvas.Line(x, y + 26, x + width, y + 26, theme.Grid, 1);
-        foreach (var item in slices)
-        {
-            if (!item.Row.HasValue) continue;
-            var row = item.Row.Value;
-            var info = item.Info;
-            var selected = SelectedSlice?.Index == info.Index;
-            if (selected) canvas.Fill(row.X, row.Y, row.Width, row.Height, 5, theme.Highlight);
-            var ty = row.Y + row.Height / 2 - 9;
-            canvas.Fill(x + 9, ty + 4, 10, 10, 3, info.Color);
-            canvas.Text(Fit(canvas, info.Label, labelWidth, 13, selected), x + 27, ty, 13, Ink, selected);
-            Right(info.ValueText, valueRight, ty, valueWidth, selected);
-            Right(info.PercentageText, right, ty, right - valueRight - 6, selected);
-        }
-
-        var bottom = y + 29 + visible * rowHeight;
-        if (visible < slices.Count)
-        {
-            canvas.Text($"+ {slices.Count - visible} mục khác", x + 9, bottom + 3, 12, Muted);
-            bottom += rowHeight;
-        }
-
-        canvas.Line(x, bottom + 1, x + width, bottom + 1, theme.Grid, 1);
-        canvas.Text("Tổng", x + 9, bottom + 8, 13, Ink, true);
-        Right(total, valueRight, bottom + 8, valueRight - x - 60, true);
-        Right("100%", right, bottom + 8, right - valueRight - 6, true);
-        return;
-
-        void Right(string text, double edge, double at, double max, bool bold = false)
-        {
-            text = Fit(canvas, text, max, 13, bold);
-            canvas.Text(text, edge - canvas.Measure(text, 13, bold), at, 13, Ink, bold);
-        }
     }
 }

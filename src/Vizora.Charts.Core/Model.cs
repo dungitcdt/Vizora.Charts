@@ -76,6 +76,20 @@ public abstract class ObservableObject : INotifyPropertyChanged
 
 public sealed class ChartModel : ObservableObject
 {
+    private ChartLegend legend = new();
+    public ChartLegend Legend
+    {
+        get => legend;
+        set
+        {
+            if (value == null) throw new ArgumentNullException(nameof(value));
+            if (ReferenceEquals(legend, value)) return;
+            legend.PropertyChanged -= OnChanged;
+            value.PropertyChanged += OnChanged;
+            Set(ref legend, value);
+        }
+    }
+
     private ChartTheme theme = ChartTheme.Light;
 
     public ChartTheme Theme
@@ -123,6 +137,7 @@ public sealed class ChartModel : ObservableObject
 
     public ChartModel()
     {
+        legend.PropertyChanged += OnChanged;
         PropertyChanged += OnChanged;
         Series.CollectionChanged += (_, _) =>
         {
@@ -137,7 +152,7 @@ public sealed class ChartModel : ObservableObject
 
     private void OnChanged(object sender, PropertyChangedEventArgs e)
     {
-        if (sender == this && e.PropertyName == nameof(Theme) && depth == 0)
+        if (depth == 0 && (sender == legend || sender == this && e.PropertyName is nameof(Theme) or nameof(Legend)))
             Changed?.Invoke(this, EventArgs.Empty);
         else Notify(sender is SeriesBase && e.PropertyName == nameof(SeriesBase.Items));
     }

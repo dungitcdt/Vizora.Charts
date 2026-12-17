@@ -7,6 +7,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Vizora.Charts.Wpf" Version="[1.2.0]" />
+    <PackageReference Include="Vizora.Charts.Wpf" Version="[1.3.0]" />
   </ItemGroup>
 </Project>

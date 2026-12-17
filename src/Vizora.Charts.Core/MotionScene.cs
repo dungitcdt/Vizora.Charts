@@ -6,7 +6,7 @@ namespace Vizora.Charts;
 
 // Record one layout, including native text measurements. Frames only replay geometry.
 // Nothing here owns a Graphics, DrawingContext, control or timer.
-internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
+internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas, IChartFontCanvas
 {
     private enum Kind { Line, Box, Polygon, Sector }
 
@@ -198,6 +198,26 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     {
         if (active == null) Static.Add(c => item.Draw(c));
         else active.Target.Add(item);
+    }
+
+    public string FontFamily
+    {
+        get => (measuring as IChartFontCanvas)?.FontFamily ?? "Segoe UI";
+        set
+        {
+            if (measuring is IChartFontCanvas native) native.FontFamily = value;
+            Static.Add(c => { if (c is IChartFontCanvas font) font.FontFamily = value; });
+        }
+    }
+
+    public bool Italic
+    {
+        get => (measuring as IChartFontCanvas)?.Italic ?? false;
+        set
+        {
+            if (measuring is IChartFontCanvas native) native.Italic = value;
+            Static.Add(c => { if (c is IChartFontCanvas font) font.Italic = value; });
+        }
     }
 
     public double Measure(string text, double size, bool bold) => measuring!.Measure(text, size, bold);

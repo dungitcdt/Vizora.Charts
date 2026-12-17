@@ -126,15 +126,24 @@ internal static partial class Program
         };
         using var form = new Samples.WinForms.DemoForm { ShowInTaskbar = false, Opacity = 0 };
         var window = new Samples.Wpf.MainWindow { ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
-        var forms = form.Controls.OfType<WinForms.ChartControl>().Single();
+        var forms = Descendants(form).OfType<WinForms.ChartControl>().Single();
         var wpf = (Wpf.ChartControl)window.FindName("Plot");
-        var header = form.Controls.OfType<Forms.Panel>().Single();
 
         forms.InitialAnimationDuration = wpf.InitialAnimationDuration = 1200;
         forms.UpdateAnimationDuration = wpf.UpdateAnimationDuration = 600;
         Exercise("WinForms", () => forms.IsAnimating, form.Show,
             () => Click("Đổi dữ liệu"), () => Click("Phát lại"),
-            () => header.Controls.OfType<Forms.CheckBox>().Single(b => b.Text == "Chuyển động").Checked = false,
+            () =>
+            {
+                Descendants(form).OfType<Forms.CheckBox>().Single(b => b.Text == "Chuyển động").Checked = false;
+                form.Size = form.MinimumSize;
+                var selector = Descendants(form).OfType<Forms.ComboBox>().Single(c => c.Name == "Mode");
+                Check(Gallery.Modes.All(text => Forms.TextRenderer.MeasureText(text, selector.Font).Width +
+                    Forms.SystemInformation.VerticalScrollBarWidth <= selector.Width), "WinForms mode names fit");
+                Check(Descendants(form).OfType<Forms.FlowLayoutPanel>().All(row =>
+                    row.Controls.Cast<Forms.Control>().All(c => row.ClientRectangle.Contains(c.Bounds))),
+                    "WinForms toolbar fits at minimum size");
+            },
             form.Close);
         Exercise("WPF", () => wpf.IsAnimating, window.Show,
             () => Gallery.Update(window.Chart, 2, 1), wpf.ReplayAnimation,
@@ -190,7 +199,7 @@ internal static partial class Program
             }
         }
 
-        void Click(string label) => header.Controls.OfType<Forms.Button>().Single(b => b.Text == label).PerformClick();
+        void Click(string label) => Descendants(form).OfType<Forms.Button>().Single(b => b.Text == label).PerformClick();
     }
 
     private static void MotionPreview()

@@ -1,4 +1,4 @@
-# Vizora.Charts 1.2.0
+# Vizora.Charts 1.3.0
 
 [English](README.md) · **Tiếng Việt**
 
@@ -8,10 +8,10 @@ Thư viện biểu đồ Cartesian, Pie và Doughnut cho WinForms và WPF trên 
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.2.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.3.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.2.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.3.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -48,6 +48,28 @@ Thời lượng tính bằng mili giây. Đặt từng thời lượng bằng 0 
 Gán lại series.Items hoặc thay đổi tập hợp model.Series để cập nhật biểu đồ. Nếu sửa trực tiếp phần tử của mảng, gọi model.Refresh(). Khi thay nhiều chuỗi, gọi model.BeginUpdate() rồi gọi model.EndUpdate() trong khối finally để gom thông báo.
 
 Hai khung hình tương thích được ghép theo thứ tự chuỗi và thứ tự hình vẽ. Nếu có cập nhật liên tiếp, hiệu ứng chuyển tiếp từ khung hình gần nhất. Khi đổi loại biểu đồ hoặc số hình vẽ không khớp, phần bị thay đổi dùng lại hiệu ứng xuất hiện. Trục và nhãn dùng thang giá trị mới ngay khi cập nhật. Đổi tiêu đề, giao diện hoặc kích thước không tự phát lại hiệu ứng.
+
+### Chú thích (Legend)
+
+Hai demo dùng chung `ChartModel.Legend`. Bật **Chú thích**, chọn vị trí, phông, cỡ chữ, đậm hoặc nghiêng. Bật **Mẫu riêng** để thử ký hiệu tùy chỉnh.
+
+~~~csharp
+model.Legend = new ChartLegend
+{
+    Visible = true,
+    Position = LegendPosition.Right,
+    FontFamily = "Georgia",
+    FontSize = 15,
+    Bold = true,
+    Italic = false
+};
+~~~
+
+Đặt `model.Legend.Visible = false` để ẩn và trả lại diện tích cho biểu đồ. Các vị trí `Top`, `Bottom`, `Left`, `Right` dùng chú thích gọn. Mặc định `Auto` đặt chú thích phía trên biểu đồ Cartesian và giữ bảng giá trị, tỷ lệ của Pie/Doughnut khi đủ chỗ. Bấm một mục để chọn lát tròn. Tên dài được rút gọn và các mục không đủ chỗ được gộp thành số lượng.
+
+Cỡ chữ tính bằng DIP. `TextColor` nhận màu RGB như `0x176F80` hoặc null để theo theme. Canvas tự viết có thể triển khai `IChartFontCanvas` để hỗ trợ họ chữ và chữ nghiêng.
+
+Kế thừa `ChartLegend`, override `DrawMarker` để vẽ ký hiệu hoặc `DrawItem` để vẽ cả mục, sau đó gán instance cho `model.Legend`. Xem [DemoLegend.cs](samples/Vizora.Charts.Samples.Shared/DemoLegend.cs).
 
 ### Hiệu ứng khi rê chuột
 
