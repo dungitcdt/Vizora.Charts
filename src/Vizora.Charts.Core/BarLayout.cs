@@ -51,6 +51,15 @@ internal sealed class BarLayout
                     groups[group] = slot = SlotCount++;
                 Slots[i] = slot;
             }
+            if (series[i] is WaterfallSeries waterfall)
+            {
+                Error = waterfall.BuildSteps(Segments[i]);
+                if (Error != null)
+                {
+                    return;
+                }
+                continue;
+            }
             if (column == null) continue;
             var seen = new HashSet<(string?, double)>();
             foreach (var p in column.Items)

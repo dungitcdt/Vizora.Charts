@@ -62,7 +62,13 @@ public sealed partial class ChartRenderer
             var s = model.Series[i];
             var label = Name(s, i) + (s.Axis == ValueAxis.Secondary ? " (phải)" : "");
 
-            if (s is CandlestickSeries candles)
+            if (s is WaterfallSeries waterfall)
+            {
+                entries.Add(new LegendItem("Tăng", waterfall.IncreaseColor, i));
+                entries.Add(new LegendItem("Giảm", waterfall.DecreaseColor, i));
+                entries.Add(new LegendItem("Tổng", Color(s, i), i));
+            }
+            else if (s is CandlestickSeries candles)
             {
                 entries.Add(new LegendItem(label + " ↑", candles.RisingColor, i));
                 entries.Add(new LegendItem(label + " ↓", candles.FallingColor, i));
@@ -85,6 +91,7 @@ public sealed partial class ChartRenderer
         ResetHover();
 
         fixedPlot = false;
+        treeBack = null;
         plot = default;
         hits.Clear();
         slices.Clear();
@@ -106,6 +113,13 @@ public sealed partial class ChartRenderer
         if (theme.Background != 0xffffff) canvas.Fill(0, 0, width, height, 0, theme.Background);
 
         var series = model.Series;
+        if (series.Any(s => s is TreeMapSeries))
+        {
+            fixedPlot = true;
+            DrawTreeMap(canvas, model, width, height, Message);
+            return;
+        }
+
         if (series.Any(s => s is HeatMapSeries))
         {
             fixedPlot = true;

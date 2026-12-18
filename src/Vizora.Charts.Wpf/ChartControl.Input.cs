@@ -13,6 +13,8 @@ public partial class ChartControl
     public bool ZoomAt(double factor, double x, double y) => renderer.ZoomAt(factor, x, y);
     public bool Pan(double dx, double dy) => renderer.Pan(dx, dy);
     public bool ResetView() => renderer.ResetView();
+    public string TreeMapPath => renderer.TreeMapPath;
+    public bool DrillUp() => renderer.DrillUp();
     public bool SelectPointAt(double x, double y) => renderer.SelectPointAt(x, y);
     public bool Execute(ChartCommand command) => renderer.Execute(command);
 
@@ -60,6 +62,8 @@ public partial class ChartControl
             Key.Add or Key.OemPlus => ChartCommand.ZoomIn,
             Key.Subtract or Key.OemMinus => ChartCommand.ZoomOut,
             Key.Home or Key.D0 or Key.NumPad0 => ChartCommand.Reset,
+            Key.Enter => ChartCommand.DrillDown,
+            Key.Back => ChartCommand.DrillUp,
             Key.Escape => ChartCommand.Clear,
             _ => null
         };

@@ -154,6 +154,14 @@ public static class ChartXml
             if (data)
             {
                 series.Items = node.Elements("Point").Select(ReadPoint).ToArray();
+                if (series is not WaterfallSeries && series.Items.Any(p => p.WaterfallKind != WaterfallPointKind.Change))
+                {
+                    throw new FormatException("Mốc số dư cần thuộc chuỗi Waterfall.");
+                }
+                if (series is not TreeMapSeries && series.Items.Any(p => p.GroupPath != null))
+                {
+                    throw new FormatException("Dữ liệu phân cấp cần thuộc chuỗi Treemap.");
+                }
                 if (series.Items.Any(p => (p.Row != null) != (series is HeatMapSeries)))
                 {
                     throw new FormatException("Ô dữ liệu cần thuộc chuỗi HeatMap.");
@@ -204,9 +212,11 @@ public static class ChartXml
         nameof(DoughnutSeries) => new DoughnutSeries(),
         nameof(RadarSeries) => new RadarSeries(),
         nameof(CandlestickSeries) => new CandlestickSeries(),
+        nameof(WaterfallSeries) => new WaterfallSeries(),
         nameof(GaugeSeries) => new GaugeSeries(),
         nameof(SankeySeries) => new SankeySeries(),
         nameof(HeatMapSeries) => new HeatMapSeries(),
+        nameof(TreeMapSeries) => new TreeMapSeries(),
         _ => throw new FormatException($"Dùng Apply trên biểu đồ đã có chuỗi {type}.")
     };
 
@@ -243,6 +253,19 @@ public static class ChartXml
 
     private static XElement WritePoint(ChartPoint p)
     {
+        if (p.WaterfallKind != WaterfallPointKind.Change)
+        {
+            return new XElement("Point", new XAttribute("Waterfall", p.WaterfallKind),
+                new XAttribute("Label", p.Category!),
+                p.WaterfallKind == WaterfallPointKind.Start ? new XAttribute("Value", p.Y!.Value) : null);
+        }
+
+        if (p.GroupPath != null)
+        {
+            return new XElement("Point", new XAttribute("Group", p.GroupPath),
+                new XAttribute("Label", p.Category!), new XAttribute("Value", p.Y!.Value));
+        }
+
         if (p.Row != null)
         {
             return new XElement("Point", new XAttribute("Column", p.Column!), new XAttribute("Row", p.Row),
@@ -282,6 +305,25 @@ public static class ChartXml
 
     private static ChartPoint ReadPoint(XElement node)
     {
+        if (!node.HasElements && node.Attribute("Waterfall") is XAttribute marker)
+        {
+            var name = Required(node, "Label");
+            var count = node.Attributes().Count();
+            return marker.Value switch
+            {
+                "Start" when count == 3 => ChartPoint.WaterfallStart(name, XmlConvert.ToDouble(Required(node, "Value"))),
+                "Subtotal" when count == 2 => ChartPoint.WaterfallSubtotal(name),
+                "Total" when count == 2 => ChartPoint.WaterfallTotal(name),
+                _ => throw new FormatException("Mốc Waterfall không hợp lệ.")
+            };
+        }
+
+        if (!node.HasElements && node.Attributes().Count() == 3 && node.Attribute("Group") != null)
+        {
+            return ChartPoint.Tile(Required(node, "Group"), Required(node, "Label"),
+                XmlConvert.ToDouble(Required(node, "Value")));
+        }
+
         if (!node.HasElements && node.Attribute("Row") != null &&
             node.Attributes().All(a => a.Name.ToString() is "Column" or "Row" or "Value"))
         {

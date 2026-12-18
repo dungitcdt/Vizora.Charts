@@ -17,7 +17,7 @@ public sealed class PointInfo
     }
 }
 
-public enum ChartCommand { ZoomIn, ZoomOut, Reset, Previous, Next, PanLeft, PanRight, PanUp, PanDown, Clear }
+public enum ChartCommand { ZoomIn, ZoomOut, Reset, Previous, Next, PanLeft, PanRight, PanUp, PanDown, Clear, DrillDown, DrillUp }
 
 public sealed partial class ChartRenderer
 {
@@ -28,6 +28,7 @@ public sealed partial class ChartRenderer
         public readonly BarGeometry Bounds;
         public readonly Func<double, double, string?> Read;
         public Action<IHoverCanvas, double>? Highlight;
+        public string? DrillPath;
 
         public Hit(SeriesBase series, ChartPoint? point, BarGeometry bounds, Func<double, double, string?> read)
         {
@@ -56,7 +57,12 @@ public sealed partial class ChartRenderer
 
     public void InvalidateModel(ChartModel? model)
     {
-        if (model == null || model != cachedModel || model.Revision != revision) ResetInteraction();
+        if (model == null || model != cachedModel || model.Revision != revision)
+        {
+            var keepLevel = treeSeries?.DrillDownEnabled == true && model?.Series.Count == 1 &&
+                model.Series[0] == treeSeries && (cachedModel == null || model == cachedModel);
+            ResetInteraction(keepLevel);
+        }
     }
 
     private bool InPlot(double x, double y) => plot.Width > 0
@@ -93,11 +99,11 @@ public sealed partial class ChartRenderer
 
     public bool Zoom(double factor) => ZoomAt(factor, plot.X + plot.Width / 2, plot.Y + plot.Height / 2);
     public bool Pan(double dx, double dy) => CanZoom && !double.IsNaN(dx) && !double.IsNaN(dy) && SetView(ZoomFactor, offsetX - dx / plot.Width, offsetY - dy / plot.Height);
-    public bool ResetView() => SetView(1, 0, 0);
+    public bool ResetView() => treePath.Length > 0 ? ChangeLevel("") : SetView(1, 0, 0);
 
     public bool BeginDrag(double x, double y)
     {
-        if (!InPlot(x, y)) return false;
+        if (!InPlot(x, y) && treeBack?.Contains(x, y) != true) return false;
         pressX = previousX = x;
         pressY = previousY = y;
         dragging = true;
@@ -119,7 +125,19 @@ public sealed partial class ChartRenderer
         if (!dragging) return;
         DragTo(x, y);
         dragging = false;
-        if (!moved) SelectPointAt(x, y);
+        if (moved)
+        {
+            return;
+        }
+
+        if (treeBack?.Contains(pressX, pressY) == true && treeBack.Value.Contains(x, y))
+        {
+            DrillUp();
+        }
+        else if (treeSeries == null || !OpenGroup(ResolveHit(x, y, out _)?.DrillPath))
+        {
+            SelectPointAt(x, y);
+        }
     }
 
     public void CancelDrag() => dragging = false;
@@ -143,7 +161,7 @@ public sealed partial class ChartRenderer
             var hit = hits[i];
             text = hit.Read(x, y);
             if (text == null) continue;
-            if (hit.Point.HasValue) return hit;
+            if (hit.Point.HasValue || hit.DrillPath != null) return hit;
             // Filled areas refer to the nearest registered sample.
             foreach (var candidate in hits)
                 if (candidate.Series == hit.Series && candidate.Point.HasValue && candidate.Read(candidate.X, candidate.Y) == text)
@@ -167,7 +185,7 @@ public sealed partial class ChartRenderer
         foreach (var h in hits)
         {
             if (!Matches(h)) continue;
-            if (h.Series.UsesColumnSlot || h.Series is HeatMapSeries)
+            if (h.Series.UsesColumnSlot || h.Series is HeatMapSeries or TreeMapSeries)
             {
                 double x = h.Bounds.X, y = h.Bounds.Y, r = x + h.Bounds.Width, b = y + h.Bounds.Height;
                 canvas.Line(x, y, r, y, Ink, 2);
@@ -222,6 +240,8 @@ public sealed partial class ChartRenderer
         ChartCommand.PanDown => Pan(0, -plot.Height * .15),
         ChartCommand.Reset => ResetView(),
         ChartCommand.Clear => ClearSelection(),
+        ChartCommand.DrillDown => OpenGroup(SelectedPoint?.Point.GroupPath),
+        ChartCommand.DrillUp => DrillUp(),
         _ => false
     };
 }

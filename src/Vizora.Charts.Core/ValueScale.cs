@@ -39,6 +39,14 @@ internal sealed class ValueScale
                     }
                 }
             }
+            else if (s is WaterfallSeries)
+            {
+                foreach (var step in bars.Segments[i])
+                {
+                    Include(step.Start);
+                    Include(step.End);
+                }
+            }
             else if (s is ColumnSeries column)
             {
                 percent |= column.Stacking == StackMode.Percent;

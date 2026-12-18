@@ -10,12 +10,56 @@ public enum AxisKind { Category, Linear, DateTime }
 public enum ValueAxis { Primary, Secondary }
 public enum StackMode { None, Stacked, Percent }
 
+public enum WaterfallPointKind
+{
+    Change,
+    Start,
+    Subtotal,
+    Total
+}
+
 public readonly struct ChartPoint
 {
+    public WaterfallPointKind WaterfallKind { get; }
+
+    private ChartPoint(string label, double amount, WaterfallPointKind kind) : this(label, amount)
+    {
+        WaterfallKind = kind;
+    }
+
+    public static ChartPoint WaterfallStart(string label, double value)
+        => new ChartPoint(label, value, WaterfallPointKind.Start);
+
+    public static ChartPoint WaterfallSubtotal(string label)
+        => new ChartPoint(label, 0, WaterfallPointKind.Subtotal);
+
+    public static ChartPoint WaterfallTotal(string label)
+        => new ChartPoint(label, 0, WaterfallPointKind.Total);
+
     public string? Category { get; }
     public string? Source => Target == null ? null : Category;
     public string? Target { get; }
     public string? Row { get; }
+    public string? GroupPath { get; }
+
+    public static ChartPoint Tile(string groupPath, string label, double value)
+        => new ChartPoint(value, groupPath, label);
+
+    private ChartPoint(double value, string groupPath, string label) : this(label, value)
+    {
+        if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(groupPath) ||
+            groupPath.Split('/').Any(string.IsNullOrWhiteSpace))
+        {
+            throw new ArgumentException("Treemap groups and labels must have names.");
+        }
+
+        if (value < 0 || !Finite(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
+        GroupPath = groupPath;
+    }
     public string? Column => Row == null ? null : Category;
 
     public static ChartPoint Cell(string column, string row, double? value)
@@ -110,6 +154,8 @@ public readonly struct ChartPoint
         Category = null;
         Target = null;
         Row = null;
+        GroupPath = null;
+        WaterfallKind = WaterfallPointKind.Change;
         Date = default;
     }
 

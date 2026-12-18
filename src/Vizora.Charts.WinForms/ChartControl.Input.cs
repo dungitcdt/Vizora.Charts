@@ -11,6 +11,9 @@ public partial class ChartControl
     public bool ZoomAt(double factor, double x, double y) => renderer.ZoomAt(factor, x, y);
     public bool Pan(double dx, double dy) => renderer.Pan(dx, dy);
     public bool ResetView() => renderer.ResetView();
+    [System.ComponentModel.Browsable(false)]
+    public string TreeMapPath => renderer.TreeMapPath;
+    public bool DrillUp() => renderer.DrillUp();
     public bool SelectPointAt(double x, double y) => renderer.SelectPointAt(x, y);
     public bool Execute(ChartCommand command) => renderer.Execute(command);
 
@@ -43,6 +46,8 @@ public partial class ChartControl
 
     protected override bool IsInputKey(Keys keyData) => (keyData & Keys.KeyCode) is
         Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.Escape
+        || ((keyData & Keys.KeyCode) is Keys.Enter or Keys.Back && Model?.Series.Count == 1 &&
+            Model.Series[0] is TreeMapSeries { DrillDownEnabled: true })
         || base.IsInputKey(keyData);
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -57,6 +62,8 @@ public partial class ChartControl
             Keys.Add or Keys.Oemplus => ChartCommand.ZoomIn,
             Keys.Subtract or Keys.OemMinus => ChartCommand.ZoomOut,
             Keys.Home or Keys.D0 or Keys.NumPad0 => ChartCommand.Reset,
+            Keys.Enter => ChartCommand.DrillDown,
+            Keys.Back => ChartCommand.DrillUp,
             Keys.Escape => ChartCommand.Clear,
             _ => null
         };

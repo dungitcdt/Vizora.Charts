@@ -17,8 +17,12 @@ public static class Gallery
     public const int GaugeMode = 27;
     public const int SankeyMode = 28;
     public const int HeatMapMode = 29;
+    public const int TreeMapMode = 30;
+    public const int TreeMapHorizontalMode = 31;
+    public const int TreeMapVerticalMode = 32;
+    public const int WaterfallMode = 33;
 
-    public static bool SupportsZoom(int mode) => mode == CandleMode || mode < FirstCircularMode ||
+    public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode || mode < FirstCircularMode ||
         (mode >= FirstInteractiveMode && mode < RadarMode);
 
     public static bool SetPieLabels(ChartModel model, bool outside, bool lines)
@@ -45,7 +49,8 @@ public static class Gallery
         "Doughnut · một lát", "Pie · tổng bằng 0",
         "Line · zoom và chọn điểm", "Line · 100.000 điểm", "Radar · so sánh năng lực",
         "Candlestick · giá OHLC", "Multiple values gauge", "Sankey · luồng đơn hàng",
-        "Heatmap · đơn theo giờ"
+        "Heatmap · đơn theo giờ", "Treemap · Squarified",
+        "Treemap · Horizontal", "Treemap · Vertical", "Waterfall · dòng tiền"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
@@ -65,6 +70,9 @@ public static class Gallery
         CandleMode => "Rê chuột lên thân hoặc râu nến để xem giá mở, cao nhất, thấp nhất và đóng. Cuộn để zoom.",
         SankeyMode => "Rê chuột lên dải để xem số đơn. Chọn nút để so sánh tổng đơn vào và ra.",
         HeatMapMode => "Rê chuột hoặc chọn ô để xem số đơn. Ô trống là khung giờ chưa có dữ liệu.",
+        WaterfallMode => "Di chuột lên cột tăng hoặc giảm để xem số dư trước và sau giao dịch.",
+        TreeMapMode or TreeMapHorizontalMode or TreeMapVerticalMode =>
+            "Bấm ô để đi sâu vào nhóm. Quay lại hoặc Backspace để lên một cấp, Home để về tổng quan.",
         GaugeMode => "Mỗi vòng dùng thang 0–100. Bấm vào một vòng để chọn hoặc Đổi dữ liệu để so sánh.",
         _ => Hint
     };
@@ -97,6 +105,67 @@ public static class Gallery
             chart.ValueFormatter = null;
             chart.SecondaryValueFormatter = null;
             chart.RadarMaximum = null;
+
+            if (mode == WaterfallMode)
+            {
+                chart.Title = "Biến động dòng tiền (triệu đồng)";
+                int Amount(int value) => revision == 0 ? value : value + random.Next(-16, 17);
+
+                chart.Series.Add(new WaterfallSeries
+                {
+                    Name = "Dòng tiền",
+                    Items = new[]
+                    {
+                        ChartPoint.WaterfallStart("Đầu kỳ", 120),
+                        new ChartPoint("Bán hàng", Amount(95)),
+                        new ChartPoint("Nhập hàng", Amount(-65)),
+                        ChartPoint.WaterfallSubtotal("Giữa kỳ"),
+                        new ChartPoint("Thu nợ", Amount(52)),
+                        new ChartPoint("Lương", Amount(-44)),
+                        new ChartPoint("Thuế", Amount(-23)),
+                        ChartPoint.WaterfallTotal("Cuối kỳ")
+                    }
+                });
+                return;
+            }
+
+            if (mode is TreeMapMode or TreeMapHorizontalMode or TreeMapVerticalMode)
+            {
+                chart.Title = "Doanh thu theo nhóm sản phẩm (triệu đồng)";
+                ChartPoint Product(string group, string name, int amount)
+                {
+                    var value = revision == 0 ? amount : random.Next(amount * 7 / 10, amount * 13 / 10);
+                    return ChartPoint.Tile(group, name, value);
+                }
+
+                chart.Series.Add(new TreeMapSeries
+                {
+                    Layout = mode switch
+                    {
+                        TreeMapHorizontalMode => TreeMapLayout.Horizontal,
+                        TreeMapVerticalMode => TreeMapLayout.Vertical,
+                        _ => TreeMapLayout.Squarified
+                    },
+                    Name = "Doanh thu",
+                    ShowPercentages = true,
+                    Colors = new[] { 0x2357bc, 0x007968, 0x7940ac, 0xc75426 },
+                    Items = new[]
+                    {
+                        Product("Điện tử/Di động", "Điện thoại", 320),
+                        Product("Điện tử", "Máy tính", 215),
+                        Product("Điện tử/Di động", "Máy tính bảng", 110),
+                        Product("Gia dụng", "Tủ lạnh", 180),
+                        Product("Gia dụng", "Máy giặt", 145),
+                        Product("Gia dụng", "Máy lọc khí", 65),
+                        Product("Âm thanh", "Tai nghe", 125),
+                        Product("Âm thanh", "Loa", 85),
+                        Product("Phụ kiện", "Bàn phím", 75),
+                        Product("Phụ kiện", "Chuột", 65),
+                        Product("Phụ kiện", "Cáp sạc", 60)
+                    }
+                });
+                return;
+            }
 
             if (mode == HeatMapMode)
             {

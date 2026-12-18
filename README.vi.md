@@ -1,4 +1,4 @@
-# Vizora.Charts 1.8.0
+# Vizora.Charts 1.11.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
@@ -33,7 +33,7 @@ XML lưu cấu hình của model và có thể kèm dữ liệu. Mã vẽ tùy c
 
 ## Thư viện hình ảnh
 
-Các ảnh dưới đây được kết xuất bằng WPF. Cả hai demo WinForms và WPF đều có đủ sáu mẫu. Bấm vào ảnh để xem kích thước đầy đủ.
+Các ảnh dưới đây được kết xuất bằng WPF. Cả hai demo WinForms và WPF đều có đủ tám mẫu. Bấm vào ảnh để xem kích thước đầy đủ.
 
 | Biểu đồ | Ảnh tĩnh | Hiển thị lần đầu và đổi dữ liệu |
 | --- | --- | --- |
@@ -43,15 +43,17 @@ Các ảnh dưới đây được kết xuất bằng WPF. Cả hai demo WinForm
 | **Pie có nhãn bên ngoài** | [![Tỷ lệ đơn hàng theo vùng với đường nối đến các lát nhỏ](docs/images/pie-outside.png)](docs/images/pie-outside.png) | [![Chuyển động của biểu đồ Pie có nhãn bên ngoài](docs/images/pie-outside.gif)](docs/images/pie-outside.gif) |
 | **Sankey** | [![Luồng đơn hàng qua hai kho](docs/images/sankey.png)](docs/images/sankey.png) | [![Các dải thay đổi độ dày khi số đơn thay đổi](docs/images/sankey.gif)](docs/images/sankey.gif) |
 | **Heatmap** | [![Số đơn hàng theo ngày và giờ](docs/images/heatmap.png)](docs/images/heatmap.png) | [![Các ô chuyển màu khi số đơn thay đổi](docs/images/heatmap.gif)](docs/images/heatmap.gif) |
+| **Waterfall** | [![Dòng tiền](docs/images/waterfall.png)](docs/images/waterfall.png) | [![Dòng tiền · animation](docs/images/waterfall.gif)](docs/images/waterfall.gif) |
+| **Treemap** | [![Doanh thu theo nhóm sản phẩm](docs/images/treemap.png)](docs/images/treemap.png) | [![Các ô hiện ra và đổi diện tích theo doanh thu](docs/images/treemap.gif)](docs/images/treemap.gif) |
 
 Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ chọn **Đường nối** để giữ nhãn bên ngoài và ẩn các đường nối.
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.8.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.11.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.8.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.11.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -68,7 +70,7 @@ dotnet build Vizora.Charts.sln -c Release
 
 Hai demo dùng chung Gallery.cs và cùng dữ liệu giả lập. Chọn chế độ ở đầu cửa sổ. Di chuột lên điểm hoặc cột, thay đổi kích thước và thử Đổi dữ liệu. Số lần bấm giống nhau cho cùng bộ số trên hai ứng dụng. Mẫu Line theo ngày để trống ngày 06/01 nhằm kiểm tra việc ngắt đường.
 
-Hai demo có 30 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
+Hai demo có 34 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
 
 ### Hiệu ứng hiển thị và cập nhật dữ liệu
 
@@ -236,6 +238,63 @@ progress.Series.Add(new GaugeSeries
 ```
 
 Với PieSeries và DoughnutSeries, đặt `LabelPosition = PieLabelPosition.Outside` để đưa phần trăm ra ngoài. Đặt `ShowLeaderLines = false` để ẩn đường nối mà vẫn giữ nhãn. Mặc định nhãn nằm bên trong và đường nối được bật khi chuyển ra ngoài.
+
+## Waterfall
+
+Chọn **Waterfall · dòng tiền** trong demo. Mỗi danh mục có tên riêng và được tính theo thứ tự trong `Items`. Cột đầu kỳ là tùy chọn. Giá trị dương làm tăng số dư, giá trị âm làm giảm số dư. Tổng phụ và tổng cuối kỳ tự tính từ số dư hiện tại.
+
+```csharp
+var model = new ChartModel();
+model.Series.Add(new WaterfallSeries
+{
+    Items = new[]
+    {
+        ChartPoint.WaterfallStart("Opening", 120),
+        new ChartPoint("Sales", 95),
+        new ChartPoint("Stock", -65),
+        ChartPoint.WaterfallSubtotal("Midyear"),
+        new ChartPoint("Payroll", -44),
+        ChartPoint.WaterfallTotal("Closing")
+    }
+});
+```
+
+Ví dụ trên cho tổng phụ 150 và số dư cuối kỳ 106. Trong **Thiết kế...**, chỉnh màu tăng, giảm, tổng (`IncreaseColor`, `DecreaseColor`, `Color`), độ rộng cột (`WidthRatio`), đường nối (`ShowConnectors`) và nhãn (`ShowValues`).
+
+## Treemap
+
+Dùng một TreeMapSeries độc lập. Diện tích trước khi trừ khoảng cách giữa các ô tỷ lệ với giá trị dương. Màu, chú thích và tỷ trọng được tính theo cấp đang xem.
+
+| Squarified (mặc định) | Horizontal | Vertical |
+| --- | --- | --- |
+| [![Ô gần vuông](docs/images/treemap.png)](docs/images/treemap.png) | [![Dải ngang](docs/images/treemap-horizontal.png)](docs/images/treemap-horizontal.png) | [![Dải dọc](docs/images/treemap-vertical.png)](docs/images/treemap-vertical.png) |
+
+Các nhóm xếp theo tổng giảm dần. Trong mỗi nhóm, tất cả ô đang hiển thị xếp theo giá trị từ lớn đến nhỏ, kể cả khi thuộc các nhóm con khác nhau. Horizontal xếp các hàng ngang với tên nhóm bên trái. Vertical xếp các cột dọc. Vertical và Squarified đặt tên nhóm phía trên. Dùng `ShowGroupLabels = false` để ẩn dải tên nhóm.
+
+Bấm tên nhóm hoặc ô để vào cấp tiếp theo. Ở cấp cuối, bấm để chọn ô. Dùng **Quay lại** hoặc Backspace để lên một cấp, Home để về tổng quan. Có thể dùng phím mũi tên để chọn ô rồi nhấn Enter để vào nhóm.
+
+[Xem minh họa drilldown](docs/images/treemap-drilldown.png)
+
+~~~csharp
+var model = new ChartModel { Title = "Sales" };
+model.Series.Add(new TreeMapSeries
+{
+    Layout = TreeMapLayout.Squarified,
+    DrillDownEnabled = true,
+    TileGap = 3,
+    ShowPercentages = true,
+    Items = new[]
+    {
+        ChartPoint.Tile("Electronics/Mobile", "Phones", 320),
+        ChartPoint.Tile("Electronics/Mobile", "Tablets", 110),
+        ChartPoint.Tile("Electronics/Computers", "Laptops", 215),
+        ChartPoint.Tile("Audio", "Speakers", 85)
+    }
+});
+chart.Model = model;
+~~~
+
+Với dữ liệu phẳng, dùng `new ChartPoint("Điện thoại", 320)`. Dùng dấu / để phân cấp nhóm. Tên phải duy nhất trong cùng một nhóm cha. Biểu đồ bỏ qua giá trị 0 và dữ liệu thiếu, không nhận giá trị âm. Có thể ghi đè `GroupColor`, `TileColor` và `DrawTile` để tùy chỉnh.
 
 ## Heatmap
 
@@ -438,7 +497,7 @@ chartControl.Model = forecast;
 
 Chạy sau khi build Release, trên Windows có môi trường desktop. Kiểm thử trả mã 1 khi lỗi, ghi lại WinForms.png, Wpf.png, RangeBand-*.png, Cartesian-*.png và Circular-*.png trong thư mục hiện hành. Ảnh dùng cùng kích thước logic, số pixel có thể khác theo DPI.
 
-Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 30 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
+Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 34 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
 
 Với chuỗi Line dày hơn bốn điểm trên một DIP chiều rộng vùng vẽ, Core giữ điểm đầu, cuối, thấp nhất và cao nhất của từng nhóm cùng cột hiển thị theo thứ tự dữ liệu. Điểm null ngắt đường. Tooltip và bàn phím làm việc trên điểm gốc được giữ. Zoom để xem chi tiết hơn. Phần tô Area vẫn dùng đầy đủ đỉnh. Bản này hỗ trợ một vùng vẽ cho biểu đồ tròn hoặc Cartesian, một trục X và tối đa hai trục Y.
 

@@ -41,10 +41,19 @@ public sealed partial class ChartRenderer
         return true;
     }
 
-    public void ResetInteraction()
+    public void ResetInteraction() => ResetInteraction(false);
+
+    private void ResetInteraction(bool keepLevel)
     {
         ResetHover();
-        ResetView();
+        treeBack = null;
+        if (!keepLevel)
+        {
+            treeSeries = null;
+            treePath = "";
+        }
+
+        SetView(1, 0, 0);
         plot = default;
         cachedModel = null;
         domainCache = null;

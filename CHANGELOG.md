@@ -1,5 +1,21 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.11.0 · 18/12/2026
+
+- Thêm Waterfall với số dư đầu kỳ, biến động tăng giảm, tổng phụ và tổng cuối kỳ tự tính. Hỗ trợ tùy chỉnh trong Designer, lưu XML và demo dòng tiền cho WinForms và WPF.
+
+## 1.10.1 · 18/12/2026
+
+- Sửa cách xếp ô Treemap theo hàng ngang và cột dọc. Cả ba bố cục sắp xếp giảm dần trong từng nhóm, hỗ trợ dải tên nhóm và drilldown từ tiêu đề.
+
+## 1.10.0 · 18/12/2026
+
+- Treemap có ba bố cục Squarified, Horizontal và Vertical. Hỗ trợ đi sâu từng cấp bằng chuột và bàn phím trên cả ba kiểu. Designer và XML lưu bố cục và tùy chọn drilldown.
+
+## 1.9.0 · 18/12/2026
+
+- Thêm TreeMapSeries cho dữ liệu phẳng và phân cấp, tùy chỉnh ô và nhãn trong Designer, hỗ trợ XML và demo WinForms, WPF.
+
 ## 1.8.0 · 18/12/2026
 
 - Thêm HeatMapSeries, nhãn giá trị, thang màu tự động hoặc cố định, chuyển màu khi cập nhật dữ liệu, Designer, XML và mẫu cho WinForms, WPF.

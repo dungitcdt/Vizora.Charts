@@ -73,8 +73,8 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         {
             type = series.GetType();
             horizontal = series.IsHorizontal;
-            bars = series.UsesColumnSlot && series is not CandlestickSeries;
-            scatter = series is ScatterSeries;
+            bars = series.UsesColumnSlot && series is not CandlestickSeries and not WaterfallSeries;
+            scatter = series is ScatterSeries or TreeMapSeries;
             radar = series is RadarSeries;
             circular = series is CircularSeries;
             this.plot = plot;
@@ -104,7 +104,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             if (source != null)
             {
                 var frame = source[index].Interpolate(item, t);
-                if (typeof(HeatMapSeries).IsAssignableFrom(type))
+                if (typeof(HeatMapSeries).IsAssignableFrom(type) || typeof(TreeMapSeries).IsAssignableFrom(type))
                 {
                     frame.Color = HeatMapSeries.Blend(source[index].Color, item.Color, t);
                 }
@@ -213,7 +213,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
     internal void Begin(SeriesBase series, BarGeometry plot, double baseline)
     {
-        fadeLabels = series is CircularSeries or SankeySeries or HeatMapSeries;
+        fadeLabels = series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries or WaterfallSeries;
         active = new Track(series, plot, baseline);
         tracks.Add(active);
     }

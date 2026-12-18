@@ -98,6 +98,10 @@ public sealed partial class ChartRenderer
                         {
                             color = point.Close >= point.Open ? candles.RisingColor : candles.FallingColor;
                         }
+                        else if (hit.Series is WaterfallSeries waterfall && hit.Point is ChartPoint step)
+                        {
+                            color = waterfall.StepColor(step, color);
+                        }
 
                         Transition(new Highlight(hit, (c, t) => DrawPointHover(c, hit, color, t)), now, milliseconds);
                     }
@@ -140,7 +144,7 @@ public sealed partial class ChartRenderer
         }
 
         var b = hit.Bounds;
-        if (hit.Series.UsesColumnSlot || hit.Series is HeatMapSeries)
+        if (hit.Series.UsesColumnSlot || hit.Series is HeatMapSeries or TreeMapSeries)
         {
             var extra = 3 * t;
             canvas.Opacity = .23 * t;

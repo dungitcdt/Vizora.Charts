@@ -84,6 +84,8 @@ internal static partial class Program
             TestRadar();
             TestSankey();
             TestHeatMap();
+            TestTreeMap();
+            TestWaterfall();
             TestCandlesAndRings();
             TestLegends();
             TestMotion();
@@ -190,6 +192,23 @@ internal static partial class Program
                 }
                 if (circular)
                     VerifyCircularHosts(mode, forms, wpf, probe, bitmap, scale, pixels, width);
+                if (chart.Series.FirstOrDefault() is TreeMapSeries)
+                {
+                    Check(forms.Execute(ChartCommand.Next) && forms.Execute(ChartCommand.DrillDown) &&
+                        wpf.Execute(ChartCommand.Next) && wpf.Execute(ChartCommand.DrillDown) &&
+                        forms.TreeMapPath == "Điện tử" && wpf.TreeMapPath == forms.TreeMapPath,
+                        $"Both controls drill into Treemap {mode}");
+                    forms.DrawToBitmap(bitmap, forms.ClientRectangle);
+                    wpf.InvalidateVisual();
+                    wpf.UpdateLayout();
+                    var drilled = new RenderTargetBitmap(width, 440, 96, 96, PixelFormats.Pbgra32);
+                    drilled.Render(wpf);
+                    var snapshot = new PngBitmapEncoder();
+                    snapshot.Frames.Add(BitmapFrame.Create(drilled));
+                    using var file = File.Create($"Interactive-{mode}-Drill-Wpf.png");
+                    snapshot.Save(file);
+                    Check(forms.DrillUp() && wpf.DrillUp(), $"Both controls drill up {mode}");
+                }
             }
             Gallery.Update(chart, 2, 0);
             var original = chart.Series[0].Items[0].Y;

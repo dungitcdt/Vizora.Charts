@@ -41,6 +41,7 @@ internal sealed class ChartDesign
             "Visible" => "Bố cục",
             "FontFamily" => "Kiểu chữ",
             "Name" => "Thông tin chuỗi",
+            "Layout" => "Bố cục và tương tác",
             "Color" or "Colors" or "LowColor" => "Màu sắc",
             "Axis" => "Trục và hiển thị",
             "StartAngle" => "Hình dạng",
@@ -49,7 +50,7 @@ internal sealed class ChartDesign
             "Minimum" => "Thang đo",
             "Maximum" when !Fields.Any(f => f.Key == "Minimum") => "Thang đo",
             "NodeWidth" => "Nút và dải luồng",
-            "CellGap" => "Hình dạng ô",
+            "CellGap" or "TileGap" => "Hình dạng ô",
             _ => null
         };
     }
@@ -78,6 +79,11 @@ internal sealed class ChartDesign
     internal int SeriesColor(int index)
     {
         var series = Preview.Series[index];
+        if (series is TreeMapSeries tree)
+        {
+            return tree.GroupColor(0, Preview.Theme);
+        }
+
         if (series is HeatMapSeries heat)
         {
             return heat.HighColor;
@@ -111,6 +117,11 @@ internal sealed class ChartDesign
                     heat.MiddleColor = colors[1];
                     heat.HighColor = HeatMapSeries.Blend(colors[0], 0x000000, .3);
                 }
+                else if (series is TreeMapSeries tree)
+                {
+                    tree.Color = null;
+                    tree.Colors = colors.ToArray();
+                }
                 else if (series is SankeySeries flow)
                 {
                     flow.Color = null;
@@ -126,6 +137,11 @@ internal sealed class ChartDesign
                     if (series is CandlestickSeries candle)
                     {
                         candle.FallingColor = colors[(i + 1) % colors.Length];
+                    }
+                    else if (series is WaterfallSeries waterfall)
+                    {
+                        waterfall.IncreaseColor = colors[(i + 1) % colors.Length];
+                        waterfall.DecreaseColor = colors[(i + 2) % colors.Length];
                     }
                 }
             }
@@ -158,9 +174,10 @@ internal sealed class ChartDesign
             var series = Preview.Series[i];
             var fields = DesignField.Series(series).ToList();
 
-            if (series is CircularSeries or SankeySeries or HeatMapSeries)
+            if (series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries)
             {
-                var labels = fields.Where(f => f.Key is "LabelPosition" or "ShowLabels" or "ShowLeaderLines" or "ShowValues").ToList();
+                var labels = fields.Where(f => f.Key is "LabelPosition" or "ShowLabels" or
+                    "ShowLeaderLines" or "ShowValues" or "ShowPercentages" or "ShowGroupLabels").ToList();
                 var name = Preview.Series.Count == 1 ? "Nhãn dữ liệu" : $"Nhãn chuỗi {i + 1}";
                 yield return new Page(name, "\uE8EC", labels);
                 fields.RemoveAll(f => labels.Contains(f) || (series is not HeatMapSeries && f.Key == "Color"));

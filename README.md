@@ -18,6 +18,7 @@ The chart above compares six months of sales against a target. [Create the model
 | Multiple values on a shared scale | `GaugeSeries` |
 | Weighted flows between stages | `SankeySeries` |
 | Values across a grid of categories | `HeatMapSeries` |
+| Relative sizes in a hierarchy | `TreeMapSeries` |
 | Shares of a total | `PieSeries`, `DoughnutSeries` |
 
 ## Try the demos
@@ -34,7 +35,7 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 30 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Use the dropdown to explore 34 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -74,7 +75,7 @@ Check **Kèm dữ liệu** before opening the XML editor to include points. Appl
 
 ## Chart gallery
 
-These previews use the WPF renderer. All six examples are available in both desktop demos. Select any image to see it at full size.
+These previews use the WPF renderer. All eight examples are available in both desktop demos. Select any image to see it at full size.
 
 | Chart | Still image | Entrance and data update |
 | --- | --- | --- |
@@ -84,6 +85,8 @@ These previews use the WPF renderer. All six examples are available in both desk
 | **Pie with outside labels** | [![Regional order shares with leader lines to small slices](docs/images/pie-outside.png)](docs/images/pie-outside.png) | [![Animation of Pie with outside labels](docs/images/pie-outside.gif)](docs/images/pie-outside.gif) |
 | **Sankey** | [![Orders flowing through two warehouses](docs/images/sankey.png)](docs/images/sankey.png) | [![Flow widths change as orders update](docs/images/sankey.gif)](docs/images/sankey.gif) |
 | **Heatmap** | [![Hourly orders by day](docs/images/heatmap.png)](docs/images/heatmap.png) | [![Cell colors change as orders update](docs/images/heatmap.gif)](docs/images/heatmap.gif) |
+| **Waterfall** | [![Cash flow](docs/images/waterfall.png)](docs/images/waterfall.png) | [![Cash flow · animation](docs/images/waterfall.gif)](docs/images/waterfall.gif) |
+| **Treemap** | [![Sales by product category](docs/images/treemap.png)](docs/images/treemap.png) | [![Tiles grow and adjust to updated sales](docs/images/treemap.gif)](docs/images/treemap.gif) |
 
 In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối** (leader lines). Clear **Đường nối** to keep the labels outside without connectors.
 
@@ -97,10 +100,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.8.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.11.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.8.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.11.0 --source $feed
 ```
 
 ## Create the model
@@ -298,6 +301,63 @@ progress.Series.Add(new GaugeSeries
 ```
 
 For PieSeries and DoughnutSeries, set `LabelPosition = PieLabelPosition.Outside` to move percentages outside. Set `ShowLeaderLines = false` to hide connectors while keeping labels visible. Labels default to Inside and connectors default to enabled for outside labels.
+
+## Waterfall
+
+Choose **Waterfall · dòng tiền** in either demo. Use unique category names in transaction order. The opening balance is optional. Each signed change updates the balance. Subtotals and totals display the current balance without changing it.
+
+```csharp
+var model = new ChartModel();
+model.Series.Add(new WaterfallSeries
+{
+    Items = new[]
+    {
+        ChartPoint.WaterfallStart("Opening", 120),
+        new ChartPoint("Sales", 95),
+        new ChartPoint("Stock", -65),
+        ChartPoint.WaterfallSubtotal("Midyear"),
+        new ChartPoint("Payroll", -44),
+        ChartPoint.WaterfallTotal("Closing")
+    }
+});
+```
+
+The subtotal is 150 and the closing balance is 106. Set `IncreaseColor`, `DecreaseColor` and `Color` for gains, losses and totals. Adjust `WidthRatio`, `ShowConnectors` and `ShowValues` in code or in the designer.
+
+## Treemap
+
+Use one TreeMapSeries. Tile areas reflect positive values before spacing. The current level determines colors, legend entries and the total used for percentages.
+
+| Squarified (default) | Horizontal | Vertical |
+| --- | --- | --- |
+| [![Compact tiles](docs/images/treemap.png)](docs/images/treemap.png) | [![Horizontal bands](docs/images/treemap-horizontal.png)](docs/images/treemap-horizontal.png) | [![Vertical bands](docs/images/treemap-vertical.png)](docs/images/treemap-vertical.png) |
+
+Groups are sorted by descending total. All visible tiles within a group are sorted by descending value, even across subgroups. Horizontal uses stacked rows with group names on the left. Vertical uses side-by-side columns. Vertical and Squarified place group names above the tiles. Set `ShowGroupLabels = false` to hide the headers.
+
+Click a group header or tile to drill down one level. Click a leaf to select it. Use **Quay lại** or Backspace to go up one level and Home to return to the root. Arrow keys select a tile and Enter opens its group.
+
+[View the drilldown example](docs/images/treemap-drilldown.png)
+
+~~~csharp
+var model = new ChartModel { Title = "Sales" };
+model.Series.Add(new TreeMapSeries
+{
+    Layout = TreeMapLayout.Squarified,
+    DrillDownEnabled = true,
+    TileGap = 3,
+    ShowPercentages = true,
+    Items = new[]
+    {
+        ChartPoint.Tile("Electronics/Mobile", "Phones", 320),
+        ChartPoint.Tile("Electronics/Mobile", "Tablets", 110),
+        ChartPoint.Tile("Electronics/Computers", "Laptops", 215),
+        ChartPoint.Tile("Audio", "Speakers", 85)
+    }
+});
+chart.Model = model;
+~~~
+
+Use `new ChartPoint("Phones", 320)` for a flat list. Separate nested groups with a slash. Names must be unique within each parent. Zero and missing values are skipped. Negative values are unsupported. Override `GroupColor`, `TileColor` or `DrawTile` to customize rendering.
 
 ## Heatmap
 

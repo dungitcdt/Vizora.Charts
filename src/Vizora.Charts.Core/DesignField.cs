@@ -140,7 +140,26 @@ internal sealed class DesignField
             yield break;
         }
 
-        yield return Color("Color", series is CandlestickSeries ? "Màu tăng" : "Màu", () => series.Color, v => series.Color = v);
+        var colorName = series is CandlestickSeries ? "Màu tăng" : series is WaterfallSeries ? "Màu tổng" : "Màu";
+        yield return Color("Color", colorName, () => series.Color, v => series.Color = v);
+        if (series is TreeMapSeries tree)
+        {
+            yield return Choice("Layout", "Kiểu bố cục", () => tree.Layout, v => tree.Layout = v,
+                "Squarified", "Horizontal", "Vertical");
+            yield return Toggle("DrillDownEnabled", "Đi sâu vào nhóm (drilldown)",
+                () => tree.DrillDownEnabled, v => tree.DrillDownEnabled = v);
+            yield return new DesignField("Colors", "Bảng màu (#RRGGBB, #RRGGBB)",
+                () => string.Join(",", tree.Colors.Select(Hex)),
+                v => tree.Colors = v == "" ? Array.Empty<int>() : v.Split(',').Select(c => ParseColor(c.Trim())).ToArray());
+            yield return Number("TileGap", "Khoảng cách ô", () => tree.TileGap, v => tree.TileGap = v);
+            yield return Number("CornerRadius", "Bo góc", () => tree.CornerRadius, v => tree.CornerRadius = v);
+            yield return Toggle("ShowLabels", "Tên ô", () => tree.ShowLabels, v => tree.ShowLabels = v);
+            yield return Toggle("ShowGroupLabels", "Tên nhóm", () => tree.ShowGroupLabels, v => tree.ShowGroupLabels = v);
+            yield return Toggle("ShowValues", "Giá trị", () => tree.ShowValues, v => tree.ShowValues = v);
+            yield return Toggle("ShowPercentages", "Tỷ trọng trong tổng", () => tree.ShowPercentages, v => tree.ShowPercentages = v);
+            yield break;
+        }
+
         if (series is SankeySeries flow)
         {
             yield return new DesignField("Colors", "Bảng màu (#RRGGBB, #RRGGBB)",
@@ -153,6 +172,14 @@ internal sealed class DesignField
             yield return Toggle("ShowLabels", "Tên nút", () => flow.ShowLabels, v => flow.ShowLabels = v);
             yield return Toggle("ShowValues", "Giá trị", () => flow.ShowValues, v => flow.ShowValues = v);
             yield break;
+        }
+
+        if (series is WaterfallSeries changes)
+        {
+            yield return Color("IncreaseColor", "Màu tăng", () => changes.IncreaseColor,
+                v => changes.IncreaseColor = v ?? throw new FormatException());
+            yield return Color("DecreaseColor", "Màu giảm", () => changes.DecreaseColor,
+                v => changes.DecreaseColor = v ?? throw new FormatException());
         }
 
         if (series is not CircularSeries and not RadarSeries)
@@ -188,6 +215,13 @@ internal sealed class DesignField
             yield return Toggle("ShowMarkers", "Hiện điểm", () => radar.ShowMarkers, v => radar.ShowMarkers = v);
             yield return Number("StrokeWidth", "Độ dày nét", () => radar.StrokeWidth, v => radar.StrokeWidth = v);
             yield return Opacity(() => radar.FillOpacity, v => radar.FillOpacity = v);
+        }
+
+        if (series is WaterfallSeries waterfall)
+        {
+            yield return Number("WidthRatio", "Độ rộng (0–1)", () => waterfall.WidthRatio, v => waterfall.WidthRatio = v);
+            yield return Toggle("ShowConnectors", "Đường nối", () => waterfall.ShowConnectors, v => waterfall.ShowConnectors = v);
+            yield return Toggle("ShowValues", "Hiện giá trị", () => waterfall.ShowValues, v => waterfall.ShowValues = v);
         }
 
         if (series is CandlestickSeries candle)
