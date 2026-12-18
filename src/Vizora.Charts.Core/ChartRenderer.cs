@@ -113,6 +113,13 @@ public sealed partial class ChartRenderer
         if (theme.Background != 0xffffff) canvas.Fill(0, 0, width, height, 0, theme.Background);
 
         var series = model.Series;
+        if (series.Any(s => s is FunnelSeries))
+        {
+            fixedPlot = true;
+            DrawFunnel(canvas, model, width, height, Message);
+            return;
+        }
+
         if (series.Any(s => s is TreeMapSeries))
         {
             fixedPlot = true;
@@ -182,7 +189,9 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        if (series.GroupBy(s => s.Axis).Any(g => g.Select(s => s is ColumnSeries c && c.Stacking == StackMode.Percent).Distinct().Count() > 1))
+        if (series.GroupBy(s => s.Axis).Any(g => g.Select(s =>
+            s is ColumnSeries { Stacking: StackMode.Percent } or AreaSeries { Stacking: StackMode.Percent })
+            .Distinct().Count() > 1))
         {
             Message("Cần tách trục cho tỷ lệ 100% và giá trị thường");
             return;
@@ -281,6 +290,7 @@ public sealed partial class ChartRenderer
         clip?.PushClip(left - margin, top - margin, right - left + 2 * margin, bottom - top + 2 * margin);
         try
         {
+            var lowerAreas = new Dictionary<ValueAxis, AreaSeries>();
             foreach (var i in Enumerable.Range(0, series.Count).OrderBy(i => series[i].DrawOrder))
             {
                 var s = series[i];
@@ -289,10 +299,17 @@ public sealed partial class ChartRenderer
 
                 var offset = s.UsesColumnSlot ? (bars.Slots[i] - (bars.SlotCount - 1) / 2.0) * slotWidth : 0;
 
-                s.Draw(new SeriesContext(canvas, Color(s, i), Position, v => Project(axis, v),
+                var context = new SeriesContext(canvas, Color(s, i), Position, v => Project(axis, v),
                     slotWidth, offset, Name(s, i), domain.Format, axis.Format,
                     read => hits.Add(new Hit(s, null, default, read)), bars.Segments[i], maximumSize, plot, theme,
-                    (p, bounds, read) => hits.Add(new Hit(s, p, bounds, read))));
+                    (p, bounds, read) => hits.Add(new Hit(s, p, bounds, read)));
+                if (s is AreaSeries { Stacking: not StackMode.None } current)
+                {
+                    lowerAreas.TryGetValue(s.Axis, out var lower);
+                    context.LowerArea = lower;
+                    lowerAreas[s.Axis] = current;
+                }
+                s.Draw(context);
             }
 
             (canvas as MotionScene)?.End();

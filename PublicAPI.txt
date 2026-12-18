@@ -1,7 +1,9 @@
 Vizora.Charts.AreaSeries : Vizora.Charts.LineSeries System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.AreaSeries public Byte get_FillOpacity()
+Vizora.Charts.AreaSeries public Vizora.Charts.StackMode get_Stacking()
 Vizora.Charts.AreaSeries public Void .ctor()
 Vizora.Charts.AreaSeries public Void set_FillOpacity(Byte)
+Vizora.Charts.AreaSeries public Void set_Stacking(Vizora.Charts.StackMode)
 Vizora.Charts.AreaSeries public virtual Boolean get_RequiresZero()
 Vizora.Charts.AreaSeries public virtual Int32 get_DrawOrder()
 Vizora.Charts.AreaSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
@@ -31,12 +33,19 @@ Vizora.Charts.BubbleSeries public Void .ctor()
 Vizora.Charts.BubbleSeries public Void set_SizeFormatter(System.Func`2[System.Double,System.String])
 Vizora.Charts.BubbleSeries public virtual Boolean get_UsesPointSize()
 Vizora.Charts.BubbleSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
+Vizora.Charts.CandleDisplayMode : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.CandleDisplayMode public Int32 value__
+Vizora.Charts.CandleDisplayMode public static Vizora.Charts.CandleDisplayMode Candlestick = 0
+Vizora.Charts.CandleDisplayMode public static Vizora.Charts.CandleDisplayMode OHLC = 1
 Vizora.Charts.CandlestickSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.CandlestickSeries protected virtual Void DrawCandle(Vizora.Charts.IChartCanvas, Vizora.Charts.ChartPoint, Vizora.Charts.BarGeometry, Double, Double, Int32)
+Vizora.Charts.CandlestickSeries protected virtual Void DrawOhlc(Vizora.Charts.IChartCanvas, Vizora.Charts.ChartPoint, Vizora.Charts.BarGeometry, Double, Double, Double, Double, Int32)
 Vizora.Charts.CandlestickSeries public Double get_WidthRatio()
 Vizora.Charts.CandlestickSeries public Int32 get_FallingColor()
 Vizora.Charts.CandlestickSeries public Int32 get_RisingColor()
+Vizora.Charts.CandlestickSeries public Vizora.Charts.CandleDisplayMode get_DisplayMode()
 Vizora.Charts.CandlestickSeries public Void .ctor()
+Vizora.Charts.CandlestickSeries public Void set_DisplayMode(Vizora.Charts.CandleDisplayMode)
 Vizora.Charts.CandlestickSeries public Void set_FallingColor(Int32)
 Vizora.Charts.CandlestickSeries public Void set_RisingColor(Int32)
 Vizora.Charts.CandlestickSeries public Void set_WidthRatio(Double)
@@ -182,35 +191,81 @@ Vizora.Charts.CircularSeries : Vizora.Charts.SeriesBase System.ComponentModel.IN
 Vizora.Charts.CircularSeries protected Void .ctor()
 Vizora.Charts.CircularSeries public Boolean get_ShowLabels()
 Vizora.Charts.CircularSeries public Boolean get_ShowLeaderLines()
+Vizora.Charts.CircularSeries public Double get_CornerRadius()
+Vizora.Charts.CircularSeries public Double get_ExplodeDistance()
 Vizora.Charts.CircularSeries public Double get_StartAngle()
+Vizora.Charts.CircularSeries public Double get_SweepAngle()
 Vizora.Charts.CircularSeries public System.Collections.Generic.IReadOnlyList`1[System.Int32] get_Colors()
 Vizora.Charts.CircularSeries public System.Func`2[System.Double,System.String] get_PercentageFormatter()
 Vizora.Charts.CircularSeries public Vizora.Charts.PieLabelPosition get_LabelPosition()
 Vizora.Charts.CircularSeries public Void set_Colors(System.Collections.Generic.IReadOnlyList`1[System.Int32])
+Vizora.Charts.CircularSeries public Void set_CornerRadius(Double)
+Vizora.Charts.CircularSeries public Void set_ExplodeDistance(Double)
 Vizora.Charts.CircularSeries public Void set_LabelPosition(Vizora.Charts.PieLabelPosition)
 Vizora.Charts.CircularSeries public Void set_PercentageFormatter(System.Func`2[System.Double,System.String])
 Vizora.Charts.CircularSeries public Void set_ShowLabels(Boolean)
 Vizora.Charts.CircularSeries public Void set_ShowLeaderLines(Boolean)
 Vizora.Charts.CircularSeries public Void set_StartAngle(Double)
+Vizora.Charts.CircularSeries public Void set_SweepAngle(Double)
 Vizora.Charts.CircularSeries public virtual Double get_InnerRadiusRatio()
 Vizora.Charts.CircularSeries public virtual Int32 GetSliceColor(Int32, Vizora.Charts.ChartPoint)
 Vizora.Charts.CircularSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
 Vizora.Charts.CircularSeries public virtual Void DrawSlice(Vizora.Charts.ICircularCanvas, Vizora.Charts.SliceGeometry, Vizora.Charts.SliceInfo, Boolean)
 Vizora.Charts.ColumnSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ColumnSeries protected virtual Vizora.Charts.BarGeometry CreateBarGeometry(Vizora.Charts.BarGeometry)
+Vizora.Charts.ColumnSeries public Double get_BorderWidth()
+Vizora.Charts.ColumnSeries public Double get_CornerRadius()
+Vizora.Charts.ColumnSeries public Double get_WidthRatio()
+Vizora.Charts.ColumnSeries public System.Nullable`1[System.Int32] get_BorderColor()
 Vizora.Charts.ColumnSeries public System.String get_StackGroup()
 Vizora.Charts.ColumnSeries public Vizora.Charts.StackMode get_Stacking()
 Vizora.Charts.ColumnSeries public Void .ctor()
+Vizora.Charts.ColumnSeries public Void set_BorderColor(System.Nullable`1[System.Int32])
+Vizora.Charts.ColumnSeries public Void set_BorderWidth(Double)
+Vizora.Charts.ColumnSeries public Void set_CornerRadius(Double)
 Vizora.Charts.ColumnSeries public Void set_StackGroup(System.String)
 Vizora.Charts.ColumnSeries public Void set_Stacking(Vizora.Charts.StackMode)
+Vizora.Charts.ColumnSeries public Void set_WidthRatio(Double)
 Vizora.Charts.ColumnSeries public virtual Boolean get_RequiresZero()
 Vizora.Charts.ColumnSeries public virtual Boolean get_UsesColumnSlot()
 Vizora.Charts.ColumnSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
+Vizora.Charts.DashStyle : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.DashStyle public Int32 value__
+Vizora.Charts.DashStyle public static Vizora.Charts.DashStyle Dash = 1
+Vizora.Charts.DashStyle public static Vizora.Charts.DashStyle DashDot = 3
+Vizora.Charts.DashStyle public static Vizora.Charts.DashStyle DashDotDot = 4
+Vizora.Charts.DashStyle public static Vizora.Charts.DashStyle Dot = 2
+Vizora.Charts.DashStyle public static Vizora.Charts.DashStyle Solid = 0
 Vizora.Charts.DoughnutSeries : Vizora.Charts.CircularSeries System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.DoughnutSeries public Double get_HoleRatio()
 Vizora.Charts.DoughnutSeries public Void .ctor()
 Vizora.Charts.DoughnutSeries public Void set_HoleRatio(Double)
 Vizora.Charts.DoughnutSeries public virtual Double get_InnerRadiusRatio()
+Vizora.Charts.FunnelSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
+Vizora.Charts.FunnelSeries public Boolean get_ShowLabels()
+Vizora.Charts.FunnelSeries public Boolean get_ShowPercentages()
+Vizora.Charts.FunnelSeries public Boolean get_ShowValues()
+Vizora.Charts.FunnelSeries public Double get_NeckHeight()
+Vizora.Charts.FunnelSeries public Double get_NeckWidth()
+Vizora.Charts.FunnelSeries public Double get_StageGap()
+Vizora.Charts.FunnelSeries public System.Collections.Generic.IReadOnlyList`1[System.Int32] get_Colors()
+Vizora.Charts.FunnelSeries public Vizora.Charts.FunnelShape get_Shape()
+Vizora.Charts.FunnelSeries public Void .ctor()
+Vizora.Charts.FunnelSeries public Void set_Colors(System.Collections.Generic.IReadOnlyList`1[System.Int32])
+Vizora.Charts.FunnelSeries public Void set_NeckHeight(Double)
+Vizora.Charts.FunnelSeries public Void set_NeckWidth(Double)
+Vizora.Charts.FunnelSeries public Void set_Shape(Vizora.Charts.FunnelShape)
+Vizora.Charts.FunnelSeries public Void set_ShowLabels(Boolean)
+Vizora.Charts.FunnelSeries public Void set_ShowPercentages(Boolean)
+Vizora.Charts.FunnelSeries public Void set_ShowValues(Boolean)
+Vizora.Charts.FunnelSeries public Void set_StageGap(Double)
+Vizora.Charts.FunnelSeries public virtual Int32 StageColor(Int32, Vizora.Charts.ChartTheme)
+Vizora.Charts.FunnelSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
+Vizora.Charts.FunnelSeries public virtual Void DrawStage(Vizora.Charts.IPolygonCanvas, Vizora.Charts.ChartPoint, System.Collections.Generic.IReadOnlyList`1[System.ValueTuple`2[System.Double,System.Double]], Int32, Byte)
+Vizora.Charts.FunnelShape : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.FunnelShape public Int32 value__
+Vizora.Charts.FunnelShape public static Vizora.Charts.FunnelShape Funnel = 0
+Vizora.Charts.FunnelShape public static Vizora.Charts.FunnelShape Pyramid = 1
 Vizora.Charts.GaugeSeries : Vizora.Charts.PieSeries System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.GaugeSeries public Double get_CornerRadius()
 Vizora.Charts.GaugeSeries public Double get_Maximum()
@@ -278,11 +333,37 @@ Vizora.Charts.LegendPosition public static Vizora.Charts.LegendPosition Top = 1
 Vizora.Charts.LineSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.LineSeries protected virtual Void DrawMarker(Vizora.Charts.SeriesContext, Double, Double)
 Vizora.Charts.LineSeries public Boolean get_ShowMarkers()
+Vizora.Charts.LineSeries public Double get_MarkerSize()
 Vizora.Charts.LineSeries public Double get_StrokeWidth()
+Vizora.Charts.LineSeries public Double get_Tension()
+Vizora.Charts.LineSeries public Vizora.Charts.DashStyle get_DashStyle()
+Vizora.Charts.LineSeries public Vizora.Charts.LineType get_LineType()
+Vizora.Charts.LineSeries public Vizora.Charts.MarkerType get_MarkerType()
 Vizora.Charts.LineSeries public Void .ctor()
+Vizora.Charts.LineSeries public Void set_DashStyle(Vizora.Charts.DashStyle)
+Vizora.Charts.LineSeries public Void set_LineType(Vizora.Charts.LineType)
+Vizora.Charts.LineSeries public Void set_MarkerSize(Double)
+Vizora.Charts.LineSeries public Void set_MarkerType(Vizora.Charts.MarkerType)
 Vizora.Charts.LineSeries public Void set_ShowMarkers(Boolean)
 Vizora.Charts.LineSeries public Void set_StrokeWidth(Double)
+Vizora.Charts.LineSeries public Void set_Tension(Double)
+Vizora.Charts.LineSeries public virtual Double get_MarkerPadding()
 Vizora.Charts.LineSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
+Vizora.Charts.LineType : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.LineType public Int32 value__
+Vizora.Charts.LineType public static Vizora.Charts.LineType Spline = 1
+Vizora.Charts.LineType public static Vizora.Charts.LineType Step = 2
+Vizora.Charts.LineType public static Vizora.Charts.LineType StepAfter = 4
+Vizora.Charts.LineType public static Vizora.Charts.LineType StepBefore = 3
+Vizora.Charts.LineType public static Vizora.Charts.LineType Straight = 0
+Vizora.Charts.MarkerType : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.MarkerType public Int32 value__
+Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Circle = 0
+Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Cross = 4
+Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Diamond = 2
+Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Plus = 5
+Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Square = 1
+Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Triangle = 3
 Vizora.Charts.ObservableObject : System.Object System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ObservableObject protected Void .ctor()
 Vizora.Charts.ObservableObject protected Void Set[T](T ByRef, T, System.String)
@@ -298,12 +379,20 @@ Vizora.Charts.PointInfo : System.Object
 Vizora.Charts.PointInfo public System.String get_Tooltip()
 Vizora.Charts.PointInfo public Vizora.Charts.ChartPoint get_Point()
 Vizora.Charts.PointInfo public Vizora.Charts.SeriesBase get_Series()
+Vizora.Charts.RadarGridShape : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.RadarGridShape public Int32 value__
+Vizora.Charts.RadarGridShape public static Vizora.Charts.RadarGridShape Circle = 1
+Vizora.Charts.RadarGridShape public static Vizora.Charts.RadarGridShape Polygon = 0
 Vizora.Charts.RadarSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.RadarSeries public Boolean get_ShowMarkers()
 Vizora.Charts.RadarSeries public Byte get_FillOpacity()
 Vizora.Charts.RadarSeries public Double get_StrokeWidth()
+Vizora.Charts.RadarSeries public Vizora.Charts.MarkerType get_MarkerType()
+Vizora.Charts.RadarSeries public Vizora.Charts.RadarGridShape get_GridShape()
 Vizora.Charts.RadarSeries public Void .ctor()
 Vizora.Charts.RadarSeries public Void set_FillOpacity(Byte)
+Vizora.Charts.RadarSeries public Void set_GridShape(Vizora.Charts.RadarGridShape)
+Vizora.Charts.RadarSeries public Void set_MarkerType(Vizora.Charts.MarkerType)
 Vizora.Charts.RadarSeries public Void set_ShowMarkers(Boolean)
 Vizora.Charts.RadarSeries public Void set_StrokeWidth(Double)
 Vizora.Charts.RadarSeries public virtual Void Draw(Vizora.Charts.SeriesContext)

@@ -86,6 +86,9 @@ internal static partial class Program
             TestHeatMap();
             TestTreeMap();
             TestWaterfall();
+            TestFunnel();
+            TestLineOptions();
+            TestSeriesStyles();
             TestCandlesAndRings();
             TestLegends();
             TestMotion();
@@ -226,6 +229,13 @@ internal static partial class Program
                 selector.SelectedIndex = index;
                 wpfSelector.SelectedIndex = index;
                 var formsModel = Descendants(demo).OfType<WinForms.ChartControl>().Single().Model!;
+                if (index == Gallery.StackedAreaMode)
+                {
+                    var inspector = Descendants(demo).OfType<SeriesInspector>().Single();
+                    var host = (System.Windows.Forms.Integration.WindowsFormsHost)window.FindName("InspectorHost");
+                    TestInspector(inspector, formsModel);
+                    TestInspector((SeriesInspector)host.Child, window.Chart);
+                }
                 Check(formsModel.Title == window.Chart.Title &&
                     formsModel.Series.Select(s => s.GetType()).SequenceEqual(window.Chart.Series.Select(s => s.GetType())) &&
                     formsModel.Series.SelectMany(s => s.Items).SequenceEqual(window.Chart.Series.SelectMany(s => s.Items)) &&

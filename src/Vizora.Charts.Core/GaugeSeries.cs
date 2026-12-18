@@ -12,13 +12,13 @@ public interface IRotatedTextCanvas : IChartCanvas
 public class GaugeSeries : PieSeries
 {
     private double maximum = 100;
-    private double sweepAngle = 270;
-    private double cornerRadius = 6;
     private int? trackColor;
 
     public GaugeSeries()
     {
         StartAngle = 45;
+        SweepAngle = 270;
+        CornerRadius = 6;
     }
 
     public double Maximum
@@ -29,20 +29,17 @@ public class GaugeSeries : PieSeries
             : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    public double SweepAngle
+    // Preserve the existing GaugeSeries accessors for compiled clients.
+    public new double SweepAngle
     {
-        get => sweepAngle;
-        set => Set(ref sweepAngle, value > 0 && value <= 360
-            ? value
-            : throw new ArgumentOutOfRangeException(nameof(value)));
+        get => base.SweepAngle;
+        set => base.SweepAngle = value;
     }
 
-    public double CornerRadius
+    public new double CornerRadius
     {
-        get => cornerRadius;
-        set => Set(ref cornerRadius, value >= 0 && !double.IsInfinity(value)
-            ? value
-            : throw new ArgumentOutOfRangeException(nameof(value)));
+        get => base.CornerRadius;
+        set => base.CornerRadius = value;
     }
 
     public int? TrackColor
@@ -54,15 +51,7 @@ public class GaugeSeries : PieSeries
     public override double InnerRadiusRatio => .08;
 
     public override void DrawSlice(ICircularCanvas canvas, SliceGeometry geometry, SliceInfo slice, bool selected)
-    {
-        if (canvas is MotionScene scene)
-        {
-            scene.FillGauge(geometry, slice.Color, CornerRadius);
-            return;
-        }
-
-        PaintArc(canvas, geometry, slice.Color, CornerRadius);
-    }
+        => base.DrawSlice(canvas, geometry, slice, selected);
 
     internal static void PaintArc(ICircularCanvas canvas, SliceGeometry arc, int color, double corner)
     {
@@ -77,17 +66,29 @@ public class GaugeSeries : PieSeries
             return;
         }
 
+        polygon.FillPolygon(arc.Outline ?? RoundedOutline(arc, corner), color, 255);
+    }
+
+    internal static IReadOnlyList<(double X, double Y)> RoundedOutline(SliceGeometry arc, double corner)
+    {
         var start = arc.StartAngle;
         var end = start + arc.SweepAngle;
         var inner = arc.InnerRadius;
         var outer = arc.OuterRadius;
-        var radius = Math.Min(corner, Math.Min((outer - inner) / 2, inner * arc.SweepAngle * Math.PI / 360));
+        var limit = inner > 0 ? inner : outer;
+        var radius = Math.Min(corner, Math.Min((outer - inner) / 2, limit * arc.SweepAngle * Math.PI / 360));
         var points = new List<(double X, double Y)>();
 
         Edge(outer, 1, start, end);
-        Edge(inner, -1, end, start);
-        polygon.FillPolygon(points, color, 255);
-        return;
+        if (inner > 0)
+        {
+            Edge(inner, -1, end, start);
+        }
+        else
+        {
+            points.Add((arc.X, arc.Y));
+        }
+        return points;
 
         void Edge(double r, int direction, double from, double to)
         {

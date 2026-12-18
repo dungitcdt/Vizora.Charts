@@ -38,6 +38,37 @@ internal static partial class Program
                 Check(renderer.HoverAt(g.X, g.Y, 0, 0) == null || g.InnerRadius == 0, "ignore hole " + mode);
                 renderer.ResetHover();
             }
+            else if (mode is Gallery.StackedAreaMode or Gallery.PercentAreaMode)
+            {
+                (x, y) = source.Polygons.Last()[0];
+            }
+            else if (mode is Gallery.FunnelMode or Gallery.NeckMode or Gallery.PyramidMode)
+            {
+                var stage = source.Polygons[0];
+                x = (stage[0].X + stage[1].X) / 2;
+                y = (stage[0].Y + stage[3].Y) / 2;
+            }
+            else if (mode is Gallery.ExplodedPieMode or Gallery.HalfRingMode)
+            {
+                var slice = source.Polygons[0];
+                x = slice.Average(p => p.X);
+                y = slice.Average(p => p.Y);
+            }
+            else if (mode == Gallery.OhlcMode)
+            {
+                for (var row = 80; row < 380 && x == 0; row += 2)
+                {
+                    for (var col = 70; col < 780; col += 3)
+                    {
+                        if (renderer.HitTest(col, row) != null)
+                        {
+                            x = col;
+                            y = row;
+                            break;
+                        }
+                    }
+                }
+            }
             else if (mode == 6 || mode == 7)
             {
                 var poly = source.Polygons[0];
@@ -63,6 +94,10 @@ internal static partial class Program
             var grown = last.Sectors.Count > 0
                 ? last.Sectors.Last().Geometry.OuterRadius > first.Sectors.Last().Geometry.OuterRadius
                 : last.Shapes.Count > 0 && last.Shapes[0].Bounds.Width > first.Shapes[0].Bounds.Width;
+            if (mode is Gallery.FunnelMode or Gallery.NeckMode or Gallery.PyramidMode)
+            {
+                grown = last.Polygons[0][1].X > first.Polygons[0][1].X;
+            }
             Check(text != null && hover == text && grown && !renderer.Animating &&
                 renderer.HitTest(x,y) == text && renderer.SelectedPoint == null && renderer.SelectedSlice == null,
                 "hover grows without moving hit target " + mode);

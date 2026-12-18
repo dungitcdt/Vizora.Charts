@@ -3,8 +3,22 @@ using System.Collections.Generic;
 
 namespace Vizora.Charts;
 
+public enum CandleDisplayMode
+{
+    Candlestick,
+    OHLC
+}
+
 public class CandlestickSeries : SeriesBase
 {
+    private CandleDisplayMode displayMode;
+
+    public CandleDisplayMode DisplayMode
+    {
+        get => displayMode;
+        set => Set(ref displayMode, value);
+    }
+
     private int fallingColor = 0xe04b54;
     private double widthRatio = .84;
 
@@ -82,7 +96,14 @@ public class CandlestickSeries : SeriesBase
             var height = Math.Max(1.5, Math.Abs(y1 - y2));
             var body = new BarGeometry(x - width / 2, (y1 + y2 - height) / 2, width, height);
             var color = close >= open ? RisingColor : FallingColor;
-            DrawCandle(context.Canvas, point, body, top, bottom, color);
+            if (DisplayMode == CandleDisplayMode.OHLC)
+            {
+                DrawOhlc(context.Canvas, point, body, top, bottom, y1, y2, color);
+            }
+            else
+            {
+                DrawCandle(context.Canvas, point, body, top, bottom, color);
+            }
 
             var hitWidth = Math.Max(width, 5);
             var hit = new BarGeometry(x - hitWidth / 2, top - 2, hitWidth, bottom - top + 4);
@@ -90,6 +111,16 @@ public class CandlestickSeries : SeriesBase
                 $"O {format(open)}   H {format(high)}   L {format(low)}   C {format(close)}";
             context.RegisterPoint(point, hit, text);
         }
+    }
+
+    protected virtual void DrawOhlc(IChartCanvas canvas, ChartPoint point,
+        BarGeometry body, double highY, double lowY, double openY, double closeY, int color)
+    {
+        var x = body.X + body.Width / 2;
+        var stroke = Math.Min(2, Math.Max(1, body.Width / 5));
+        canvas.Line(x, highY, x, lowY, color, stroke);
+        canvas.Line(body.X, openY, x, openY, color, stroke);
+        canvas.Line(x, closeY, body.X + body.Width, closeY, color, stroke);
     }
 
     protected virtual void DrawCandle(IChartCanvas canvas, ChartPoint point,

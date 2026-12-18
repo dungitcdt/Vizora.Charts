@@ -26,7 +26,7 @@ public sealed class DemoForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(980, 580);
+        ClientSize = new Size(1180, 660);
         MinimumSize = new Size(700, 400);
         BackColor = Color.FromArgb(241, 245, 250);
         ForeColor = Color.FromArgb(23, 45, 71);
@@ -76,7 +76,9 @@ public sealed class DemoForm : Form
         var replay = ActionButton("Phát lại", chart.ReplayAnimation);
         var motion = new CheckBox { Text = "Chuyển động", AutoSize = true, Checked = true };
         motion.CheckedChanged += (_, _) => chart.AnimationEnabled = replay.Enabled = motion.Checked;
-        var actions = Toolbar(minus, zoom, plus, reset, clear, replay, motion);
+        var inspector = new SeriesInspector { Dock = DockStyle.Fill, Margin = new Padding(10, 0, 0, 0) };
+        var properties = new CheckBox { Text = "Thuộc tính", AutoSize = true, Checked = true };
+        var actions = Toolbar(minus, zoom, plus, reset, clear, replay, motion, properties);
         actions.Controls.AddRange(new Control[] { outside, lines });
         outside.CheckedChanged += (_, _) => RefreshLabels();
         lines.CheckedChanged += (_, _) => RefreshLabels();
@@ -100,6 +102,7 @@ public sealed class DemoForm : Form
             }
 
             syncLegend();
+            inspector.Bind(model, true);
             if (model.Theme == ChartTheme.Light || model.Theme == ChartTheme.Dark)
             {
                 dark.Checked = model.Theme == ChartTheme.Dark;
@@ -113,7 +116,21 @@ public sealed class DemoForm : Form
             }
         });
         layout.Controls.Add(options, 0, 2);
-        layout.Controls.Add(chart, 0, 3);
+        var preview = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, Margin = Padding.Empty, RowCount = 1, ColumnCount = 2
+        };
+        preview.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        preview.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 294));
+        preview.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        preview.Controls.Add(chart, 0, 0);
+        preview.Controls.Add(inspector, 1, 0);
+        properties.CheckedChanged += (_, _) =>
+        {
+            inspector.Visible = properties.Checked;
+            preview.ColumnStyles[1].Width = properties.Checked ? LogicalToDeviceUnits(294) : 0;
+        };
+        layout.Controls.Add(preview, 0, 3);
         layout.Controls.Add(hint, 0, 4);
         // Reserve enough height for wrapped rows even at the smallest window size.
         layout.Layout += (_, _) =>
@@ -146,6 +163,7 @@ public sealed class DemoForm : Form
         {
             hint.Text = Gallery.GetHint(mode.SelectedIndex);
             Gallery.Update(model, mode.SelectedIndex, revision);
+            inspector.Bind(model);
             RefreshLabels();
             chart.ReplayAnimation();
             RefreshZoom();

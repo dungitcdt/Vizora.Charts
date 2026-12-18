@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <Version>1.11.0</Version>
-    <PackageVersion>1.11.0</PackageVersion>
+    <Version>1.14.0</Version>
+    <PackageVersion>1.14.0</PackageVersion>
     <Authors>Vizora.Charts</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>$(MSBuildProjectName) for .NET Framework 4.8. Animated Cartesian and circular charts with data transitions, hover, selection, pan and zoom.</Description>

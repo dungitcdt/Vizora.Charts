@@ -8,12 +8,15 @@ namespace Vizora.Charts.Samples.Wpf;
 public partial class MainWindow : Window
 {
     private int revision;
+    private readonly SeriesInspector inspector = new();
     public ChartModel Chart { get; } = new() { Legend = new DemoLegend() };
     [STAThread]
     public static void Main() => new Application().Run(new MainWindow());
     public MainWindow()
     {
         InitializeComponent();
+        InspectorHost.Child = inspector;
+        Closed += (_, _) => InspectorHost.Dispose();
         LegendSide.ItemsSource = DemoLegend.Positions;
         LegendSide.SelectedIndex = 0;
         LegendSide.SelectionChanged += (_, _) => Chart.Legend.Position = (LegendPosition)LegendSide.SelectedIndex;
@@ -48,6 +51,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        inspector.Bind(Chart, true);
         var legend = Chart.Legend;
         LegendSide.SelectedIndex = (int)legend.Position;
         LegendFont.SelectedIndex = legend.FontFamily == "" ? 0 : Array.IndexOf(DemoLegend.Fonts, legend.FontFamily);
@@ -69,6 +73,7 @@ public partial class MainWindow : Window
     {
         Hint.Text = Gallery.GetHint(Mode.SelectedIndex);
         Gallery.Update(Chart, Mode.SelectedIndex, revision);
+        inspector.Bind(Chart);
         RefreshLabels();
         Plot.ReplayAnimation();
         RefreshZoom();

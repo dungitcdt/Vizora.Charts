@@ -65,6 +65,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         private readonly Type type;
         private readonly bool horizontal, bars, scatter, circular, radar;
         private readonly double baseline;
+        private readonly double sweepAngle;
         private readonly BarGeometry plot;
         private double revealFrom;
         private bool Reveal => !bars && !scatter && !circular && !radar;
@@ -77,6 +78,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             scatter = series is ScatterSeries or TreeMapSeries;
             radar = series is RadarSeries;
             circular = series is CircularSeries;
+            sweepAngle = (series as CircularSeries)?.SweepAngle ?? 360;
             this.plot = plot;
             this.baseline = baseline;
         }
@@ -147,8 +149,9 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             else if (item.Kind == Kind.Sector)
             {
                 // Sweep clockwise from the configured start angle, preserving all shared edges.
-                var start = Math.Min(item.C - baseline, 360 * t);
-                var end = Math.Min(item.C + item.D - baseline, 360 * t);
+                var sweep = sweepAngle * t;
+                var start = Math.Min(item.C - baseline, sweep);
+                var end = Math.Min(item.C + item.D - baseline, sweep);
                 item.C = baseline + start;
                 item.D = Math.Max(0, end - start);
             }
@@ -183,7 +186,13 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             var fraction = Revealed(t);
             var clip = Reveal && fraction < 1;
             if (clip && fraction <= 0) return;
-            if (clip) canvas.PushClip(plot.X - 12, plot.Y - 12, (plot.Width + 24) * fraction, plot.Height + 24);
+            if (clip)
+            {
+                var funnel = typeof(FunnelSeries).IsAssignableFrom(type);
+                canvas.PushClip(plot.X - 12, plot.Y - 12,
+                    (plot.Width + 24) * (funnel ? 1 : fraction),
+                    (plot.Height + 24) * (funnel ? fraction : 1));
+            }
             try
             {
                 for (var i = 0; i < Target.Count; i++) At(i, t).Draw(canvas);
@@ -213,7 +222,8 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
     internal void Begin(SeriesBase series, BarGeometry plot, double baseline)
     {
-        fadeLabels = series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries or WaterfallSeries;
+        fadeLabels = series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries
+            or WaterfallSeries or FunnelSeries;
         active = new Track(series, plot, baseline);
         tracks.Add(active);
     }

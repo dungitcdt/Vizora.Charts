@@ -39,8 +39,9 @@ internal sealed class ValueScale
                     }
                 }
             }
-            else if (s is WaterfallSeries)
+            else if (s is WaterfallSeries or AreaSeries { Stacking: not StackMode.None })
             {
+                percent |= s is AreaSeries { Stacking: StackMode.Percent };
                 foreach (var step in bars.Segments[i])
                 {
                     Include(step.Start);

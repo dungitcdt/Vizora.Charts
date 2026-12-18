@@ -160,6 +160,23 @@ internal sealed class DesignField
             yield break;
         }
 
+        if (series is FunnelSeries funnel)
+        {
+            yield return new DesignField("Colors", "Bảng màu (#RRGGBB, #RRGGBB)",
+                () => string.Join(",", funnel.Colors.Select(Hex)),
+                v => funnel.Colors = v == "" ? Array.Empty<int>() : v.Split(',').Select(c => ParseColor(c.Trim())).ToArray());
+            yield return Choice("Shape", "Hình dạng", () => funnel.Shape, v => funnel.Shape = v,
+                "Phễu", "Kim tự tháp");
+            yield return Number("NeckWidth", "Rộng cổ phễu (0–1)", () => funnel.NeckWidth, v => funnel.NeckWidth = v);
+            yield return Number("NeckHeight", "Cao cổ phễu (0–<1)", () => funnel.NeckHeight, v => funnel.NeckHeight = v);
+            yield return Number("StageGap", "Khoảng cách tầng", () => funnel.StageGap, v => funnel.StageGap = v);
+            yield return Toggle("ShowLabels", "Tên giai đoạn", () => funnel.ShowLabels, v => funnel.ShowLabels = v);
+            yield return Toggle("ShowValues", "Giá trị", () => funnel.ShowValues, v => funnel.ShowValues = v);
+            yield return Toggle("ShowPercentages", "Tỷ lệ so với bước trước", () => funnel.ShowPercentages,
+                v => funnel.ShowPercentages = v);
+            yield break;
+        }
+
         if (series is SankeySeries flow)
         {
             yield return new DesignField("Colors", "Bảng màu (#RRGGBB, #RRGGBB)",
@@ -189,6 +206,10 @@ internal sealed class DesignField
 
         if (series is ColumnSeries column)
         {
+            yield return Number("WidthRatio", "Độ rộng (0–1)", () => column.WidthRatio, v => column.WidthRatio = v);
+            yield return Number("CornerRadius", "Bo góc", () => column.CornerRadius, v => column.CornerRadius = v);
+            yield return Color("BorderColor", "Màu viền", () => column.BorderColor, v => column.BorderColor = v);
+            yield return Number("BorderWidth", "Độ dày viền", () => column.BorderWidth, v => column.BorderWidth = v);
             yield return Choice("Stacking", "Xếp chồng", () => column.Stacking, v => column.Stacking = v,
                 "Không", "Cộng dồn", "Phần trăm");
             yield return new DesignField("StackGroup", "Nhóm", () => column.StackGroup, v => column.StackGroup = v);
@@ -196,12 +217,22 @@ internal sealed class DesignField
 
         if (series is LineSeries line)
         {
-            yield return Toggle("ShowMarkers", "Hiện điểm", () => line.ShowMarkers, v => line.ShowMarkers = v);
+            yield return Choice("LineType", "Kiểu đường", () => line.LineType, v => line.LineType = v,
+                "Thẳng", "Cong", "Bậc giữa", "Bậc đầu", "Bậc cuối");
+            yield return Number("Tension", "Độ căng (0–1)", () => line.Tension, v => line.Tension = v);
             yield return Number("StrokeWidth", "Độ dày nét", () => line.StrokeWidth, v => line.StrokeWidth = v);
+            yield return Choice("DashStyle", "Kiểu nét", () => line.DashStyle, v => line.DashStyle = v,
+                "Liền", "Gạch", "Chấm", "Gạch chấm", "Gạch hai chấm");
+            yield return Choice("MarkerType", "Dạng điểm", () => line.MarkerType, v => line.MarkerType = v,
+                "Tròn", "Vuông", "Thoi", "Tam giác", "Dấu nhân", "Dấu cộng");
+            yield return Number("MarkerSize", "Cỡ điểm", () => line.MarkerSize, v => line.MarkerSize = v);
+            yield return Toggle("ShowMarkers", "Hiện điểm", () => line.ShowMarkers, v => line.ShowMarkers = v);
         }
 
         if (series is AreaSeries area)
         {
+            yield return Choice("Stacking", "Xếp chồng", () => area.Stacking, v => area.Stacking = v,
+                "Không", "Cộng dồn", "Phần trăm");
             yield return Opacity(() => area.FillOpacity, v => area.FillOpacity = v);
         }
 
@@ -212,6 +243,10 @@ internal sealed class DesignField
 
         if (series is RadarSeries radar)
         {
+            yield return Choice("GridShape", "Lưới (chuỗi đầu)", () => radar.GridShape, v => radar.GridShape = v,
+                "Đa giác", "Tròn");
+            yield return Choice("MarkerType", "Dạng điểm", () => radar.MarkerType, v => radar.MarkerType = v,
+                "Tròn", "Vuông", "Thoi", "Tam giác", "Dấu nhân", "Dấu cộng");
             yield return Toggle("ShowMarkers", "Hiện điểm", () => radar.ShowMarkers, v => radar.ShowMarkers = v);
             yield return Number("StrokeWidth", "Độ dày nét", () => radar.StrokeWidth, v => radar.StrokeWidth = v);
             yield return Opacity(() => radar.FillOpacity, v => radar.FillOpacity = v);
@@ -226,6 +261,8 @@ internal sealed class DesignField
 
         if (series is CandlestickSeries candle)
         {
+            yield return Choice("DisplayMode", "Kiểu hiển thị", () => candle.DisplayMode, v => candle.DisplayMode = v,
+                "Nến", "OHLC");
             yield return Color("FallingColor", "Màu giảm", () => candle.FallingColor,
                 v => candle.FallingColor = v ?? throw new FormatException());
             yield return Number("WidthRatio", "Độ rộng (0–1)", () => candle.WidthRatio, v => candle.WidthRatio = v);
@@ -248,6 +285,9 @@ internal sealed class DesignField
             }
             else
             {
+                yield return Number("SweepAngle", "Góc quét (°)", () => pie.SweepAngle, v => pie.SweepAngle = v);
+                yield return Number("ExplodeDistance", "Khoảng tách lát", () => pie.ExplodeDistance, v => pie.ExplodeDistance = v);
+                yield return Number("CornerRadius", "Bo góc", () => pie.CornerRadius, v => pie.CornerRadius = v);
                 yield return Choice("LabelPosition", "Vị trí nhãn", () => pie.LabelPosition, v => pie.LabelPosition = v,
                     "Bên trong", "Bên ngoài");
                 yield return Toggle("ShowLeaderLines", "Đường nối", () => pie.ShowLeaderLines, v => pie.ShowLeaderLines = v);

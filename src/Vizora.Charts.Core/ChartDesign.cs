@@ -44,9 +44,14 @@ internal sealed class ChartDesign
             "Layout" => "Bố cục và tương tác",
             "Color" or "Colors" or "LowColor" => "Màu sắc",
             "Axis" => "Trục và hiển thị",
+            "LineType" => "Đường",
+            "MarkerType" => "Điểm dữ liệu",
+            "Stacking" when Fields.Any(f => f.Key == "LineType") => "Vùng",
             "StartAngle" => "Hình dạng",
+            "Shape" => "Hình dạng",
+            "WidthRatio" when Fields.Any(f => f.Key == "BorderWidth") => "Cột và thanh",
             "ShowLabels" => "Hiển thị",
-            "ShowMarkers" => "Đường và điểm",
+            "ShowMarkers" when !Fields.Any(f => f.Key == "MarkerType") => "Đường và điểm",
             "Minimum" => "Thang đo",
             "Maximum" when !Fields.Any(f => f.Key == "Minimum") => "Thang đo",
             "NodeWidth" => "Nút và dải luồng",
@@ -89,6 +94,11 @@ internal sealed class ChartDesign
             return heat.HighColor;
         }
 
+        if (series is FunnelSeries funnel)
+        {
+            return funnel.StageColor(0, Preview.Theme);
+        }
+
         if (series is SankeySeries flow)
         {
             return flow.NodeColor(0, Preview.Theme);
@@ -121,6 +131,11 @@ internal sealed class ChartDesign
                 {
                     tree.Color = null;
                     tree.Colors = colors.ToArray();
+                }
+                else if (series is FunnelSeries funnel)
+                {
+                    funnel.Color = null;
+                    funnel.Colors = colors.ToArray();
                 }
                 else if (series is SankeySeries flow)
                 {
@@ -174,7 +189,7 @@ internal sealed class ChartDesign
             var series = Preview.Series[i];
             var fields = DesignField.Series(series).ToList();
 
-            if (series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries)
+            if (series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries or FunnelSeries)
             {
                 var labels = fields.Where(f => f.Key is "LabelPosition" or "ShowLabels" or
                     "ShowLeaderLines" or "ShowValues" or "ShowPercentages" or "ShowGroupLabels").ToList();

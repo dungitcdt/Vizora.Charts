@@ -11,6 +11,17 @@ public interface ICircularCanvas : IChartCanvas
 // Degrees clockwise from the positive X direction. The start ray belongs to this slice.
 public readonly struct SliceGeometry
 {
+    internal IReadOnlyList<(double X, double Y)>? Outline { get; }
+
+    internal SliceGeometry(double x, double y, double inner, double outer, double start, double sweep, double corner)
+        : this(x, y, inner, outer, start, sweep)
+    {
+        if (corner > 0 && sweep > 0 && sweep < 360)
+        {
+            Outline = GaugeSeries.RoundedOutline(this, corner);
+        }
+    }
+
     public double X
     {
         get;
@@ -49,6 +60,7 @@ public readonly struct SliceGeometry
         OuterRadius = outer;
         StartAngle = start;
         SweepAngle = sweep;
+        Outline = null;
     }
 
     public (double X, double Y) At(double degrees, double radius)
@@ -67,7 +79,26 @@ public readonly struct SliceGeometry
         if (angle < 0) angle += 360;
         // Snap floating-point noise on a shared ray to the following sector.
         if (360 - angle < 1e-10) angle = 0;
-        return angle < SweepAngle - 1e-10;
+        if (angle >= SweepAngle - 1e-10)
+        {
+            return false;
+        }
+        if (Outline == null)
+        {
+            return true;
+        }
+
+        var inside = false;
+        var a = Outline[Outline.Count - 1];
+        foreach (var b in Outline)
+        {
+            if ((a.Y > y) != (b.Y > y) && x < a.X + (b.X - a.X) * (y - a.Y) / (b.Y - a.Y))
+            {
+                inside = !inside;
+            }
+            a = b;
+        }
+        return inside;
     }
 }
 
@@ -138,6 +169,34 @@ public abstract class CircularSeries : SeriesBase
         0x315dd4, 0x008573, 0xeb9843, 0x8054bd, 0xd54b72, 0x3282a5, 0x8eaa42, 0xa45638
     };
 
+    private double sweepAngle = 360;
+    private double cornerRadius;
+    private double explodeDistance;
+
+    public double SweepAngle
+    {
+        get => sweepAngle;
+        set => Set(ref sweepAngle, value > 0 && value <= 360
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
+    public double CornerRadius
+    {
+        get => cornerRadius;
+        set => Set(ref cornerRadius, value >= 0 && !double.IsInfinity(value)
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
+    [System.ComponentModel.Description("Khoảng tách các lát theo hướng từ tâm ra ngoài.")]
+    public double ExplodeDistance
+    {
+        get => explodeDistance;
+        set => Set(ref explodeDistance, value >= 0 && !double.IsInfinity(value)
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
     private double startAngle = -90;
     private bool showLabels = true;
     private PieLabelPosition labelPosition;
@@ -192,7 +251,14 @@ public abstract class CircularSeries : SeriesBase
             : DefaultColors[index % DefaultColors.Length];
 
     public virtual void DrawSlice(ICircularCanvas canvas, SliceGeometry geometry, SliceInfo slice, bool selected)
-        => canvas.FillSector(geometry, slice.Color);
+    {
+        if (canvas is MotionScene scene)
+        {
+            scene.FillGauge(geometry, slice.Color, CornerRadius);
+            return;
+        }
+        GaugeSeries.PaintArc(canvas, geometry, slice.Color, CornerRadius);
+    }
 
     public sealed override void Draw(SeriesContext context)
         => throw new NotSupportedException("Circular series use DrawSlice instead of Cartesian coordinates.");

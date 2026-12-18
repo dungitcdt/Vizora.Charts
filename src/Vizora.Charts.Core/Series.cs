@@ -41,6 +41,7 @@ public readonly struct BarGeometry
 
 public sealed class SeriesContext
 {
+    internal AreaSeries? LowerArea { get; set; }
     public IChartCanvas Canvas { get; }
     public int Color { get; }
     public Func<ChartPoint, double> X { get; }
@@ -95,6 +96,7 @@ public abstract class SeriesBase : ObservableObject
     private int? color;
     private ValueAxis axis;
 
+    [System.ComponentModel.Category("Chuỗi")]
     public ValueAxis Axis
     {
         get => axis;
@@ -103,12 +105,15 @@ public abstract class SeriesBase : ObservableObject
 
     private IReadOnlyList<ChartPoint> items = Array.Empty<ChartPoint>();
 
+    [System.ComponentModel.Category("Chuỗi")]
     public string Name
     {
         get => name;
         set => Set(ref name, value);
     }
 
+    [System.ComponentModel.Category("Chuỗi")]
+    [System.ComponentModel.Description("Mã màu RGB dạng số nguyên. Để trống để dùng màu mặc định.")]
     public int? Color
     {
         get => color;
@@ -132,6 +137,42 @@ public abstract class SeriesBase : ObservableObject
 
 public class ColumnSeries : SeriesBase
 {
+    private double cornerRadius;
+    private double widthRatio = .88;
+    private int? borderColor;
+    private double borderWidth;
+
+    [System.ComponentModel.Category("Cột và thanh")]
+    public double CornerRadius
+    {
+        get => cornerRadius;
+        set => Set(ref cornerRadius, value >= 0 && !double.IsInfinity(value)
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
+    [System.ComponentModel.Category("Cột và thanh")]
+    public double WidthRatio
+    {
+        get => widthRatio;
+        set => Set(ref widthRatio, value > 0 && value <= 1
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
+    [System.ComponentModel.Category("Cột và thanh")]
+    public int? BorderColor
+    {
+        get => borderColor;
+        set => Set(ref borderColor, value);
+    }
+
+    [System.ComponentModel.Category("Cột và thanh")]
+    public double BorderWidth
+    {
+        get => borderWidth;
+        set => Set(ref borderWidth, value >= 0 && !double.IsInfinity(value)
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
     private StackMode stacking;
     private string group = "";
 
@@ -149,11 +190,12 @@ public class ColumnSeries : SeriesBase
 
     public override bool RequiresZero => true;
     public override bool UsesColumnSlot => true;
-    protected virtual BarGeometry CreateBarGeometry(BarGeometry bounds) => bounds;
+    protected virtual BarGeometry CreateBarGeometry(BarGeometry bounds)
+        => new BarGeometry(bounds.X, bounds.Y, bounds.Width, bounds.Height, CornerRadius);
 
     public override void Draw(SeriesContext context)
     {
-        var width = context.SlotWidth * .88;
+        var width = context.SlotWidth * WidthRatio;
         foreach (var segment in context.Bars)
         {
             var point = segment.Point;
@@ -167,7 +209,19 @@ public class ColumnSeries : SeriesBase
                 : new BarGeometry(x, pos, width, length));
 
             if (bar is { Width: > 0, Height: > 0 })
-                context.Canvas.Fill(bar.X, bar.Y, bar.Width, bar.Height, bar.Radius, context.Color);
+            {
+                var inset = Math.Min(BorderWidth, Math.Min(bar.Width, bar.Height) / 2);
+                if (inset > 0)
+                {
+                    context.Canvas.Fill(bar.X, bar.Y, bar.Width, bar.Height, bar.Radius,
+                        BorderColor ?? context.Theme.Foreground);
+                }
+                if (bar.Width > 2 * inset && bar.Height > 2 * inset)
+                {
+                    context.Canvas.Fill(bar.X + inset, bar.Y + inset, bar.Width - inset * 2,
+                        bar.Height - inset * 2, Math.Max(0, bar.Radius - inset), context.Color);
+                }
+            }
 
             if (length == 0)
                 bar = IsHorizontal
@@ -187,56 +241,4 @@ public class ColumnSeries : SeriesBase
 public class BarSeries : ColumnSeries
 {
     public override bool IsHorizontal => true;
-}
-
-public class LineSeries : SeriesBase
-{
-    private bool markers = true;
-    private double stroke = 2.5;
-
-    public bool ShowMarkers
-    {
-        get => markers;
-        set => Set(ref markers, value);
-    }
-
-    public double StrokeWidth
-    {
-        get => stroke;
-        set => Set(ref stroke, value > 0 && !double.IsInfinity(value) ? value : throw new ArgumentOutOfRangeException(nameof(value)));
-    }
-
-    protected virtual void DrawMarker(SeriesContext context, double x, double y)
-    {
-        context.Canvas.Fill(x - 4.5, y - 4.5, 9, 9, 4.5, context.Color);
-        context.Canvas.Fill(x - 2, y - 2, 4, 4, 2, context.Theme.Background);
-    }
-
-    public override void Draw(SeriesContext context)
-    {
-        double lastX = 0, lastY = 0;
-        var connected = false;
-        var points = LineSampling.Reduce(Items, context);
-
-        foreach (var point in points)
-        {
-            if (!point.Y.HasValue)
-            {
-                connected = false;
-                continue;
-            }
-
-            double x = context.X(point), y = context.Y(point.Y.Value);
-            if (connected) context.Canvas.Line(lastX, lastY, x, y, context.Color, StrokeWidth);
-            lastX = x;
-            lastY = y;
-            connected = true;
-            context.RegisterHit(point, new BarGeometry(x - 8, y - 8, 16, 16, 8));
-        }
-
-        if (ShowMarkers)
-            foreach (var point in points)
-                if (point.Y.HasValue)
-                    DrawMarker(context, context.X(point), context.Y(point.Y.Value));
-    }
 }

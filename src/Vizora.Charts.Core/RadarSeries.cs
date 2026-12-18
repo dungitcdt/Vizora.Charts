@@ -4,8 +4,30 @@ using System.Linq;
 
 namespace Vizora.Charts;
 
+public enum RadarGridShape
+{
+    Polygon,
+    Circle
+}
+
 public class RadarSeries : SeriesBase
 {
+    private RadarGridShape gridShape;
+    private MarkerType markerType;
+
+    [System.ComponentModel.Description("Chuỗi Radar đầu tiên quyết định hình dạng lưới chung.")]
+    public RadarGridShape GridShape
+    {
+        get => gridShape;
+        set => Set(ref gridShape, value);
+    }
+
+    public MarkerType MarkerType
+    {
+        get => markerType;
+        set => Set(ref markerType, value);
+    }
+
     private byte fillOpacity = 48;
     private double strokeWidth = 2;
     private bool showMarkers = true;
@@ -62,8 +84,7 @@ public class RadarSeries : SeriesBase
                 continue;
             }
 
-            canvas.Fill(p.X - 4.5, p.Y - 4.5, 9, 9, 4.5, color);
-            canvas.Fill(p.X - 2, p.Y - 2, 4, 4, 2, theme.Background);
+            MarkerPainter.Draw(canvas, p.X, p.Y, MarkerType, 9, color, theme.Background);
         }
     }
 }

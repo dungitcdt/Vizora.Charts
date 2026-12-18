@@ -5,8 +5,10 @@ namespace Vizora.Charts.Samples;
 
 public sealed class RoundedColumnSeries : ColumnSeries
 {
-    protected override BarGeometry CreateBarGeometry(BarGeometry b)
-        => new(b.X, b.Y, b.Width, b.Height, 4);
+    public RoundedColumnSeries()
+    {
+        CornerRadius = 4;
+    }
 }
 
 public static class Gallery
@@ -21,8 +23,23 @@ public static class Gallery
     public const int TreeMapHorizontalMode = 31;
     public const int TreeMapVerticalMode = 32;
     public const int WaterfallMode = 33;
+    public const int FunnelMode = 34;
+    public const int SplineMode = 35;
+    public const int StepMode = 36;
+    public const int SplineAreaMode = 37;
+    public const int StackedAreaMode = 38;
+    public const int PercentAreaMode = 39;
+    public const int StyledColumnMode = 40;
+    public const int StyledBarMode = 41;
+    public const int NeckMode = 42;
+    public const int PyramidMode = 43;
+    public const int ExplodedPieMode = 44;
+    public const int HalfRingMode = 45;
+    public const int OhlcMode = 46;
+    public const int RoundRadarMode = 47;
 
-    public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode || mode < FirstCircularMode ||
+    public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode or OhlcMode or >= SplineMode and <= StyledBarMode ||
+        mode < FirstCircularMode ||
         (mode >= FirstInteractiveMode && mode < RadarMode);
 
     public static bool SetPieLabels(ChartModel model, bool outside, bool lines)
@@ -50,11 +67,20 @@ public static class Gallery
         "Line · zoom và chọn điểm", "Line · 100.000 điểm", "Radar · so sánh năng lực",
         "Candlestick · giá OHLC", "Multiple values gauge", "Sankey · luồng đơn hàng",
         "Heatmap · đơn theo giờ", "Treemap · Squarified",
-        "Treemap · Horizontal", "Treemap · Vertical", "Waterfall · dòng tiền"
+        "Treemap · Horizontal", "Treemap · Vertical", "Waterfall · dòng tiền",
+        "Funnel · phễu bán hàng", "Line · Spline", "Line · Step",
+        "Area · Spline", "Area · xếp chồng", "Area · 100%",
+        "Column · bo góc", "Bar · viền", "Funnel · cổ phễu", "Pyramid",
+        "Pie · tách lát", "Doughnut · 180°", "OHLC · thanh giá", "Radar · lưới tròn"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
     {
+        StyledColumnMode or StyledBarMode => "Chỉnh WidthRatio, CornerRadius, BorderColor và BorderWidth ở bảng Thuộc tính.",
+        NeckMode or PyramidMode => "Chiều cao tầng theo giá trị. Chọn Shape = Funnel để chỉnh NeckWidth và NeckHeight.",
+        ExplodedPieMode or HalfRingMode => "Chỉnh StartAngle, SweepAngle, ExplodeDistance và CornerRadius ở bảng Thuộc tính.",
+        OhlcMode => "Vạch trái là giá mở cửa, vạch phải là giá đóng cửa. Chuyển DisplayMode để xem dạng nến.",
+        RoundRadarMode => "Chuỗi đầu tiên điều khiển GridShape. Chọn từng chuỗi để đổi MarkerType và FillOpacity.",
         2 => "Bấm Phát lại để xem cột và đường xuất hiện. Bấm Đổi dữ liệu để xem doanh thu thay đổi.",
         8 => "Di chuột lên thanh để xem đầy đủ tên đơn vị và giá trị.",
         10 or 12 => "Di chuột lên từng phần để xem số tiền và tỷ trọng. Nhóm có tổng bằng 0 được để trống.",
@@ -70,6 +96,11 @@ public static class Gallery
         CandleMode => "Rê chuột lên thân hoặc râu nến để xem giá mở, cao nhất, thấp nhất và đóng. Cuộn để zoom.",
         SankeyMode => "Rê chuột lên dải để xem số đơn. Chọn nút để so sánh tổng đơn vào và ra.",
         HeatMapMode => "Rê chuột hoặc chọn ô để xem số đơn. Ô trống là khung giờ chưa có dữ liệu.",
+        >= SplineMode and <= SplineAreaMode =>
+            "Chọn chuỗi ở bảng Thuộc tính để chỉnh LineType, Tension, DashStyle và MarkerType.",
+        StackedAreaMode or PercentAreaMode =>
+            "Chọn Tất cả chuỗi ở bảng Thuộc tính để đổi Stacking cho cả nhóm vùng.",
+        FunnelMode => "Tỷ lệ chuyển đổi được tính so với bước liền trước. Di chuột lên từng tầng để xem chi tiết.",
         WaterfallMode => "Di chuột lên cột tăng hoặc giảm để xem số dư trước và sau giao dịch.",
         TreeMapMode or TreeMapHorizontalMode or TreeMapVerticalMode =>
             "Bấm ô để đi sâu vào nhóm. Quay lại hoặc Backspace để lên một cấp, Home để về tổng quan.",
@@ -105,6 +136,120 @@ public static class Gallery
             chart.ValueFormatter = null;
             chart.SecondaryValueFormatter = null;
             chart.RadarMaximum = null;
+
+            if (mode is StyledColumnMode or StyledBarMode)
+            {
+                chart.Title = "Doanh thu theo khu vực (triệu đồng)";
+                ColumnSeries bars = mode == StyledBarMode ? new BarSeries() : new ColumnSeries();
+                bars.Name = "Doanh thu";
+                bars.WidthRatio = .78;
+                bars.CornerRadius = mode == StyledBarMode ? 16 : 9;
+                bars.BorderWidth = 2;
+                bars.BorderColor = mode == StyledBarMode ? 0x087467 : 0x284bad;
+                bars.Color = mode == StyledBarMode ? 0x60c9b0 : 0x739df5;
+                var offices = new[] { "Hà Nội", "Đà Nẵng", "Cần Thơ", "TP.HCM", "Hải Phòng" };
+                bars.Items = new[] { 82, 52, 45, 96, 61 }.Select((value, i) =>
+                    new ChartPoint(offices[i], value + (revision == 0 ? 0 : random.Next(-15, 16)))).ToArray();
+                chart.Series.Add(bars);
+                return;
+            }
+
+            if (mode is ExplodedPieMode or HalfRingMode)
+            {
+                CircularGallery.Populate(chart, mode == HalfRingMode ? 18 : 19, random, revision);
+                var slices = (CircularSeries)chart.Series[0];
+                slices.CornerRadius = 8;
+                slices.ExplodeDistance = mode == HalfRingMode ? 4 : 12;
+                if (slices is DoughnutSeries ring)
+                {
+                    ring.StartAngle = 180;
+                    ring.SweepAngle = 180;
+                    ring.HoleRatio = .62;
+                }
+                return;
+            }
+
+            if (mode is >= SplineMode and <= PercentAreaMode)
+            {
+                chart.Title = mode switch
+                {
+                    PercentAreaMode => "Cơ cấu đơn hàng theo kênh",
+                    StackedAreaMode => "Tổng đơn hàng theo kênh",
+                    StepMode => "Tồn kho cuối ngày",
+                    _ => "Đơn hàng theo tháng"
+                };
+                var names = new[] { "Cửa hàng", "Website", "Đại lý" };
+                var counts = new[]
+                {
+                    new[] { 38, 55, 46, 67, 58, 82, 75, 94 },
+                    new[] { 24, 20, 35, 29, 46, 33, 54, 48 },
+                    new[] { 12, 19, 15, 22, 18, 31, 28, 37 }
+                };
+                var count = mode >= StackedAreaMode ? 3 : mode == SplineAreaMode ? 1 : 2;
+                for (var i = 0; i < count; i++)
+                {
+                    LineSeries line = mode >= SplineAreaMode
+                        ? new AreaSeries
+                        {
+                            FillOpacity = (byte)(count > 1 ? 155 : 80),
+                            Stacking = mode == PercentAreaMode ? StackMode.Percent :
+                                mode == StackedAreaMode ? StackMode.Stacked : StackMode.None
+                        }
+                        : new LineSeries();
+                    line.Name = names[i];
+                    line.LineType = mode == StepMode ? LineType.StepAfter : LineType.Spline;
+                    line.Tension = .25;
+                    line.DashStyle = i == 1 && count == 2 ? DashStyle.Dash : DashStyle.Solid;
+                    line.MarkerType = i == 1 ? MarkerType.Square : MarkerType.Circle;
+                    line.ShowMarkers = count < 3;
+                    line.Items = counts[i].Select((value, j) => new ChartPoint(
+                        (mode == StepMode ? "Ngày " : "T") + (j + 1),
+                        revision == 0 ? value : value + random.Next(-9, 10))).ToArray();
+                    chart.Series.Add(line);
+                }
+                return;
+            }
+
+            if (mode is FunnelMode or NeckMode or PyramidMode)
+            {
+                chart.Title = "Phễu chuyển đổi bán hàng";
+                int Leads(int value) => revision == 0 ? value : random.Next(value * 8 / 10, value * 12 / 10);
+                if (mode == PyramidMode)
+                {
+                    chart.Title = "Cơ cấu khách hàng theo hạng";
+                    chart.Series.Add(new FunnelSeries
+                    {
+                        Shape = FunnelShape.Pyramid,
+                        Name = "Khách hàng",
+                        ShowPercentages = false,
+                        Colors = new[] { 0x7458c8, 0x415ed2, 0x218ac8, 0x099b9c },
+                        Items = new[]
+                        {
+                            new ChartPoint("Kim cương", Leads(130)),
+                            new ChartPoint("Vàng", Leads(220)),
+                            new ChartPoint("Bạc", Leads(320)),
+                            new ChartPoint("Thành viên", Leads(550))
+                        }
+                    });
+                    return;
+                }
+                chart.Series.Add(new FunnelSeries
+                {
+                    NeckWidth = mode == NeckMode ? .22 : 0,
+                    NeckHeight = mode == NeckMode ? .23 : 0,
+                    Name = "Khách hàng",
+                    Colors = new[] { 0x344abb, 0x316cdb, 0x1997cf, 0x08a6a6, 0x099672 },
+                    Items = new[]
+                    {
+                        new ChartPoint("Tiếp cận", 2500),
+                        new ChartPoint("Quan tâm", Leads(1800)),
+                        new ChartPoint("Tư vấn", Leads(1120)),
+                        new ChartPoint("Báo giá", Leads(680)),
+                        new ChartPoint("Chốt đơn", Leads(350))
+                    }
+                });
+                return;
+            }
 
             if (mode == WaterfallMode)
             {
@@ -225,7 +370,7 @@ public static class Gallery
                 return;
             }
 
-            if (mode == CandleMode)
+            if (mode is CandleMode or OhlcMode)
             {
                 chart.Title = "Giá giao dịch theo ngày";
                 chart.LabelFormatter = p => p.Date.ToString("dd/MM");
@@ -243,7 +388,12 @@ public static class Gallery
                     previous = close;
                 }
 
-                chart.Series.Add(new CandlestickSeries { Name = "Giá", Items = points });
+                chart.Series.Add(new CandlestickSeries
+                {
+                    Name = "Giá",
+                    Items = points,
+                    DisplayMode = mode == OhlcMode ? CandleDisplayMode.OHLC : CandleDisplayMode.Candlestick
+                });
                 return;
             }
 
@@ -263,7 +413,7 @@ public static class Gallery
                 return;
             }
 
-            if (mode == RadarMode)
+            if (mode is RadarMode or RoundRadarMode)
             {
                 chart.Title = "Năng lực theo nhóm";
                 chart.RadarMaximum = 100;
@@ -275,6 +425,10 @@ public static class Gallery
                 RadarSeries Profile(string name, params int[] scores) => new RadarSeries
                 {
                     Name = name,
+                    GridShape = mode == RoundRadarMode ? RadarGridShape.Circle : RadarGridShape.Polygon,
+                    MarkerType = mode == RoundRadarMode
+                        ? (name == "Nhóm A" ? MarkerType.Diamond : MarkerType.Square)
+                        : MarkerType.Circle,
                     Items = labels.Select((label, i) => new ChartPoint(label,
                         revision == 0 ? scores[i] : random.Next(40, 101))).ToArray()
                 };

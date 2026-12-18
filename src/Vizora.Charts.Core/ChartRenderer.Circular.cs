@@ -142,19 +142,34 @@ public sealed partial class ChartRenderer
             radius = Math.Min(bounds.Width / 2 - labelWidth - 34, bounds.Height / 2 - labelSize - 18);
         }
 
-        if (radius < 18) return;
         double cx = bounds.X + bounds.Width / 2, cy = bounds.Y + bounds.Height / 2;
-        var hole = radius * series.InnerRadiusRatio;
         var start = series.StartAngle % 360;
+        var sweep = series.SweepAngle;
+        if (!outside && sweep == 180 && (Math.Abs(start) == 180 || start == 0))
+        {
+            var allowance = series.InnerRadiusRatio > 0 ? 36 : 14;
+            radius = Math.Min(bounds.Width / 2 - 14, bounds.Height - 14 - allowance);
+            cy += (start == 0 ? -1 : 1) * (radius - allowance + 14) / 2;
+        }
+        var explode = indexes.Count > 1 ? Math.Min(series.ExplodeDistance, radius * .45) : 0;
+        radius -= explode;
+        if (radius < 18)
+        {
+            return;
+        }
+        var hole = radius * series.InnerRadiusRatio;
         (canvas as MotionScene)?.Begin(series, default, start);
         double sum = 0, angle = start;
         for (var n = 0; n < indexes.Count; n++)
         {
             var info = infos[n];
             sum += info.Point.Y!.Value;
-            var end = n == indexes.Count - 1 ? start + 360 : start + sum / total * 360;
+            var end = n == indexes.Count - 1 ? start + sweep : start + sum / total * sweep;
             var selected = info == SelectedSlice;
-            var geometry = new SliceGeometry(cx, cy, hole, radius + (selected ? 8 : 0), angle, end - angle);
+            var mid = (angle + end) * Math.PI / 360;
+            var geometry = new SliceGeometry(cx + explode * Math.Cos(mid), cy + explode * Math.Sin(mid),
+                hole, radius + (selected ? 8 : 0), angle, end - angle,
+                canvas is IPolygonCanvas ? series.CornerRadius : 0);
             BarGeometry? row = n < layout.Rows.Count ? layout.Rows[n] : null;
             slices.Add((geometry, info, row));
             if (end > angle) series.DrawSlice(canvas, geometry, info, selected);
@@ -168,7 +183,7 @@ public sealed partial class ChartRenderer
             var g = item.Shape;
             var previous = slices[(i + slices.Count - 1) % slices.Count].Shape;
             var separator = Math.Min(2, Math.Min(previous.SweepAngle, g.SweepAngle) * radius * Math.PI / 540);
-            if (slices.Count > 1 && separator >= .75)
+            if (slices.Count > 1 && separator >= .75 && explode == 0 && (i > 0 || sweep == 360))
             {
                 var a = g.At(g.StartAngle, hole);
                 var b = g.At(g.StartAngle, Math.Max(g.OuterRadius, previous.OuterRadius));
@@ -183,7 +198,7 @@ public sealed partial class ChartRenderer
 
         if (outside)
         {
-            DrawOutsideLabels(canvas, bounds, radius, labelSize, series.ShowLeaderLines);
+            DrawOutsideLabels(canvas, bounds, radius + explode, labelSize, series.ShowLeaderLines);
         }
 
         if (hole > 34)

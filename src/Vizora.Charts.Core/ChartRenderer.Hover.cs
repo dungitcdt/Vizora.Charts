@@ -182,7 +182,14 @@ public sealed partial class ChartRenderer
     private static void DrawSliceHover(IHoverCanvas canvas, SliceGeometry g, BarGeometry? row, SliceInfo info, double t)
     {
         canvas.Opacity = .16 * t;
-        canvas.FillSector(g, 0xffffff);
+        if (g.Outline != null && canvas is IPolygonCanvas layer)
+        {
+            layer.FillPolygon(g.Outline, 0xffffff, 255);
+        }
+        else
+        {
+            canvas.FillSector(g, 0xffffff);
+        }
         if (row.HasValue)
         {
             var r = row.Value;

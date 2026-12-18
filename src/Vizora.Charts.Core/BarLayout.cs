@@ -40,9 +40,18 @@ internal sealed class BarLayout
 
         for (var i = 0; i < series.Count; i++)
         {
-            if (!series[i].UsesColumnSlot) continue;
+            var area = series[i] as AreaSeries;
+            if (!series[i].UsesColumnSlot && (area == null || area.Stacking == StackMode.None))
+            {
+                continue;
+            }
             var column = series[i] as ColumnSeries;
-            if (column == null || column.Stacking == StackMode.None)
+            if (area != null)
+            {
+                // Area stacks have their own accumulator per axis and never consume column width.
+                Slots[i] = -1 - (int)area.Axis;
+            }
+            else if (column == null || column.Stacking == StackMode.None)
                 Slots[i] = SlotCount++;
             else
             {
@@ -60,18 +69,21 @@ internal sealed class BarLayout
                 }
                 continue;
             }
-            if (column == null) continue;
+            if (column == null && area == null)
+            {
+                continue;
+            }
             var seen = new HashSet<(string?, double)>();
-            foreach (var p in column.Items)
+            foreach (var p in series[i].Items)
             {
                 if (!p.Y.HasValue) continue;
                 if (!seen.Add((p.Category, p.X)))
                 {
-                    Error = $"Trùng giá trị X trong chuỗi {column.Name}";
+                    Error = $"Trùng giá trị X trong chuỗi {series[i].Name}";
                     return;
                 }
                 var value = p.Y.Value;
-                if (column.Stacking == StackMode.None)
+                if (column?.Stacking == StackMode.None)
                 {
                     Segments[i].Add(new BarSegment(p, 0, value));
                     continue;
@@ -84,8 +96,17 @@ internal sealed class BarLayout
         }
         for (var i = 0; i < series.Count; i++)
         {
-            if (series[i] is not ColumnSeries column || column.Stacking == StackMode.None) continue;
-            foreach (var p in column.Items)
+            var stacking = series[i] switch
+            {
+                ColumnSeries column => column.Stacking,
+                AreaSeries area => area.Stacking,
+                _ => StackMode.None
+            };
+            if (stacking == StackMode.None)
+            {
+                continue;
+            }
+            foreach (var p in series[i].Items)
             {
                 if (!p.Y.HasValue) continue;
                 var value = p.Y.Value;
@@ -95,7 +116,7 @@ internal sealed class BarLayout
                 Segments[i].Add(new BarSegment(p, start, Project(sum.Current)));
                 continue;
 
-                double Project(double v) => column.Stacking == StackMode.Percent && sum.Total > 0
+                double Project(double v) => stacking == StackMode.Percent && sum.Total > 0
                     ? v / sum.Total * 100 : v;
             }
         }

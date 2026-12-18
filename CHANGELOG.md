@@ -1,5 +1,19 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.14.0 · 18/12/2026
+
+- Bổ sung viền và bo góc cột, cổ phễu và Pyramid, góc quét và tách lát Pie/Doughnut, thanh OHLC, lưới tròn và kiểu điểm Radar.
+- Cập nhật Designer, XML, PropertyGrid và thêm tám mẫu WinForms, WPF.
+
+## 1.13.0 · 18/12/2026
+
+- Bổ sung đường cong, đường bậc thang, kiểu nét và điểm cho Line và Area. Area hỗ trợ xếp chồng theo giá trị và phần trăm.
+- Thêm PropertyGrid chỉnh trực tiếp từng chuỗi hoặc nhiều chuỗi và năm mẫu mới cho WinForms, WPF.
+
+## 1.12.0 · 18/12/2026
+
+- Thêm Funnel với tỷ lệ chuyển đổi qua từng giai đoạn, tùy chỉnh màu và nhãn, hỗ trợ Designer, XML, animation và demo WinForms, WPF.
+
 ## 1.11.0 · 18/12/2026
 
 - Thêm Waterfall với số dư đầu kỳ, biến động tăng giảm, tổng phụ và tổng cuối kỳ tự tính. Hỗ trợ tùy chỉnh trong Designer, lưu XML và demo dòng tiền cho WinForms và WPF.

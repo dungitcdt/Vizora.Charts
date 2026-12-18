@@ -17,7 +17,7 @@ public sealed partial class ChartRenderer
             var shape = slice.Shape;
             var angle = shape.StartAngle + shape.SweepAngle / 2;
             var anchor = shape.At(angle, shape.OuterRadius);
-            var elbow = shape.At(angle, radius + 14);
+            var elbow = shape.At(angle, shape.OuterRadius + 14);
             return (anchor, elbow, slice.Info);
         });
 

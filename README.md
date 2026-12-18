@@ -35,7 +35,7 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 34 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Use the dropdown to explore 48 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -75,7 +75,7 @@ Check **Kèm dữ liệu** before opening the XML editor to include points. Appl
 
 ## Chart gallery
 
-These previews use the WPF renderer. All eight examples are available in both desktop demos. Select any image to see it at full size.
+All 22 examples below are available in the WinForms and WPF demos. These previews use the WPF renderer. Select any image to see it at full size.
 
 | Chart | Still image | Entrance and data update |
 | --- | --- | --- |
@@ -85,10 +85,39 @@ These previews use the WPF renderer. All eight examples are available in both de
 | **Pie with outside labels** | [![Regional order shares with leader lines to small slices](docs/images/pie-outside.png)](docs/images/pie-outside.png) | [![Animation of Pie with outside labels](docs/images/pie-outside.gif)](docs/images/pie-outside.gif) |
 | **Sankey** | [![Orders flowing through two warehouses](docs/images/sankey.png)](docs/images/sankey.png) | [![Flow widths change as orders update](docs/images/sankey.gif)](docs/images/sankey.gif) |
 | **Heatmap** | [![Hourly orders by day](docs/images/heatmap.png)](docs/images/heatmap.png) | [![Cell colors change as orders update](docs/images/heatmap.gif)](docs/images/heatmap.gif) |
+| **Funnel** | [![Sales funnel](docs/images/funnel.png)](docs/images/funnel.png) | [![Sales funnel · animation](docs/images/funnel.gif)](docs/images/funnel.gif) |
 | **Waterfall** | [![Cash flow](docs/images/waterfall.png)](docs/images/waterfall.png) | [![Cash flow · animation](docs/images/waterfall.gif)](docs/images/waterfall.gif) |
 | **Treemap** | [![Sales by product category](docs/images/treemap.png)](docs/images/treemap.png) | [![Tiles grow and adjust to updated sales](docs/images/treemap.gif)](docs/images/treemap.gif) |
 
 In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối** (leader lines). Clear **Đường nối** to keep the labels outside without connectors.
+
+### Line and area styles in the demos
+
+| Chart | Still image | Entrance and data update |
+| --- | --- | --- |
+| **Spline line** | [![Monthly orders by store and website](docs/images/line-spline.png)](docs/images/line-spline.png) | [![Entrance and update for Spline line](docs/images/line-spline.gif)](docs/images/line-spline.gif) |
+| **Step line** | [![End-of-day inventory at two sales channels](docs/images/line-step.png)](docs/images/line-step.png) | [![Entrance and update for Step line](docs/images/line-step.gif)](docs/images/line-step.gif) |
+| **Spline area** | [![Monthly store orders under a smooth curve](docs/images/area-spline.png)](docs/images/area-spline.png) | [![Entrance and update for Spline area](docs/images/area-spline.gif)](docs/images/area-spline.gif) |
+| **Stacked area** | [![Order counts stacked by channel](docs/images/area-stacked.png)](docs/images/area-stacked.png) | [![Entrance and update for Stacked area](docs/images/area-stacked.gif)](docs/images/area-stacked.gif) |
+| **100% stacked area** | [![Monthly share of orders by channel](docs/images/area-percent.png)](docs/images/area-percent.png) | [![Entrance and update for 100% stacked area](docs/images/area-percent.gif)](docs/images/area-percent.gif) |
+
+### Columns, bars and funnels
+
+| Chart | Still image | Entrance and data update |
+| --- | --- | --- |
+| **Rounded columns** | [![Regional revenue in rounded columns](docs/images/column-rounded.png)](docs/images/column-rounded.png) | [![Entrance and update for Rounded columns](docs/images/column-rounded.gif)](docs/images/column-rounded.gif) |
+| **Outlined bars** | [![Regional revenue in horizontal bars with borders](docs/images/bar-border.png)](docs/images/bar-border.png) | [![Entrance and update for Outlined bars](docs/images/bar-border.gif)](docs/images/bar-border.gif) |
+| **Funnel with neck** | [![Sales stages with a narrow funnel neck](docs/images/funnel-neck.png)](docs/images/funnel-neck.png) | [![Entrance and update for Funnel with neck](docs/images/funnel-neck.gif)](docs/images/funnel-neck.gif) |
+| **Pyramid** | [![Customer counts by membership tier](docs/images/pyramid.png)](docs/images/pyramid.png) | [![Entrance and update for Pyramid](docs/images/pyramid.gif)](docs/images/pyramid.gif) |
+
+### Pie, doughnut, OHLC and radar
+
+| Chart | Still image | Entrance and data update |
+| --- | --- | --- |
+| **Exploded pie** | [![Expense categories separated by gaps](docs/images/pie-exploded.png)](docs/images/pie-exploded.png) | [![Entrance and update for Exploded pie](docs/images/pie-exploded.gif)](docs/images/pie-exploded.gif) |
+| **Half doughnut** | [![Revenue by channel in a semicircle](docs/images/doughnut-half.png)](docs/images/doughnut-half.png) | [![Entrance and update for Half doughnut](docs/images/doughnut-half.gif)](docs/images/doughnut-half.gif) |
+| **OHLC bars** | [![Daily price range with opening and closing ticks](docs/images/ohlc.png)](docs/images/ohlc.png) | [![Entrance and update for OHLC bars](docs/images/ohlc.gif)](docs/images/ohlc.gif) |
+| **Circular radar grid** | [![Two team profiles on a circular grid](docs/images/radar-circle.png)](docs/images/radar-circle.png) | [![Entrance and update for Circular radar grid](docs/images/radar-circle.gif)](docs/images/radar-circle.gif) |
 
 ## Add Vizora.Charts to your app
 
@@ -100,10 +129,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.11.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.14.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.11.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.14.0 --source $feed
 ```
 
 ## Create the model
@@ -301,6 +330,58 @@ progress.Series.Add(new GaugeSeries
 ```
 
 For PieSeries and DoughnutSeries, set `LabelPosition = PieLabelPosition.Outside` to move percentages outside. Set `ShowLeaderLines = false` to hide connectors while keeping labels visible. Labels default to Inside and connectors default to enabled for outside labels.
+
+## Line and area styles
+
+In either demo, open **Line · Spline**, **Line · Step**, **Area · Spline**, **Area · xếp chồng** or **Area · 100%**. Toggle **Thuộc tính** to show the live PropertyGrid. Select an individual series or **Tất cả chuỗi** to edit all series. Mixed values appear blank.
+
+```csharp
+var line = new LineSeries
+{
+    LineType = LineType.Spline,
+    Tension = 0.25,
+    DashStyle = Vizora.Charts.DashStyle.Dash,
+    StrokeWidth = 2,
+    ShowMarkers = true,
+    MarkerType = MarkerType.Diamond,
+    MarkerSize = 10,
+    Items = new[] { new ChartPoint("A", 10), new ChartPoint("B", 24), new ChartPoint("C", 15) }
+};
+```
+
+`LineType` supports `Straight` (default), `Spline`, `Step` (midpoint), `StepBefore` (start) and `StepAfter` (end). `Tension` ranges from 0 to 1 and adjusts spline tangents. `AreaSeries` inherits these options and adds `FillOpacity` (0–255) and `Stacking` (`None`, `Stacked`, `Percent`). Align the X values of stacked areas in the same order. Use `Percent` for all series sharing a percentage axis.
+
+## More series styles
+
+Try the last eight examples in either demo. Use **Thuộc tính** for live edits and **Thiết kế...** to save XML.
+
+| Example | Settings |
+|---|---|
+| Column and Bar | Set `WidthRatio` in (0, 1], `CornerRadius`, `BorderWidth` and `BorderColor`. Borders are inset. Zero width hides the border. |
+| Funnel and Pyramid | Set `Shape` to Funnel or Pyramid. With both neck ratios at zero, funnel widths encode values. With a neck or pyramid, stage heights encode values. `NeckWidth` ranges from 0 to 1 and `NeckHeight` from 0 to less than 1. Setting only the height derives width from the last stage. |
+| Pie and Doughnut | Set both `StartAngle` and `SweepAngle` to 180 degrees for an upper semicircle. Set `ExplodeDistance` for separation, `CornerRadius` for rounding and `HoleRatio` for the inner radius of a doughnut. |
+| OHLC | `DisplayMode = CandleDisplayMode.OHLC` draws opening and closing ticks on the left and right. Switch to `Candlestick` with the same data. |
+| Radar | The first series sets the shared `GridShape` to Polygon or Circle. Set `MarkerType` and `FillOpacity` per series. |
+
+## Funnel
+
+Select **Funnel · phễu bán hàng** in either demo. Use one standalone series with unique stage names, nonnegative values and at least one positive value. Stages follow `Items` from top to bottom. Each top edge scales with the stage count.
+
+```csharp
+var model = new ChartModel();
+model.Series.Add(new FunnelSeries
+{
+    StageGap = 4,
+    Items = new[]
+    {
+        new ChartPoint("Leads", 100),
+        new ChartPoint("Trials", 60),
+        new ChartPoint("Sales", 15)
+    }
+});
+```
+
+The example displays 100%, 60% and 25%. Conversion uses the preceding stage as the denominator. A dash indicates a zero denominator. Customize `Colors`, `StageGap`, `ShowLabels`, `ShowValues` and `ShowPercentages` in the designer. Override `StageColor` or `DrawStage` for custom rendering.
 
 ## Waterfall
 

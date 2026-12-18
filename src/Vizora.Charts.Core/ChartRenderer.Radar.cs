@@ -112,11 +112,23 @@ public sealed partial class ChartRenderer
         {
             var fraction = (double)level / levels;
 
-            for (var i = 0; i < axes.Count; i++)
+            var circle = series[0].GridShape == RadarGridShape.Circle;
+            var sides = circle ? Math.Max(64, (int)Math.Ceiling(radius * fraction)) : axes.Count;
+            for (var i = 0; i < sides; i++)
             {
-                var a = At(i, fraction);
-                var b = At((i + 1) % axes.Count, fraction);
+                var a = GridPoint(i);
+                var b = GridPoint((i + 1) % sides);
                 canvas.Line(a.X, a.Y, b.X, b.Y, level == levels ? theme.Baseline : theme.Grid, 1);
+            }
+
+            (double X, double Y) GridPoint(int index)
+            {
+                if (!circle)
+                {
+                    return At(index, fraction);
+                }
+                var angle = index * 2 * Math.PI / sides;
+                return (cx + radius * fraction * Math.Sin(angle), cy - radius * fraction * Math.Cos(angle));
             }
         }
 
@@ -162,8 +174,9 @@ public sealed partial class ChartRenderer
         for (var level = 1; level <= levels; level++)
         {
             var fraction = (double)level / levels;
-            var a = At(0, fraction);
-            var b = At(axes.Count - 1, fraction);
+            var scale = series[0].GridShape == RadarGridShape.Circle ? 1 / Math.Cos(Math.PI / axes.Count) : 1;
+            var a = At(0, fraction * scale);
+            var b = At(axes.Count - 1, fraction * scale);
             var text = Fit(canvas, Format(maximum * fraction), radius * .6, size, bold);
             var w = canvas.Measure(text, size, bold);
             var x = (a.X + b.X - w) / 2;

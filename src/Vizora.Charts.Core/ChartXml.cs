@@ -215,6 +215,7 @@ public static class ChartXml
         nameof(WaterfallSeries) => new WaterfallSeries(),
         nameof(GaugeSeries) => new GaugeSeries(),
         nameof(SankeySeries) => new SankeySeries(),
+        nameof(FunnelSeries) => new FunnelSeries(),
         nameof(HeatMapSeries) => new HeatMapSeries(),
         nameof(TreeMapSeries) => new TreeMapSeries(),
         _ => throw new FormatException($"Dùng Apply trên biểu đồ đã có chuỗi {type}.")
