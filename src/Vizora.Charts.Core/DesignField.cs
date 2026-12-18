@@ -206,6 +206,8 @@ internal sealed class DesignField
 
         if (series is ColumnSeries column)
         {
+            yield return Choice("RangeLabels", "Nhãn khoảng", () => column.RangeLabels, v => column.RangeLabels = v,
+                "Ẩn", "Hai đầu", "Độ chênh");
             yield return Number("WidthRatio", "Độ rộng (0–1)", () => column.WidthRatio, v => column.WidthRatio = v);
             yield return Number("CornerRadius", "Bo góc", () => column.CornerRadius, v => column.CornerRadius = v);
             yield return Color("BorderColor", "Màu viền", () => column.BorderColor, v => column.BorderColor = v);

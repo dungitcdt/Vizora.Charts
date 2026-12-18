@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Vizora.Charts;
 
@@ -135,8 +136,25 @@ public abstract class SeriesBase : ObservableObject
     public abstract void Draw(SeriesContext context);
 }
 
+public enum RangeLabelMode
+{
+    None,
+    Bounds,
+    Span
+}
+
 public class ColumnSeries : SeriesBase
 {
+    private RangeLabelMode rangeLabels;
+
+    [System.ComponentModel.Category("Cột và thanh")]
+    [System.ComponentModel.Description("Hiển thị hai đầu khoảng hoặc độ chênh lệch khi đủ chỗ.")]
+    public RangeLabelMode RangeLabels
+    {
+        get => rangeLabels;
+        set => Set(ref rangeLabels, value);
+    }
+
     private double cornerRadius;
     private double widthRatio = .88;
     private int? borderColor;
@@ -188,7 +206,7 @@ public class ColumnSeries : SeriesBase
         set => Set(ref group, value ?? "");
     }
 
-    public override bool RequiresZero => true;
+    public override bool RequiresZero => Items.Count == 0 || Items.Any(p => p.Y.HasValue && !p.IsRange);
     public override bool UsesColumnSlot => true;
     protected virtual BarGeometry CreateBarGeometry(BarGeometry bounds)
         => new BarGeometry(bounds.X, bounds.Y, bounds.Width, bounds.Height, CornerRadius);
@@ -201,6 +219,12 @@ public class ColumnSeries : SeriesBase
             var point = segment.Point;
             double start = context.Y(segment.Start), end = context.Y(segment.End);
             double pos = Math.Min(start, end), length = Math.Abs(start - end);
+            var shortRange = point.IsRange && length < 6;
+            if (point.IsRange && length < 1)
+            {
+                pos = (start + end - 1) / 2;
+                length = 1;
+            }
             var x = context.X(point) + context.Offset - width / 2;
             if (length == 0 && Stacking != StackMode.None) continue;
 
@@ -210,6 +234,11 @@ public class ColumnSeries : SeriesBase
 
             if (bar is { Width: > 0, Height: > 0 })
             {
+                var scene = context.Canvas as MotionScene;
+                if (scene != null && point.IsRange)
+                {
+                    scene.BarOrigin = start;
+                }
                 var inset = Math.Min(BorderWidth, Math.Min(bar.Width, bar.Height) / 2);
                 if (inset > 0)
                 {
@@ -221,19 +250,92 @@ public class ColumnSeries : SeriesBase
                     context.Canvas.Fill(bar.X + inset, bar.Y + inset, bar.Width - inset * 2,
                         bar.Height - inset * 2, Math.Max(0, bar.Radius - inset), context.Color);
                 }
+                if (scene != null)
+                {
+                    scene.BarOrigin = null;
+                }
+            }
+
+            if (point.IsRange)
+            {
+                var low = context.FormatValue(segment.Start);
+                var high = context.FormatValue(segment.End);
+                var span = context.FormatValue(segment.End - segment.Start);
+                var tooltip = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   {low} → {high}   (Δ {span})";
+                if (RangeLabels != RangeLabelMode.None)
+                {
+                    DrawRangeLabels(context, bar, low, high, span);
+                }
+                if (shortRange)
+                {
+                    var middle = (start + end) / 2;
+                    bar = IsHorizontal
+                        ? new BarGeometry(middle - 3, x, 6, width)
+                        : new BarGeometry(x, middle - 3, width, 6);
+                }
+                context.RegisterPoint(point, bar, tooltip);
+                continue;
             }
 
             if (length == 0)
+            {
                 bar = IsHorizontal
                     ? new BarGeometry(pos - 3, x, 6, width)
                     : new BarGeometry(x, pos - 3, width, 6);
+            }
 
             if (Stacking == StackMode.Percent)
             {
                 var text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   " + $"{context.FormatValue(point.Y!.Value)} ({segment.End - segment.Start:0.##}%)";
                 context.RegisterPoint(point, bar, text);
             }
-            else context.RegisterHit(point, bar);
+            else
+            {
+                context.RegisterHit(point, bar);
+            }
+        }
+    }
+
+    protected virtual void DrawRangeLabels(SeriesContext context, BarGeometry bar, string low, string high, string span)
+    {
+        var canvas = context.Canvas;
+        var size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
+        var bold = (canvas as IChartTextDefaults)?.Bold ?? false;
+        var color = context.Color;
+        var lightness = ((color >> 16) & 255) * .299 + ((color >> 8) & 255) * .587 + (color & 255) * .114;
+        var ink = lightness > 146 ? 0x142033 : 0xffffff;
+        var pad = 6 + BorderWidth;
+        var height = size * 1.4;
+        var cx = bar.X + bar.Width / 2;
+        var cy = bar.Y + bar.Height / 2;
+        if (bar.Height < height + 2 * pad)
+        {
+            return;
+        }
+        if (RangeLabels == RangeLabelMode.Span)
+        {
+            var textWidth = canvas.Measure(span, size, bold);
+            if (textWidth + 2 * pad <= bar.Width)
+            {
+                canvas.Text(span, cx - textWidth / 2, cy - height / 2, size, ink, bold);
+            }
+            return;
+        }
+
+        var a = canvas.Measure(low, size, bold);
+        var b = canvas.Measure(high, size, bold);
+        if (IsHorizontal)
+        {
+            if (bar.Width >= a + b + 2 * pad + 8)
+            {
+                canvas.Text(low, bar.X + pad, cy - height / 2, size, ink, bold);
+                canvas.Text(high, bar.X + bar.Width - pad - b, cy - height / 2, size, ink, bold);
+            }
+        }
+        else if (bar.Width >= Math.Max(a, b) + 2 * pad && bar.Height >= 2 * (height + pad) + 4)
+        {
+            canvas.Text(high, cx - b / 2, bar.Y + pad, size, ink, bold);
+            canvas.Text(low, cx - a / 2, bar.Y + bar.Height - pad - height, size, ink, bold);
         }
     }
 }

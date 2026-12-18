@@ -96,6 +96,29 @@ public readonly struct ChartPoint
     public double? Open { get; }
     public double? High { get; }
     public double? Low { get; }
+    public bool IsRange => Low.HasValue && !Open.HasValue;
+
+    public static ChartPoint Range(string category, double low, double high)
+        => new ChartPoint(new ChartPoint(category, high), low, high);
+
+    public static ChartPoint Range(double x, double low, double high)
+        => new ChartPoint(new ChartPoint(x, high), low, high);
+
+    public static ChartPoint Range(DateTime date, double low, double high)
+        => new ChartPoint(new ChartPoint(date, high), low, high);
+
+    private ChartPoint(ChartPoint point, double low, double high)
+    {
+        if (!Finite(low) || !Finite(high) || low > high)
+        {
+            throw new ArgumentException("Range endpoints must be finite and low must not exceed high.");
+        }
+
+        this = point;
+        Low = low;
+        High = high;
+    }
+
     public double? Close => Y;
 
     public ChartPoint(DateTime date, double open, double high, double low, double close)

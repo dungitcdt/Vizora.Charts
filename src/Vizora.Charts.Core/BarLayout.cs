@@ -85,7 +85,7 @@ internal sealed class BarLayout
                 var value = p.Y.Value;
                 if (column?.Stacking == StackMode.None)
                 {
-                    Segments[i].Add(new BarSegment(p, 0, value));
+                    Segments[i].Add(new BarSegment(p, p.IsRange ? p.Low!.Value : 0, value));
                     continue;
                 }
                 var key = (Slots[i], p.Category, p.X, value < 0);

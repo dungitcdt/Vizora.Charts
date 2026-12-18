@@ -119,8 +119,10 @@ public sealed class SeriesInspector : UserControl
 
         public override PropertyDescriptorCollection GetProperties(Attribute[]? attributes)
         {
+            var ranges = item is ColumnSeries && item.Items.Any(p => p.IsRange);
             var properties = TypeDescriptor.GetProperties(item, attributes).Cast<PropertyDescriptor>()
                 .Where(p => p.IsBrowsable && !p.IsReadOnly && p.Name is not ("Items" or "Colors" or "PercentageFormatter"))
+                .Where(p => ranges ? p.Name is not ("Stacking" or "StackGroup") : p.Name != "RangeLabels")
                 .Where(p => item is not GaugeSeries || p.Name != "ExplodeDistance");
             return new PropertyDescriptorCollection(properties.ToArray(), true);
         }

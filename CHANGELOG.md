@@ -1,5 +1,9 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.15.0 · 18/12/2026
+
+- Thêm Range Bar và Range Column trên BarSeries và ColumnSeries với ChartPoint.Range, nhãn hai đầu hoặc độ chênh, animation, XML và hai mẫu WinForms, WPF.
+
 ## 1.14.0 · 18/12/2026
 
 - Bổ sung viền và bo góc cột, cổ phễu và Pyramid, góc quét và tách lát Pie/Doughnut, thanh OHLC, lưới tròn và kiểu điểm Radar.

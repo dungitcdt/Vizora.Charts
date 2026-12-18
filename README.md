@@ -35,7 +35,7 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 48 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Use the dropdown to explore 50 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -75,7 +75,7 @@ Check **Kèm dữ liệu** before opening the XML editor to include points. Appl
 
 ## Chart gallery
 
-All 22 examples below are available in the WinForms and WPF demos. These previews use the WPF renderer. Select any image to see it at full size.
+All 24 examples below are available in the WinForms and WPF demos. These previews use the WPF renderer. Select any image to see it at full size.
 
 | Chart | Still image | Entrance and data update |
 | --- | --- | --- |
@@ -107,6 +107,8 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 | --- | --- | --- |
 | **Rounded columns** | [![Regional revenue in rounded columns](docs/images/column-rounded.png)](docs/images/column-rounded.png) | [![Entrance and update for Rounded columns](docs/images/column-rounded.gif)](docs/images/column-rounded.gif) |
 | **Outlined bars** | [![Regional revenue in horizontal bars with borders](docs/images/bar-border.png)](docs/images/bar-border.png) | [![Entrance and update for Outlined bars](docs/images/bar-border.gif)](docs/images/bar-border.gif) |
+| **Range Bar** | [![Salary ranges by role](docs/images/range-bar.png)](docs/images/range-bar.png) | [![Data update · Salary ranges by role](docs/images/range-bar.gif)](docs/images/range-bar.gif) |
+| **Range Column** | [![Daily low and high temperatures](docs/images/range-column.png)](docs/images/range-column.png) | [![Data update · Daily low and high temperatures](docs/images/range-column.gif)](docs/images/range-column.gif) |
 | **Funnel with neck** | [![Sales stages with a narrow funnel neck](docs/images/funnel-neck.png)](docs/images/funnel-neck.png) | [![Entrance and update for Funnel with neck](docs/images/funnel-neck.gif)](docs/images/funnel-neck.gif) |
 | **Pyramid** | [![Customer counts by membership tier](docs/images/pyramid.png)](docs/images/pyramid.png) | [![Entrance and update for Pyramid](docs/images/pyramid.gif)](docs/images/pyramid.gif) |
 
@@ -129,10 +131,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.14.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.15.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.14.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.15.0 --source $feed
 ```
 
 ## Create the model
@@ -353,7 +355,7 @@ var line = new LineSeries
 
 ## More series styles
 
-Try the last eight examples in either demo. Use **Thuộc tính** for live edits and **Thiết kế...** to save XML.
+Try the style examples in either demo. Use **Thuộc tính** for live edits and **Thiết kế...** to save XML.
 
 | Example | Settings |
 |---|---|
@@ -362,6 +364,27 @@ Try the last eight examples in either demo. Use **Thuộc tính** for live edits
 | Pie and Doughnut | Set both `StartAngle` and `SweepAngle` to 180 degrees for an upper semicircle. Set `ExplodeDistance` for separation, `CornerRadius` for rounding and `HoleRatio` for the inner radius of a doughnut. |
 | OHLC | `DisplayMode = CandleDisplayMode.OHLC` draws opening and closing ticks on the left and right. Switch to `Candlestick` with the same data. |
 | Radar | The first series sets the shared `GridShape` to Polygon or Circle. Set `MarkerType` and `FillOpacity` per series. |
+
+## Range Bar and Range Column
+
+Use `ChartPoint.Range` with a category, number or date. `BarSeries` draws horizontal intervals and `ColumnSeries` draws vertical intervals. Both endpoints must be finite and `low <= high`. Keep `Stacking = StackMode.None`.
+
+```csharp
+var model = new ChartModel();
+model.Series.Add(new ColumnSeries
+{
+    Name = "Temperature",
+    RangeLabels = RangeLabelMode.Bounds,
+    CornerRadius = 6,
+    Items = new[]
+    {
+        ChartPoint.Range("Mon", 18, 27),
+        ChartPoint.Range("Tue", 20, 31)
+    }
+});
+```
+
+In the last two demos, set `RangeLabels` to `None`, `Bounds` or `Span` to hide labels, show both endpoints or show their difference. Hover for all three values when space is limited.
 
 ## Funnel
 

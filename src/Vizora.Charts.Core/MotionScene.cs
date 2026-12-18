@@ -14,6 +14,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     {
         public Kind Kind;
         public double X, Y, A, B, C, D, Corner;
+        public double? BarOrigin;
         public int Color;
         public (double X, double Y)[]? Vertices;
 
@@ -157,14 +158,15 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             }
             else if (item.Kind == Kind.Box && bars)
             {
+                var origin = item.BarOrigin ?? baseline;
                 if (horizontal)
                 {
-                    item.X = baseline + (item.X - baseline) * t;
+                    item.X = origin + (item.X - origin) * t;
                     item.A *= t;
                 }
                 else
                 {
-                    item.Y = baseline + (item.Y - baseline) * t;
+                    item.Y = origin + (item.Y - origin) * t;
                     item.B *= t;
                 }
             }
@@ -208,6 +210,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     private readonly List<Action<IHoverCanvas>> before = new(), after = new();
     private readonly List<Track> tracks = new();
     private Track? active;
+    internal double? BarOrigin { get; set; }
     private bool fadeLabels;
     private double progress;
     private List<Action<IHoverCanvas>> Static => tracks.Count == 0 ? before : after;
@@ -222,8 +225,8 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
     internal void Begin(SeriesBase series, BarGeometry plot, double baseline)
     {
-        fadeLabels = series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries
-            or WaterfallSeries or FunnelSeries;
+        fadeLabels |= series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries
+            or WaterfallSeries or FunnelSeries or ColumnSeries { RangeLabels: not RangeLabelMode.None };
         active = new Track(series, plot, baseline);
         tracks.Add(active);
     }
@@ -291,7 +294,11 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         => Add(new Shape { Kind = Kind.Line, X = x, Y = y, A = x2, B = y2, C = width, Color = color });
 
     public void Fill(double x, double y, double width, double height, double radius, int color)
-        => Add(new Shape { Kind = Kind.Box, X = x, Y = y, A = width, B = height, C = radius, Color = color });
+        => Add(new Shape
+        {
+            Kind = Kind.Box, X = x, Y = y, A = width, B = height, C = radius, Color = color,
+            BarOrigin = this.BarOrigin
+        });
 
     public void RotatedText(string text, double x, double y, double angle, double size, int color, bool bold)
     {

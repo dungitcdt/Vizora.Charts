@@ -113,6 +113,19 @@ public sealed partial class ChartRenderer
         if (theme.Background != 0xffffff) canvas.Fill(0, 0, width, height, 0, theme.Background);
 
         var series = model.Series;
+        foreach (var item in series)
+        {
+            if (item is ColumnSeries { Stacking: StackMode.None })
+            {
+                continue;
+            }
+            if (item.Items.Any(p => p.IsRange))
+            {
+                Message("Dữ liệu khoảng cần Column hoặc Bar không xếp chồng");
+                return;
+            }
+        }
+
         if (series.Any(s => s is FunnelSeries))
         {
             fixedPlot = true;
@@ -295,7 +308,7 @@ public sealed partial class ChartRenderer
             {
                 var s = series[i];
                 var axis = s.Axis == ValueAxis.Secondary ? other! : primary;
-                (canvas as MotionScene)?.Begin(s, plot, s.UsesColumnSlot ? Project(axis, 0) : 0);
+                (canvas as MotionScene)?.Begin(s, plot, s.UsesColumnSlot && s.RequiresZero ? Project(axis, 0) : 0);
 
                 var offset = s.UsesColumnSlot ? (bars.Slots[i] - (bars.SlotCount - 1) / 2.0) * slotWidth : 0;
 

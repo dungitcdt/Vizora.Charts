@@ -188,6 +188,17 @@ internal sealed class ChartDesign
         {
             var series = Preview.Series[i];
             var fields = DesignField.Series(series).ToList();
+            if (series is ColumnSeries)
+            {
+                if (series.Items.Any(p => p.IsRange))
+                {
+                    fields.RemoveAll(f => f.Key is "Stacking" or "StackGroup");
+                }
+                else
+                {
+                    fields.RemoveAll(f => f.Key == "RangeLabels");
+                }
+            }
 
             if (series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries or FunnelSeries)
             {

@@ -172,6 +172,10 @@ public static class ChartXml
                 }
             }
 
+            if (series is not ColumnSeries { Stacking: StackMode.None } && series.Items.Any(p => p.IsRange))
+            {
+                throw new FormatException("Dữ liệu khoảng cần Column hoặc Bar không xếp chồng.");
+            }
             result.Series.Add(series);
         }
 
@@ -286,6 +290,11 @@ public static class ChartXml
             _ => new XAttribute("X", p.X)
         });
 
+        if (p.IsRange)
+        {
+            node.Add(new XAttribute("Low", p.Low!.Value), new XAttribute("High", p.High!.Value));
+            return node;
+        }
         if (p.Y.HasValue)
         {
             node.Add(new XAttribute("Y", p.Y.Value));
@@ -357,6 +366,17 @@ public static class ChartXml
             (y.HasValue && (double.IsNaN(y.Value) || double.IsInfinity(y.Value))))
         {
             throw new FormatException("Điểm dữ liệu không hợp lệ.");
+        }
+
+        if (open == null && y == null && size == null && low is double start && high is double end)
+        {
+            if (!(start <= end) || double.IsInfinity(start) || double.IsInfinity(end))
+            {
+                throw new FormatException("Khoảng giá trị không hợp lệ.");
+            }
+            return label != null ? ChartPoint.Range(label, start, end)
+                : date.HasValue ? ChartPoint.Range(date.Value, start, end)
+                : ChartPoint.Range(x!.Value, start, end);
         }
 
         if (open.HasValue || high.HasValue || low.HasValue)

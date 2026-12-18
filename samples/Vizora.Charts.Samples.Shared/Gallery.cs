@@ -37,8 +37,11 @@ public static class Gallery
     public const int HalfRingMode = 45;
     public const int OhlcMode = 46;
     public const int RoundRadarMode = 47;
+    public const int RangeBarMode = 48;
+    public const int RangeColumnMode = 49;
 
-    public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode or OhlcMode or >= SplineMode and <= StyledBarMode ||
+    public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode or OhlcMode
+        or RangeBarMode or RangeColumnMode or >= SplineMode and <= StyledBarMode ||
         mode < FirstCircularMode ||
         (mode >= FirstInteractiveMode && mode < RadarMode);
 
@@ -71,11 +74,14 @@ public static class Gallery
         "Funnel · phễu bán hàng", "Line · Spline", "Line · Step",
         "Area · Spline", "Area · xếp chồng", "Area · 100%",
         "Column · bo góc", "Bar · viền", "Funnel · cổ phễu", "Pyramid",
-        "Pie · tách lát", "Doughnut · 180°", "OHLC · thanh giá", "Radar · lưới tròn"
+        "Pie · tách lát", "Doughnut · 180°", "OHLC · thanh giá", "Radar · lưới tròn",
+        "Range Bar · lương", "Range Column · nhiệt độ"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
     {
+        RangeBarMode or RangeColumnMode =>
+            "Di chuột để xem hai đầu khoảng và độ chênh. Đổi RangeLabels trong bảng Thuộc tính để chỉnh nhãn.",
         StyledColumnMode or StyledBarMode => "Chỉnh WidthRatio, CornerRadius, BorderColor và BorderWidth ở bảng Thuộc tính.",
         NeckMode or PyramidMode => "Chiều cao tầng theo giá trị. Chọn Shape = Funnel để chỉnh NeckWidth và NeckHeight.",
         ExplodedPieMode or HalfRingMode => "Chỉnh StartAngle, SweepAngle, ExplodeDistance và CornerRadius ở bảng Thuộc tính.",
@@ -136,6 +142,53 @@ public static class Gallery
             chart.ValueFormatter = null;
             chart.SecondaryValueFormatter = null;
             chart.RadarMaximum = null;
+
+            if (mode == RangeBarMode)
+            {
+                chart.Title = "Khoảng lương theo vị trí (triệu đồng/tháng)";
+                chart.Series.Add(new BarSeries
+                {
+                    Name = "Mức lương",
+                    Color = 0x087c75,
+                    CornerRadius = 7,
+                    RangeLabels = RangeLabelMode.Bounds,
+                    Items = new[]
+                    {
+                        Salary("Chuyên viên", 14, 23),
+                        Salary("Kỹ sư", 18, 32),
+                        Salary("Kỹ sư cấp cao", 30, 48),
+                        Salary("Trưởng nhóm", 40, 59),
+                        Salary("Quản lý", 48, 75)
+                    }
+                });
+                return;
+
+                ChartPoint Salary(string role, int low, int high)
+                {
+                    return revision == 0 ? ChartPoint.Range(role, low, high) :
+                        ChartPoint.Range(role, low + random.Next(-3, 4), high + random.Next(-3, 4));
+                }
+            }
+
+            if (mode == RangeColumnMode)
+            {
+                chart.Title = "Nhiệt độ thấp nhất và cao nhất (°C)";
+                chart.LabelFormatter = p => p.Date.ToString("dd/MM");
+                chart.ValueFormatter = value => value.ToString("0.#") + "°";
+                var firstDay = new DateTime(2026, 6, 1);
+                var lows = new[] { 21, 23, 25, 22, 19, 20, 23 };
+                var highs = new[] { 30, 33, 36, 34, 28, 32, 35 };
+                chart.Series.Add(new ColumnSeries
+                {
+                    Name = "Nhiệt độ",
+                    CornerRadius = 6,
+                    RangeLabels = RangeLabelMode.Bounds,
+                    Items = lows.Select((low, i) => ChartPoint.Range(firstDay.AddDays(i),
+                        low + (revision == 0 ? 0 : random.Next(-2, 3)),
+                        highs[i] + (revision == 0 ? 0 : random.Next(-2, 3)))).ToArray()
+                });
+                return;
+            }
 
             if (mode is StyledColumnMode or StyledBarMode)
             {

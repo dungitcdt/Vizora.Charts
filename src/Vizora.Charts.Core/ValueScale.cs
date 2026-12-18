@@ -51,7 +51,11 @@ internal sealed class ValueScale
             else if (s is ColumnSeries column)
             {
                 percent |= column.Stacking == StackMode.Percent;
-                foreach (var bar in bars.Segments[i]) Include(bar.End);
+                foreach (var bar in bars.Segments[i])
+                {
+                    Include(bar.Start);
+                    Include(bar.End);
+                }
             }
             else
                 foreach (var p in s.Items)

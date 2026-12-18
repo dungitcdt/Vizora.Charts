@@ -89,6 +89,7 @@ internal static partial class Program
             TestFunnel();
             TestLineOptions();
             TestSeriesStyles();
+            TestRanges();
             TestCandlesAndRings();
             TestLegends();
             TestMotion();

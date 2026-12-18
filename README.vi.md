@@ -1,4 +1,4 @@
-# Vizora.Charts 1.14.0
+# Vizora.Charts 1.15.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
@@ -33,7 +33,7 @@ XML lưu cấu hình của model và có thể kèm dữ liệu. Mã vẽ tùy c
 
 ## Thư viện hình ảnh
 
-Cả 22 mẫu dưới đây đều có trong demo WinForms và WPF. Ảnh được kết xuất bằng WPF. Bấm vào ảnh để xem ở kích thước đầy đủ.
+Cả 24 mẫu dưới đây đều có trong demo WinForms và WPF. Ảnh được kết xuất bằng WPF. Bấm vào ảnh để xem ở kích thước đầy đủ.
 
 | Biểu đồ | Ảnh tĩnh | Hiển thị lần đầu và đổi dữ liệu |
 | --- | --- | --- |
@@ -65,6 +65,8 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 | --- | --- | --- |
 | **Column · bo góc** | [![Doanh thu từng khu vực bằng cột bo góc](docs/images/column-rounded.png)](docs/images/column-rounded.png) | [![Chuyển động và đổi dữ liệu của Column · bo góc](docs/images/column-rounded.gif)](docs/images/column-rounded.gif) |
 | **Bar · viền** | [![Doanh thu từng khu vực bằng thanh ngang có viền](docs/images/bar-border.png)](docs/images/bar-border.png) | [![Chuyển động và đổi dữ liệu của Bar · viền](docs/images/bar-border.gif)](docs/images/bar-border.gif) |
+| **Range Bar** | [![Khoảng lương theo vị trí](docs/images/range-bar.png)](docs/images/range-bar.png) | [![Đổi dữ liệu · Khoảng lương theo vị trí](docs/images/range-bar.gif)](docs/images/range-bar.gif) |
+| **Range Column** | [![Nhiệt độ thấp nhất và cao nhất trong ngày](docs/images/range-column.png)](docs/images/range-column.png) | [![Đổi dữ liệu · Nhiệt độ thấp nhất và cao nhất trong ngày](docs/images/range-column.gif)](docs/images/range-column.gif) |
 | **Funnel · cổ phễu** | [![Các bước bán hàng với cổ phễu thu hẹp](docs/images/funnel-neck.png)](docs/images/funnel-neck.png) | [![Chuyển động và đổi dữ liệu của Funnel · cổ phễu](docs/images/funnel-neck.gif)](docs/images/funnel-neck.gif) |
 | **Pyramid** | [![Số khách hàng theo hạng thành viên](docs/images/pyramid.png)](docs/images/pyramid.png) | [![Chuyển động và đổi dữ liệu của Pyramid](docs/images/pyramid.gif)](docs/images/pyramid.gif) |
 
@@ -79,10 +81,10 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.14.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.15.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.14.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.15.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -99,7 +101,7 @@ dotnet build Vizora.Charts.sln -c Release
 
 Hai demo dùng chung Gallery.cs và cùng dữ liệu giả lập. Chọn chế độ ở đầu cửa sổ. Di chuột lên điểm hoặc cột, thay đổi kích thước và thử Đổi dữ liệu. Số lần bấm giống nhau cho cùng bộ số trên hai ứng dụng. Mẫu Line theo ngày để trống ngày 06/01 nhằm kiểm tra việc ngắt đường.
 
-Hai demo có 48 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
+Hai demo có 50 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
 
 ### Hiệu ứng hiển thị và cập nhật dữ liệu
 
@@ -290,7 +292,7 @@ var line = new LineSeries
 
 ## Tùy chỉnh các mẫu biểu đồ
 
-Tám mẫu cuối trong hai demo dùng các Series có sẵn. Mở **Thuộc tính** để thử trực tiếp hoặc **Thiết kế...** để lưu XML.
+Các mẫu dưới đây trong hai demo dùng các Series có sẵn. Mở **Thuộc tính** để thử trực tiếp hoặc **Thiết kế...** để lưu XML.
 
 | Mẫu | Tùy chỉnh |
 |---|---|
@@ -299,6 +301,27 @@ Tám mẫu cuối trong hai demo dùng các Series có sẵn. Mở **Thuộc tí
 | Pie · tách lát, Doughnut · 180° | `StartAngle` và `SweepAngle` tính bằng độ. Đặt cả hai bằng 180 cho nửa trên. `ExplodeDistance` tách các lát, `CornerRadius` bo góc và `HoleRatio` chỉnh tỷ lệ bán kính trong của Doughnut. |
 | OHLC · thanh giá | `DisplayMode = CandleDisplayMode.OHLC` vẽ giá mở bên trái và đóng bên phải. Chọn `Candlestick` để trở lại dạng nến. |
 | Radar · lưới tròn | `GridShape` của chuỗi đầu tiên chọn lưới Polygon hoặc Circle. Chỉnh `MarkerType` và `FillOpacity` riêng từng chuỗi. |
+
+## Range Bar và Range Column
+
+Dùng `ChartPoint.Range` cho danh mục, số hoặc ngày. `BarSeries` vẽ thanh ngang và `ColumnSeries` vẽ cột đứng. Hai đầu khoảng phải hữu hạn và `low <= high`. Giữ `Stacking = StackMode.None`.
+
+```csharp
+var model = new ChartModel();
+model.Series.Add(new ColumnSeries
+{
+    Name = "Temperature",
+    RangeLabels = RangeLabelMode.Bounds,
+    CornerRadius = 6,
+    Items = new[]
+    {
+        ChartPoint.Range("Mon", 18, 27),
+        ChartPoint.Range("Tue", 20, 31)
+    }
+});
+```
+
+Trong hai mẫu cuối, chỉnh `RangeLabels` thành `None` để ẩn, `Bounds` để hiện hai đầu hoặc `Span` để hiện độ chênh. Nếu khoảng quá ngắn để ghi nhãn, rê chuột lên thanh để xem đủ thông tin.
 
 ## Funnel
 
@@ -578,7 +601,7 @@ chartControl.Model = forecast;
 
 Chạy sau khi build Release, trên Windows có môi trường desktop. Kiểm thử trả mã 1 khi lỗi, ghi lại WinForms.png, Wpf.png, RangeBand-*.png, Cartesian-*.png và Circular-*.png trong thư mục hiện hành. Ảnh dùng cùng kích thước logic, số pixel có thể khác theo DPI.
 
-Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 48 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
+Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 50 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
 
 Với chuỗi Line dày hơn bốn điểm trên một DIP chiều rộng vùng vẽ, Core giữ điểm đầu, cuối, thấp nhất và cao nhất của từng nhóm cùng cột hiển thị theo thứ tự dữ liệu. Điểm null ngắt đường. Tooltip và bàn phím làm việc trên điểm gốc được giữ. Zoom để xem chi tiết hơn. Phần tô Area vẫn dùng đầy đủ đỉnh. Bản này hỗ trợ một vùng vẽ cho biểu đồ tròn hoặc Cartesian, một trục X và tối đa hai trục Y.
 

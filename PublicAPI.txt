@@ -113,6 +113,7 @@ Vizora.Charts.ChartModel public Void set_Theme(Vizora.Charts.ChartTheme)
 Vizora.Charts.ChartModel public Void set_Title(System.String)
 Vizora.Charts.ChartModel public Void set_ValueFormatter(System.Func`2[System.Double,System.String])
 Vizora.Charts.ChartPoint : System.ValueType
+Vizora.Charts.ChartPoint public Boolean get_IsRange()
 Vizora.Charts.ChartPoint public Double get_Size()
 Vizora.Charts.ChartPoint public Double get_X()
 Vizora.Charts.ChartPoint public System.DateTime get_Date()
@@ -138,6 +139,9 @@ Vizora.Charts.ChartPoint public Void .ctor(System.String, Double, Double, Double
 Vizora.Charts.ChartPoint public Void .ctor(System.String, System.Nullable`1[System.Double])
 Vizora.Charts.ChartPoint public Void .ctor(System.String, System.String, Double)
 Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint Cell(System.String, System.String, System.Nullable`1[System.Double])
+Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint Range(Double, Double, Double)
+Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint Range(System.DateTime, Double, Double)
+Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint Range(System.String, Double, Double)
 Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint Tile(System.String, System.String, Double)
 Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint WaterfallStart(System.String, Double)
 Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint WaterfallSubtotal(System.String)
@@ -213,16 +217,19 @@ Vizora.Charts.CircularSeries public virtual Void Draw(Vizora.Charts.SeriesContex
 Vizora.Charts.CircularSeries public virtual Void DrawSlice(Vizora.Charts.ICircularCanvas, Vizora.Charts.SliceGeometry, Vizora.Charts.SliceInfo, Boolean)
 Vizora.Charts.ColumnSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ColumnSeries protected virtual Vizora.Charts.BarGeometry CreateBarGeometry(Vizora.Charts.BarGeometry)
+Vizora.Charts.ColumnSeries protected virtual Void DrawRangeLabels(Vizora.Charts.SeriesContext, Vizora.Charts.BarGeometry, System.String, System.String, System.String)
 Vizora.Charts.ColumnSeries public Double get_BorderWidth()
 Vizora.Charts.ColumnSeries public Double get_CornerRadius()
 Vizora.Charts.ColumnSeries public Double get_WidthRatio()
 Vizora.Charts.ColumnSeries public System.Nullable`1[System.Int32] get_BorderColor()
 Vizora.Charts.ColumnSeries public System.String get_StackGroup()
+Vizora.Charts.ColumnSeries public Vizora.Charts.RangeLabelMode get_RangeLabels()
 Vizora.Charts.ColumnSeries public Vizora.Charts.StackMode get_Stacking()
 Vizora.Charts.ColumnSeries public Void .ctor()
 Vizora.Charts.ColumnSeries public Void set_BorderColor(System.Nullable`1[System.Int32])
 Vizora.Charts.ColumnSeries public Void set_BorderWidth(Double)
 Vizora.Charts.ColumnSeries public Void set_CornerRadius(Double)
+Vizora.Charts.ColumnSeries public Void set_RangeLabels(Vizora.Charts.RangeLabelMode)
 Vizora.Charts.ColumnSeries public Void set_StackGroup(System.String)
 Vizora.Charts.ColumnSeries public Void set_Stacking(Vizora.Charts.StackMode)
 Vizora.Charts.ColumnSeries public Void set_WidthRatio(Double)
@@ -397,6 +404,11 @@ Vizora.Charts.RadarSeries public Void set_ShowMarkers(Boolean)
 Vizora.Charts.RadarSeries public Void set_StrokeWidth(Double)
 Vizora.Charts.RadarSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
 Vizora.Charts.RadarSeries public virtual Void DrawRadar(Vizora.Charts.IChartCanvas, System.Collections.Generic.IReadOnlyList`1[System.Nullable`1[System.ValueTuple`2[System.Double,System.Double]]], Int32, Vizora.Charts.ChartTheme)
+Vizora.Charts.RangeLabelMode : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.RangeLabelMode public Int32 value__
+Vizora.Charts.RangeLabelMode public static Vizora.Charts.RangeLabelMode Bounds = 1
+Vizora.Charts.RangeLabelMode public static Vizora.Charts.RangeLabelMode None = 0
+Vizora.Charts.RangeLabelMode public static Vizora.Charts.RangeLabelMode Span = 2
 Vizora.Charts.SankeySeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.SankeySeries public Boolean get_ShowLabels()
 Vizora.Charts.SankeySeries public Boolean get_ShowValues()
