@@ -101,7 +101,16 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         {
             var item = Target[index];
             if (t >= 1) return item;
-            if (source != null) return source[index].Interpolate(item, t);
+            if (source != null)
+            {
+                var frame = source[index].Interpolate(item, t);
+                if (typeof(HeatMapSeries).IsAssignableFrom(type))
+                {
+                    frame.Color = HeatMapSeries.Blend(source[index].Color, item.Color, t);
+                }
+
+                return frame;
+            }
             if (radar)
             {
                 var cx = plot.X + plot.Width / 2;
@@ -190,7 +199,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     private readonly List<Action<IHoverCanvas>> before = new(), after = new();
     private readonly List<Track> tracks = new();
     private Track? active;
-    private bool circular;
+    private bool fadeLabels;
     private double progress;
     private List<Action<IHoverCanvas>> Static => tracks.Count == 0 ? before : after;
     internal bool HasData => tracks.Any(t => t.Target.Count != 0);
@@ -204,7 +213,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
     internal void Begin(SeriesBase series, BarGeometry plot, double baseline)
     {
-        circular = series is CircularSeries;
+        fadeLabels = series is CircularSeries or SankeySeries or HeatMapSeries;
         active = new Track(series, plot, baseline);
         tracks.Add(active);
     }
@@ -223,7 +232,10 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         progress = t;
         foreach (var op in before) op(canvas);
         foreach (var track in tracks) track.Draw(canvas, t);
-        if (circular) canvas.Opacity = Math.Max(0, (t - .72) / .28);
+        if (fadeLabels)
+        {
+            canvas.Opacity = Math.Max(0, (t - .72) / .28);
+        }
         try
         {
             foreach (var op in after) op(canvas);

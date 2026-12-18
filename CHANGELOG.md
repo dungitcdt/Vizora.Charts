@@ -1,5 +1,18 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.8.0 · 18/12/2026
+
+- Thêm HeatMapSeries, nhãn giá trị, thang màu tự động hoặc cố định, chuyển màu khi cập nhật dữ liệu, Designer, XML và mẫu cho WinForms, WPF.
+
+## 1.7.0 · 18/12/2026
+
+- Thêm SankeySeries với các luồng nhiều tầng, chọn nút và dải, animation, Designer, XML và mẫu trên WinForms, WPF.
+
+## 1.6.0 · 17/12/2026
+
+- Thêm ShowDesigner() cho WinForms và WPF. Hai demo mở hộp thoại từ menu chuột phải, xem trước và giữ thiết kế khi đổi dữ liệu.
+- Thêm ChartXml.Serialize, Deserialize và Apply để lưu thiết kế độc lập hoặc kèm dữ liệu.
+
 ## 1.5.0 · 17/12/2026
 
 - Thêm CandlestickSeries với giá OHLC và GaugeSeries kế thừa PieSeries với các vòng đồng tâm.

@@ -88,7 +88,30 @@ public sealed class DemoForm : Form
         };
         layout.Controls.Add(header, 0, 0);
         layout.Controls.Add(actions, 0, 1);
-        var options = LegendToolbar(legend);
+        var options = LegendToolbar(legend, out var syncLegend);
+        var menu = new ContextMenuStrip();
+        chart.ContextMenuStrip = menu;
+        chart.Disposed += (_, _) => menu.Dispose();
+        menu.Items.Add("Thiết kế...", null, (_, _) =>
+        {
+            if (chart.ShowDesigner() == null)
+            {
+                return;
+            }
+
+            syncLegend();
+            if (model.Theme == ChartTheme.Light || model.Theme == ChartTheme.Dark)
+            {
+                dark.Checked = model.Theme == ChartTheme.Dark;
+            }
+
+            if (model.Series.Count == 1 && model.Series[0] is CircularSeries pie && pie is not GaugeSeries)
+            {
+                var leaders = pie.ShowLeaderLines;
+                outside.Checked = pie.LabelPosition == PieLabelPosition.Outside;
+                lines.Checked = leaders;
+            }
+        });
         layout.Controls.Add(options, 0, 2);
         layout.Controls.Add(chart, 0, 3);
         layout.Controls.Add(hint, 0, 4);
@@ -134,7 +157,7 @@ public sealed class DemoForm : Form
 
         void UpdateData()
         {
-            Gallery.Update(model, mode.SelectedIndex, ++revision);
+            Gallery.UpdateData(model, mode.SelectedIndex, ++revision);
             RefreshLabels();
         }
 
@@ -171,7 +194,7 @@ public sealed class DemoForm : Form
         }
     }
 
-    private static FlowLayoutPanel LegendToolbar(DemoLegend legend)
+    private static FlowLayoutPanel LegendToolbar(DemoLegend legend, out Action sync)
     {
         var show = new CheckBox { Text = "Chú thích", AutoSize = true, Checked = true };
         var position = Choice("Vị trí", DemoLegend.Positions, 0, i => legend.Position = (LegendPosition)i);
@@ -190,6 +213,15 @@ public sealed class DemoForm : Form
         bold.CheckedChanged += (_, _) => legend.Bold = bold.Checked;
         italic.CheckedChanged += (_, _) => legend.Italic = italic.Checked;
         custom.CheckedChanged += (_, _) => legend.Custom = custom.Checked;
+        sync = () =>
+        {
+            show.Checked = legend.Visible;
+            position.SelectedIndex = (int)legend.Position;
+            font.SelectedIndex = legend.FontFamily == "" ? 0 : Array.IndexOf(DemoLegend.Fonts, legend.FontFamily);
+            size.SelectedIndex = legend.FontSize == 0 ? 0 : Array.IndexOf(DemoLegend.Sizes, legend.FontSize.ToString());
+            bold.Checked = legend.Bold;
+            italic.Checked = legend.Italic;
+        };
         return row;
 
         static ComboBox Choice(string label, string[] items, int index, Action<int> changed)

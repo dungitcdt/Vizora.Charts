@@ -1,4 +1,4 @@
-# Vizora.Charts 1.5.0
+# Vizora.Charts 1.8.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
@@ -6,9 +6,34 @@ Thư viện biểu đồ Cartesian, Radar, Pie, Doughnut và Gauge cho WinForms 
 
 ![Hiệu ứng hiển thị và đổi dữ liệu của Vizora.Charts](Motion.gif)
 
+## Thiết kế biểu đồ khi chạy
+
+Nhấp chuột phải trên biểu đồ trong demo WinForms hoặc WPF, chọn **Thiết kế...**. Chỉnh tiêu đề, giao diện, chú thích và từng chuỗi trong bản xem trước. Bấm **XML...** để sửa hoặc **Sao chép** chuỗi XML. Có thể dán XML đã lưu rồi bấm **Xem trước**. **Áp dụng** đọc lại XML vào biểu đồ, còn **Hủy** bỏ bản nháp.
+
+~~~csharp
+string? xml = chart.ShowDesigner();
+if (xml != null)
+{
+    System.IO.File.WriteAllText("design.xml", xml);
+}
+~~~
+
+Mặc định Designer chỉ lưu thiết kế. Khi áp dụng cho biểu đồ đã có dữ liệu, số lượng, thứ tự và kiểu chuỗi phải khớp. Bấm **Kèm dữ liệu** trước khi mở XML để lưu cả các điểm. Khi áp dụng, XML có dữ liệu sẽ thay thế các điểm hiện tại.
+
+~~~csharp
+string design = ChartXml.Serialize(model, includeData: false);
+ChartXml.Apply(model, design);
+
+// Tạo lại biểu đồ dùng các kiểu chuỗi có sẵn trong thư viện.
+string snapshot = ChartXml.Serialize(model, includeData: true);
+ChartModel restored = ChartXml.Deserialize(snapshot);
+~~~
+
+XML lưu cấu hình của model và có thể kèm dữ liệu. Mã vẽ tùy chỉnh, hàm định dạng và thuộc tính của control như font chữ do ứng dụng cung cấp. Với chuỗi kế thừa như RoundedColumnSeries trong demo, dùng `Apply` trên model đã có đúng kiểu chuỗi.
+
 ## Thư viện hình ảnh
 
-Các ảnh dưới đây được kết xuất bằng WPF. Cả hai demo WinForms và WPF đều có đủ bốn mẫu. Bấm vào ảnh để xem kích thước đầy đủ.
+Các ảnh dưới đây được kết xuất bằng WPF. Cả hai demo WinForms và WPF đều có đủ sáu mẫu. Bấm vào ảnh để xem kích thước đầy đủ.
 
 | Biểu đồ | Ảnh tĩnh | Hiển thị lần đầu và đổi dữ liệu |
 | --- | --- | --- |
@@ -16,15 +41,17 @@ Các ảnh dưới đây được kết xuất bằng WPF. Cả hai demo WinForm
 | **Biểu đồ nến** | [![Giá mở, cao nhất, thấp nhất và đóng theo ngày](docs/images/candlestick.png)](docs/images/candlestick.png) | [![Chuyển động của biểu đồ Biểu đồ nến](docs/images/candlestick.gif)](docs/images/candlestick.gif) |
 | **Gauge nhiều giá trị** | [![Ba vòng đồng tâm ở mức 30, 50 và 70 trên thang 100](docs/images/multiple-values-gauge.png)](docs/images/multiple-values-gauge.png) | [![Chuyển động của biểu đồ Gauge nhiều giá trị](docs/images/multiple-values-gauge.gif)](docs/images/multiple-values-gauge.gif) |
 | **Pie có nhãn bên ngoài** | [![Tỷ lệ đơn hàng theo vùng với đường nối đến các lát nhỏ](docs/images/pie-outside.png)](docs/images/pie-outside.png) | [![Chuyển động của biểu đồ Pie có nhãn bên ngoài](docs/images/pie-outside.gif)](docs/images/pie-outside.gif) |
+| **Sankey** | [![Luồng đơn hàng qua hai kho](docs/images/sankey.png)](docs/images/sankey.png) | [![Các dải thay đổi độ dày khi số đơn thay đổi](docs/images/sankey.gif)](docs/images/sankey.gif) |
+| **Heatmap** | [![Số đơn hàng theo ngày và giờ](docs/images/heatmap.png)](docs/images/heatmap.png) | [![Các ô chuyển màu khi số đơn thay đổi](docs/images/heatmap.gif)](docs/images/heatmap.gif) |
 
 Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ chọn **Đường nối** để giữ nhãn bên ngoài và ẩn các đường nối.
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.5.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.8.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.5.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.8.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -41,7 +68,7 @@ dotnet build Vizora.Charts.sln -c Release
 
 Hai demo dùng chung Gallery.cs và cùng dữ liệu giả lập. Chọn chế độ ở đầu cửa sổ. Di chuột lên điểm hoặc cột, thay đổi kích thước và thử Đổi dữ liệu. Số lần bấm giống nhau cho cùng bộ số trên hai ứng dụng. Mẫu Line theo ngày để trống ngày 06/01 nhằm kiểm tra việc ngắt đường.
 
-Hai demo có 28 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
+Hai demo có 30 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
 
 ### Hiệu ứng hiển thị và cập nhật dữ liệu
 
@@ -210,6 +237,58 @@ progress.Series.Add(new GaugeSeries
 
 Với PieSeries và DoughnutSeries, đặt `LabelPosition = PieLabelPosition.Outside` để đưa phần trăm ra ngoài. Đặt `ShowLeaderLines = false` để ẩn đường nối mà vẫn giữ nhãn. Mặc định nhãn nằm bên trong và đường nối được bật khi chuyển ra ngoài.
 
+## Heatmap
+
+[Xem ảnh và animation](#thư-viện-hình-ảnh)
+
+Dùng một HeatMapSeries với `ChartPoint.Cell(cột, hàng, giá trị)`. Hàng và cột xếp theo thứ tự xuất hiện đầu tiên. Mỗi tọa độ chỉ nhận một giá trị. Ô thiếu dữ liệu hoặc null để trống, còn giá trị 0 vẫn được tô màu.
+
+~~~csharp
+var model = new ChartModel { Title = "Orders" };
+model.Series.Add(new HeatMapSeries
+{
+    Minimum = 0,
+    Maximum = 100,
+    ShowValues = true,
+    Items = new[]
+    {
+        ChartPoint.Cell("08h", "Mon", 0),
+        ChartPoint.Cell("09h", "Mon", 65),
+        ChartPoint.Cell("08h", "Tue", 90),
+        ChartPoint.Cell("09h", "Tue", null)
+    }
+});
+chart.Model = model;
+~~~
+
+Để trống Minimum và Maximum để tự tính thang màu. Nếu đặt giới hạn, giá trị vượt cận lấy màu ở cận tương ứng và tooltip vẫn hiển thị giá trị gốc. Dùng mục **Thang màu** trong Designer để chỉnh giới hạn và ba màu hoặc ghi đè `CellColor` và `DrawCell` để tùy chỉnh.
+
+## Sankey
+
+[Xem ảnh và animation](#thư-viện-hình-ảnh)
+
+Dùng một SankeySeries độc lập. Mỗi điểm nhận tên nguồn, tên đích và giá trị không âm. Tên nút phân biệt chữ hoa, chữ thường. Các luồng trùng nguồn và đích được cộng lại. Biểu đồ bỏ qua giá trị 0 và không hỗ trợ vòng lặp. Chiều cao nút lấy theo tổng lớn hơn giữa luồng vào và luồng ra.
+
+~~~csharp
+var model = new ChartModel { Title = "Orders" };
+model.Series.Add(new SankeySeries
+{
+    NodeWidth = 16,
+    NodeGap = 24,
+    LinkOpacity = 105,
+    Items = new[]
+    {
+        new ChartPoint("Website", "Warehouse", 70),
+        new ChartPoint("App", "Warehouse", 30),
+        new ChartPoint("Warehouse", "Express", 40),
+        new ChartPoint("Warehouse", "Standard", 60)
+    }
+});
+chart.Model = model;
+~~~
+
+Rê chuột lên dải để xem giá trị hoặc lên nút để xem tổng vào và ra. Chọn **Thiết kế...** để chỉnh bảng màu, kích thước nút, độ đậm dải và nhãn. Có thể ghi đè `DrawLink`, `DrawNode` hoặc `NodeColor` để tùy chỉnh cách vẽ.
+
 ## Radar
 
 Chọn **Radar · so sánh năng lực** ở cả hai demo. Mỗi trục là một tiêu chí, bắt đầu từ đỉnh trên cùng theo chiều kim đồng hồ. Rê chuột hoặc bấm một đỉnh để xem giá trị. Có thể dùng các phím mũi tên để chọn điểm.
@@ -359,7 +438,7 @@ chartControl.Model = forecast;
 
 Chạy sau khi build Release, trên Windows có môi trường desktop. Kiểm thử trả mã 1 khi lỗi, ghi lại WinForms.png, Wpf.png, RangeBand-*.png, Cartesian-*.png và Circular-*.png trong thư mục hiện hành. Ảnh dùng cùng kích thước logic, số pixel có thể khác theo DPI.
 
-Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 28 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
+Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 30 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
 
 Với chuỗi Line dày hơn bốn điểm trên một DIP chiều rộng vùng vẽ, Core giữ điểm đầu, cuối, thấp nhất và cao nhất của từng nhóm cùng cột hiển thị theo thứ tự dữ liệu. Điểm null ngắt đường. Tooltip và bàn phím làm việc trên điểm gốc được giữ. Zoom để xem chi tiết hơn. Phần tô Area vẫn dùng đầy đủ đỉnh. Bản này hỗ trợ một vùng vẽ cho biểu đồ tròn hoặc Cartesian, một trục X và tối đa hai trục Y.
 

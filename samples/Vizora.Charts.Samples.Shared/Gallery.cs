@@ -15,6 +15,8 @@ public static class Gallery
     public const int RadarMode = 25;
     public const int CandleMode = 26;
     public const int GaugeMode = 27;
+    public const int SankeyMode = 28;
+    public const int HeatMapMode = 29;
 
     public static bool SupportsZoom(int mode) => mode == CandleMode || mode < FirstCircularMode ||
         (mode >= FirstInteractiveMode && mode < RadarMode);
@@ -42,7 +44,8 @@ public static class Gallery
         "Doughnut · doanh thu", "Pie · cơ cấu chi phí", "Pie · lát nhỏ",
         "Doughnut · một lát", "Pie · tổng bằng 0",
         "Line · zoom và chọn điểm", "Line · 100.000 điểm", "Radar · so sánh năng lực",
-        "Candlestick · giá OHLC", "Multiple values gauge"
+        "Candlestick · giá OHLC", "Multiple values gauge", "Sankey · luồng đơn hàng",
+        "Heatmap · đơn theo giờ"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
@@ -60,9 +63,29 @@ public static class Gallery
         23 or 24 => "Cuộn để zoom, kéo để di chuyển. Bấm vào điểm hoặc dùng phím mũi tên để chọn.",
         RadarMode => "So sánh hai nhóm theo 6 tiêu chí trên thang 100. Rê chuột hoặc chọn từng đỉnh để xem điểm.",
         CandleMode => "Rê chuột lên thân hoặc râu nến để xem giá mở, cao nhất, thấp nhất và đóng. Cuộn để zoom.",
+        SankeyMode => "Rê chuột lên dải để xem số đơn. Chọn nút để so sánh tổng đơn vào và ra.",
+        HeatMapMode => "Rê chuột hoặc chọn ô để xem số đơn. Ô trống là khung giờ chưa có dữ liệu.",
         GaugeMode => "Mỗi vòng dùng thang 0–100. Bấm vào một vòng để chọn hoặc Đổi dữ liệu để so sánh.",
         _ => Hint
     };
+    public static void UpdateData(ChartModel chart, int mode, int revision)
+    {
+        var next = new ChartModel();
+        Update(next, mode, revision);
+        chart.BeginUpdate();
+        try
+        {
+            for (int i = 0; i < next.Series.Count; i++)
+            {
+                chart.Series[i].Items = next.Series[i].Items;
+            }
+        }
+        finally
+        {
+            chart.EndUpdate();
+        }
+    }
+
     public static void Update(ChartModel chart, int mode, int revision)
     {
         var random = new Random(42 + revision);
@@ -74,6 +97,64 @@ public static class Gallery
             chart.ValueFormatter = null;
             chart.SecondaryValueFormatter = null;
             chart.RadarMaximum = null;
+
+            if (mode == HeatMapMode)
+            {
+                chart.Title = "Số đơn hàng theo ngày và khung giờ";
+                var days = new[] { "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật" };
+                var volumes = new[] { 6, 20, 40, 65, 82, 53, 34, 36, 48, 72, 89, 62 };
+                var cells = new ChartPoint[days.Length * volumes.Length];
+                for (int day = 0; day < days.Length; day++)
+                {
+                    for (int hour = 0; hour < volumes.Length; hour++)
+                    {
+                        var volume = day >= 5 && hour < 6 ? volumes[hour] * .58 : volumes[hour];
+                        int? value = Math.Max(0, (int)volume + random.Next(-12, 12));
+                        if (day == 6 && hour >= 10)
+                        {
+                            value = null;
+                        }
+
+                        cells[day * volumes.Length + hour] = ChartPoint.Cell($"{8 + hour:00}h", days[day], value);
+                    }
+                }
+
+                chart.Series.Add(new HeatMapSeries
+                {
+                    Name = "Đơn hàng", Items = cells, Minimum = 0, Maximum = 100
+                });
+                return;
+            }
+
+            if (mode == SankeyMode)
+            {
+                chart.Title = "Đơn hàng theo kênh bán, kho và hình thức giao";
+                int Vary(int value) => revision == 0 ? value : value + random.Next(-18, 19);
+                var webNorth = Vary(220);
+                var webSouth = Vary(95);
+                var appNorth = Vary(80);
+                var appSouth = Vary(185);
+                var store = Vary(120);
+                var express = Vary(180);
+                var pickup = Vary(140);
+                chart.Series.Add(new SankeySeries
+                {
+                    Name = "Đơn hàng",
+                    Items = new[]
+                    {
+                        new ChartPoint("Website", "Kho Bắc", webNorth),
+                        new ChartPoint("Website", "Kho Nam", webSouth),
+                        new ChartPoint("Ứng dụng", "Kho Bắc", appNorth),
+                        new ChartPoint("Ứng dụng", "Kho Nam", appSouth),
+                        new ChartPoint("Cửa hàng", "Kho Nam", store),
+                        new ChartPoint("Kho Bắc", "Giao nhanh", express),
+                        new ChartPoint("Kho Bắc", "Tiêu chuẩn", webNorth + appNorth - express),
+                        new ChartPoint("Kho Nam", "Tiêu chuẩn", webSouth + appSouth + store - pickup),
+                        new ChartPoint("Kho Nam", "Tự nhận", pickup)
+                    }
+                });
+                return;
+            }
 
             if (mode == CandleMode)
             {

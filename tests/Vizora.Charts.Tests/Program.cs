@@ -74,7 +74,16 @@ internal static partial class Program
             if (args.Contains("--hover-preview")) { HoverPreview(); return 0; }
             if (args.Contains("--motion-preview")) { MotionPreview(); return 0; }
             if (args.Contains("--motion-hosts")) { TestMotionHosts(); return 0; }
+            if (args.Contains("--designer-hosts"))
+            {
+                TestDesignerHosts();
+                return 0;
+            }
+
+            TestChartXml();
             TestRadar();
+            TestSankey();
+            TestHeatMap();
             TestCandlesAndRings();
             TestLegends();
             TestMotion();

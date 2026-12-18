@@ -31,12 +31,40 @@ public partial class MainWindow : Window
             if (LegendSize.SelectedIndex >= 0) legend.SelectSize(LegendSize.SelectedIndex);
         };
         DataContext = this;
+        var design = new MenuItem { Header = "Thiết kế..." };
+        design.Click += (_, _) => OpenDesigner();
+        Plot.ContextMenu = new ContextMenu();
+        Plot.ContextMenu.Items.Add(design);
         Mode.ItemsSource = Gallery.Modes;
         Plot.SelectionChanged += (_, _) => Hint.Text = Plot.SelectedPoint?.Tooltip ?? Plot.SelectedSlice?.Tooltip ?? Gallery.GetHint(Mode.SelectedIndex);
         Plot.ViewChanged += (_, _) => RefreshZoom();
         Mode.SelectedIndex = Gallery.DefaultMode;
         Loaded += (_, _) => Plot.Focus();
     }
+    private void OpenDesigner()
+    {
+        if (Plot.ShowDesigner() == null)
+        {
+            return;
+        }
+
+        var legend = Chart.Legend;
+        LegendSide.SelectedIndex = (int)legend.Position;
+        LegendFont.SelectedIndex = legend.FontFamily == "" ? 0 : Array.IndexOf(DemoLegend.Fonts, legend.FontFamily);
+        LegendSize.SelectedIndex = legend.FontSize == 0 ? 0 : Array.IndexOf(DemoLegend.Sizes, legend.FontSize.ToString());
+        if (Chart.Theme == ChartTheme.Light || Chart.Theme == ChartTheme.Dark)
+        {
+            Dark.IsChecked = Chart.Theme == ChartTheme.Dark;
+            RefreshTheme();
+        }
+
+        if (Chart.Series.Count == 1 && Chart.Series[0] is CircularSeries pie && pie is not GaugeSeries)
+        {
+            Outside.IsChecked = pie.LabelPosition == PieLabelPosition.Outside;
+            Lines.IsChecked = pie.ShowLeaderLines;
+        }
+    }
+
     private void ChangeMode(object sender, SelectionChangedEventArgs e)
     {
         Hint.Text = Gallery.GetHint(Mode.SelectedIndex);
@@ -57,7 +85,9 @@ public partial class MainWindow : Window
     private void ZoomOut(object sender, RoutedEventArgs e) { Plot.Zoom(.8); Plot.Focus(); }
     private void ResetView(object sender, RoutedEventArgs e) { Plot.ResetView(); Plot.Focus(); }
     private void ClearSelection(object sender, RoutedEventArgs e) { Plot.ClearSelection(); Plot.Focus(); }
-    private void ToggleTheme(object sender, RoutedEventArgs e)
+    private void ToggleTheme(object sender, RoutedEventArgs e) => RefreshTheme();
+
+    private void RefreshTheme()
     {
         var dark = Dark.IsChecked == true;
         Chart.Theme = dark ? ChartTheme.Dark : ChartTheme.Light;
@@ -68,7 +98,7 @@ public partial class MainWindow : Window
     }
     private void UpdateData(object sender, RoutedEventArgs e)
     {
-        Gallery.Update(Chart, Mode.SelectedIndex, ++revision);
+        Gallery.UpdateData(Chart, Mode.SelectedIndex, ++revision);
         RefreshLabels();
     }
 

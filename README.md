@@ -16,6 +16,8 @@ The chart above compares six months of sales against a target. [Create the model
 | Profiles across a common scale | `RadarSeries` |
 | Daily price ranges | `CandlestickSeries` |
 | Multiple values on a shared scale | `GaugeSeries` |
+| Weighted flows between stages | `SankeySeries` |
+| Values across a grid of categories | `HeatMapSeries` |
 | Shares of a total | `PieSeries`, `DoughnutSeries` |
 
 ## Try the demos
@@ -32,7 +34,7 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 28 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Use the dropdown to explore 30 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -44,9 +46,35 @@ Both demos open with **Column + Line**. Use the dropdown to explore 28 examples,
 
 ![Columns growing, a target line drawing from left to right, and doughnut slices sweeping into view](Motion.gif)
 
+## Runtime chart designer
+
+Right-click the chart in either demo and choose **Thiết kế...**. Edit the title, theme, legend and series in the live preview. **XML...** opens the editable XML. Use **Sao chép** to copy it or paste a saved design and choose **Xem trước**. **Áp dụng** applies the XML to the chart. **Hủy** discards the draft.
+
+~~~csharp
+// Both WinForms and WPF expose this method on ChartControl.
+string? xml = chart.ShowDesigner();
+if (xml != null)
+{
+    System.IO.File.WriteAllText("design.xml", xml);
+}
+~~~
+
+By default the designer leaves data out. Apply a design to an existing model with the same series types in the same order. The current data, custom renderers and formatters stay in place.
+
+~~~csharp
+string design = ChartXml.Serialize(model, includeData: false);
+ChartXml.Apply(model, design);
+
+// Include data to recreate a standalone chart with built-in series.
+string snapshot = ChartXml.Serialize(model, includeData: true);
+ChartModel restored = ChartXml.Deserialize(snapshot);
+~~~
+
+Check **Kèm dữ liệu** before opening the XML editor to include points. Applying that XML replaces the points. XML stores model settings and optional data. Custom drawing code, delegates and control properties such as the host font are supplied by the application. For custom series such as the demo's RoundedColumnSeries, use `Apply` with existing instances.
+
 ## Chart gallery
 
-These previews use the WPF renderer. All four examples are available in both desktop demos. Select any image to see it at full size.
+These previews use the WPF renderer. All six examples are available in both desktop demos. Select any image to see it at full size.
 
 | Chart | Still image | Entrance and data update |
 | --- | --- | --- |
@@ -54,6 +82,8 @@ These previews use the WPF renderer. All four examples are available in both des
 | **Candlestick** | [![Daily opening, high, low and closing prices](docs/images/candlestick.png)](docs/images/candlestick.png) | [![Animation of Candlestick](docs/images/candlestick.gif)](docs/images/candlestick.gif) |
 | **Multiple values gauge** | [![Three concentric rings at 30, 50 and 70 out of 100](docs/images/multiple-values-gauge.png)](docs/images/multiple-values-gauge.png) | [![Animation of Multiple values gauge](docs/images/multiple-values-gauge.gif)](docs/images/multiple-values-gauge.gif) |
 | **Pie with outside labels** | [![Regional order shares with leader lines to small slices](docs/images/pie-outside.png)](docs/images/pie-outside.png) | [![Animation of Pie with outside labels](docs/images/pie-outside.gif)](docs/images/pie-outside.gif) |
+| **Sankey** | [![Orders flowing through two warehouses](docs/images/sankey.png)](docs/images/sankey.png) | [![Flow widths change as orders update](docs/images/sankey.gif)](docs/images/sankey.gif) |
+| **Heatmap** | [![Hourly orders by day](docs/images/heatmap.png)](docs/images/heatmap.png) | [![Cell colors change as orders update](docs/images/heatmap.gif)](docs/images/heatmap.gif) |
 
 In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối** (leader lines). Clear **Đường nối** to keep the labels outside without connectors.
 
@@ -67,10 +97,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.5.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.8.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.5.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.8.0 --source $feed
 ```
 
 ## Create the model
@@ -268,6 +298,58 @@ progress.Series.Add(new GaugeSeries
 ```
 
 For PieSeries and DoughnutSeries, set `LabelPosition = PieLabelPosition.Outside` to move percentages outside. Set `ShowLeaderLines = false` to hide connectors while keeping labels visible. Labels default to Inside and connectors default to enabled for outside labels.
+
+## Heatmap
+
+[View the still image and animation](#chart-gallery)
+
+Use one HeatMapSeries with `ChartPoint.Cell(column, row, value)`. Categories follow first appearance. Use each coordinate once. A null or missing cell stays blank, while zero receives a color.
+
+~~~csharp
+var model = new ChartModel { Title = "Orders" };
+model.Series.Add(new HeatMapSeries
+{
+    Minimum = 0,
+    Maximum = 100,
+    ShowValues = true,
+    Items = new[]
+    {
+        ChartPoint.Cell("08h", "Mon", 0),
+        ChartPoint.Cell("09h", "Mon", 65),
+        ChartPoint.Cell("08h", "Tue", 90),
+        ChartPoint.Cell("09h", "Tue", null)
+    }
+});
+chart.Model = model;
+~~~
+
+Leave Minimum and Maximum unset for automatic scaling. With fixed limits, values beyond the limits use the nearest endpoint color. The tooltip still shows the original value. Use **Thang màu** in the designer to change the limits and colors, or override `CellColor` and `DrawCell`.
+
+## Sankey
+
+[View the still image and animation](#chart-gallery)
+
+Use one SankeySeries. Each point takes a source name, a target name and a nonnegative weight. Node names are case-sensitive. Repeated links add up, zero flows are skipped and cycles are unsupported. The larger of the incoming and outgoing totals determines node height.
+
+~~~csharp
+var model = new ChartModel { Title = "Orders" };
+model.Series.Add(new SankeySeries
+{
+    NodeWidth = 16,
+    NodeGap = 24,
+    LinkOpacity = 105,
+    Items = new[]
+    {
+        new ChartPoint("Website", "Warehouse", 70),
+        new ChartPoint("App", "Warehouse", 30),
+        new ChartPoint("Warehouse", "Express", 40),
+        new ChartPoint("Warehouse", "Standard", 60)
+    }
+});
+chart.Model = model;
+~~~
+
+Hover over a ribbon for its value or a node for its totals. Use the designer to set the palette, spacing, opacity and labels. Override `DrawLink`, `DrawNode` or `NodeColor` to customize rendering.
 
 ## Radar
 

@@ -40,6 +40,17 @@ public partial class ChartLegend : ObservableObject
 {
     private bool visible = true;
     private bool? bold, italic;
+    internal bool? BoldOverride
+    {
+        get => bold;
+        set => Set(ref bold, value, nameof(Bold));
+    }
+
+    internal bool? ItalicOverride
+    {
+        get => italic;
+        set => Set(ref italic, value, nameof(Italic));
+    }
     private double fontSize;
     private string fontFamily = "";
     private int? textColor;

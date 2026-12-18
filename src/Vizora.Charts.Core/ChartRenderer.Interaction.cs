@@ -27,6 +27,7 @@ public sealed partial class ChartRenderer
         public readonly ChartPoint? Point;
         public readonly BarGeometry Bounds;
         public readonly Func<double, double, string?> Read;
+        public Action<IHoverCanvas, double>? Highlight;
 
         public Hit(SeriesBase series, ChartPoint? point, BarGeometry bounds, Func<double, double, string?> read)
         {
@@ -42,7 +43,7 @@ public sealed partial class ChartRenderer
 
     private readonly List<Hit> hits = new();
     private BarGeometry plot;
-    private bool radarPlot;
+    private bool fixedPlot;
     private double margin;
     private double offsetX, offsetY;
     private bool dragging, moved;
@@ -50,7 +51,7 @@ public sealed partial class ChartRenderer
     public double ZoomFactor { get; private set; } = 1;
     public PointInfo? SelectedPoint { get; private set; }
     public event EventHandler? ViewChanged;
-    public bool CanZoom => plot.Width > 0 && !radarPlot;
+    public bool CanZoom => plot.Width > 0 && !fixedPlot;
     public bool IsDragging => dragging;
 
     public void InvalidateModel(ChartModel? model)
@@ -166,7 +167,7 @@ public sealed partial class ChartRenderer
         foreach (var h in hits)
         {
             if (!Matches(h)) continue;
-            if (h.Series.UsesColumnSlot)
+            if (h.Series.UsesColumnSlot || h.Series is HeatMapSeries)
             {
                 double x = h.Bounds.X, y = h.Bounds.Y, r = x + h.Bounds.Width, b = y + h.Bounds.Height;
                 canvas.Line(x, y, r, y, Ink, 2);

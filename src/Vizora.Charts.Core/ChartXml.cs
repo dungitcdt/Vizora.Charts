@@ -1,0 +1,335 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace Vizora.Charts;
+
+public static class ChartXml
+{
+    public static string Serialize(ChartModel model, bool includeData = true)
+    {
+        if (model == null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        var root = new XElement("Chart", new XAttribute("Version", 1), new XAttribute("Data", includeData),
+            Attributes(DesignField.General(model)), WriteTheme(model.Theme),
+            new XElement("Legend", Attributes(DesignField.Legend(model.Legend))));
+
+        foreach (var series in model.Series)
+        {
+            var node = new XElement("Series", new XAttribute("Type", series.GetType().Name),
+                Attributes(DesignField.Series(series)));
+
+            if (includeData)
+            {
+                node.Add(series.Items.Select(WritePoint));
+            }
+
+            root.Add(node);
+        }
+
+        return root.ToString();
+    }
+
+    private static IEnumerable<XAttribute> Attributes(IEnumerable<DesignField> fields)
+        => fields.Select(field => new XAttribute(field.Key, field.Value));
+
+    public static ChartModel Deserialize(string xml) => Read(xml, new ChartModel(), out _);
+
+    public static void Apply(ChartModel target, string xml)
+    {
+        if (target == null)
+        {
+            throw new ArgumentNullException(nameof(target));
+        }
+
+        // Parse and run every setter on a detached copy before changing the live chart.
+        var draft = Read(xml, target, out var data);
+        target.BeginUpdate();
+
+        try
+        {
+            target.Title = draft.Title;
+            target.Theme = draft.Theme;
+            target.RadarMaximum = draft.RadarMaximum;
+            Transfer(DesignField.Legend(draft.Legend), DesignField.Legend(target.Legend));
+
+            if (target.Series.Count == 0)
+            {
+                foreach (var series in draft.Series.ToArray())
+                {
+                    draft.Series.Remove(series);
+                    target.Series.Add(series);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < draft.Series.Count; i++)
+                {
+                    Transfer(DesignField.Series(draft.Series[i]), DesignField.Series(target.Series[i]));
+                    if (data)
+                    {
+                        target.Series[i].Items = draft.Series[i].Items;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            target.EndUpdate();
+        }
+    }
+
+    private static void Transfer(IEnumerable<DesignField> source, IEnumerable<DesignField> destination)
+    {
+        var fields = destination.ToDictionary(f => f.Key);
+        foreach (var field in source)
+        {
+            var target = fields[field.Key];
+            if (target.Value != field.Value)
+            {
+                target.Set(field.Value);
+            }
+        }
+    }
+
+    internal static ChartModel Read(string xml, ChartModel source, out bool data)
+    {
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 64 * 1024 * 1024
+        };
+
+        using var reader = XmlReader.Create(new StringReader(xml), settings);
+        var root = XDocument.Load(reader).Root ?? throw new FormatException("Thiếu Chart.");
+        if (root.Name != "Chart" || Required(root, "Version") != "1" ||
+            root.Elements("Legend").Count() != 1 || root.Elements("Theme").Count() != 1 ||
+            root.Elements().Any(e => e.Name != "Series" && e.Name != "Theme" && e.Name != "Legend") ||
+            root.Elements().Any(e => e.Name != "Series" && e.HasElements))
+        {
+            throw new FormatException("Cấu trúc hoặc phiên bản XML không hợp lệ.");
+        }
+
+        data = XmlConvert.ToBoolean(Required(root, "Data"));
+        var result = new ChartModel
+        {
+            Legend = (ChartLegend)source.Legend.CopyForDesign(),
+            Theme = ReadTheme(root.Element("Theme")!),
+            LabelFormatter = source.LabelFormatter,
+            ValueFormatter = source.ValueFormatter,
+            SecondaryValueFormatter = source.SecondaryValueFormatter
+        };
+        var nodes = root.Elements("Series").ToArray();
+
+        if (source.Series.Count != 0 && nodes.Length != source.Series.Count)
+        {
+            throw new FormatException("Số chuỗi dữ liệu không khớp với biểu đồ.");
+        }
+
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            var node = nodes[i];
+            var type = Required(node, "Type");
+            var series = source.Series.Count == 0 ? Create(type)
+                : (SeriesBase)source.Series[i].CopyForDesign();
+
+            if (series.GetType().Name != type)
+            {
+                throw new FormatException($"Chuỗi {i + 1} cần kiểu {series.GetType().Name}.");
+            }
+
+            ReadFields(node, DesignField.Series(series), "Type");
+            if (node.Elements().Any(e => e.Name != "Point") || (!data && node.HasElements))
+            {
+                throw new FormatException("Dữ liệu không khớp với thuộc tính Data.");
+            }
+
+            if (data)
+            {
+                series.Items = node.Elements("Point").Select(ReadPoint).ToArray();
+                if (series.Items.Any(p => (p.Row != null) != (series is HeatMapSeries)))
+                {
+                    throw new FormatException("Ô dữ liệu cần thuộc chuỗi HeatMap.");
+                }
+                if (series.Items.Any(p => (p.Target != null) != (series is SankeySeries)))
+                {
+                    throw new FormatException("Dữ liệu luồng phải thuộc chuỗi Sankey.");
+                }
+            }
+
+            result.Series.Add(series);
+        }
+
+        ReadFields(root, DesignField.General(result), "Version", "Data");
+        ReadFields(root.Element("Legend")!, DesignField.Legend(result.Legend));
+        return result;
+    }
+
+    private static void ReadFields(XElement node, IEnumerable<DesignField> options, params string[] skip)
+    {
+        var fields = options.ToDictionary(f => f.Key);
+        foreach (var attribute in node.Attributes())
+        {
+            var key = attribute.Name.ToString();
+            if (skip.Contains(key))
+            {
+                continue;
+            }
+
+            if (!fields.TryGetValue(key, out var field))
+            {
+                throw new FormatException($"Thuộc tính không được hỗ trợ: {key}");
+            }
+
+            field.Set(attribute.Value);
+        }
+    }
+
+    private static SeriesBase Create(string type) => type switch
+    {
+        nameof(LineSeries) => new LineSeries(),
+        nameof(AreaSeries) => new AreaSeries(),
+        nameof(ColumnSeries) => new ColumnSeries(),
+        nameof(BarSeries) => new BarSeries(),
+        nameof(ScatterSeries) => new ScatterSeries(),
+        nameof(BubbleSeries) => new BubbleSeries(),
+        nameof(PieSeries) => new PieSeries(),
+        nameof(DoughnutSeries) => new DoughnutSeries(),
+        nameof(RadarSeries) => new RadarSeries(),
+        nameof(CandlestickSeries) => new CandlestickSeries(),
+        nameof(GaugeSeries) => new GaugeSeries(),
+        nameof(SankeySeries) => new SankeySeries(),
+        nameof(HeatMapSeries) => new HeatMapSeries(),
+        _ => throw new FormatException($"Dùng Apply trên biểu đồ đã có chuỗi {type}.")
+    };
+
+    private static string Required(XElement node, string name)
+        => (string?)node.Attribute(name) ?? throw new FormatException($"Thiếu {name} trong {node.Name}.");
+
+    private static XElement WriteTheme(ChartTheme theme)
+    {
+        if (theme == ChartTheme.Light || theme == ChartTheme.Dark)
+        {
+            return new XElement("Theme", theme == ChartTheme.Dark ? "Dark" : "Light");
+        }
+
+        var colors = new[] { theme.Background, theme.Foreground, theme.Muted,
+            theme.Grid, theme.Baseline, theme.Highlight }.Concat(theme.Palette);
+        return new XElement("Theme", string.Join(",", colors.Select(DesignField.Hex)));
+    }
+
+    private static ChartTheme ReadTheme(XElement node)
+    {
+        if (node.Value == "Light" || node.Value == "Dark")
+        {
+            return node.Value == "Dark" ? ChartTheme.Dark : ChartTheme.Light;
+        }
+
+        var rgb = node.Value.Split(',').Select(DesignField.ParseColor).ToArray();
+        if (rgb.Length < 7)
+        {
+            throw new FormatException("Bảng màu không đầy đủ.");
+        }
+
+        return new ChartTheme(rgb[0], rgb[1], rgb[2], rgb[3], rgb[4], rgb[5], rgb.Skip(6).ToArray());
+    }
+
+    private static XElement WritePoint(ChartPoint p)
+    {
+        if (p.Row != null)
+        {
+            return new XElement("Point", new XAttribute("Column", p.Column!), new XAttribute("Row", p.Row),
+                p.Y.HasValue ? new XAttribute("Value", p.Y.Value) : null);
+        }
+
+        if (p.Target != null)
+        {
+            return new XElement("Point", new XAttribute("Source", p.Source!),
+                new XAttribute("Target", p.Target), new XAttribute("Value", p.Y!.Value));
+        }
+
+        var node = new XElement("Point", p.Kind switch
+        {
+            AxisKind.Category => new XAttribute("Category", p.Category!),
+            AxisKind.DateTime => new XAttribute("Date", p.Date),
+            _ => new XAttribute("X", p.X)
+        });
+
+        if (p.Y.HasValue)
+        {
+            node.Add(new XAttribute("Y", p.Y.Value));
+        }
+
+        if (p.Open.HasValue)
+        {
+            node.Add(new XAttribute("Open", p.Open.Value), new XAttribute("High", p.High!.Value),
+                new XAttribute("Low", p.Low!.Value));
+        }
+        else if (p.Size != 1)
+        {
+            node.Add(new XAttribute("Size", p.Size));
+        }
+
+        return node;
+    }
+
+    private static ChartPoint ReadPoint(XElement node)
+    {
+        if (!node.HasElements && node.Attribute("Row") != null &&
+            node.Attributes().All(a => a.Name.ToString() is "Column" or "Row" or "Value"))
+        {
+            return ChartPoint.Cell(Required(node, "Column"), Required(node, "Row"), (double?)node.Attribute("Value"));
+        }
+
+        if (!node.HasElements && node.Attributes().Count() == 3 && node.Attribute("Target") != null)
+        {
+            return new ChartPoint(Required(node, "Source"), Required(node, "Target"),
+                XmlConvert.ToDouble(Required(node, "Value")));
+        }
+
+        if (node.HasElements || node.Attributes().Any(a => a.Name.ToString() is not
+            ("Category" or "Date" or "X" or "Y" or "Size" or "Open" or "High" or "Low")))
+        {
+            throw new FormatException("Thuộc tính Point không hợp lệ.");
+        }
+
+        var label = (string?)node.Attribute("Category");
+        var date = (DateTime?)node.Attribute("Date");
+        var x = (double?)node.Attribute("X");
+        var y = (double?)node.Attribute("Y");
+        var size = (double?)node.Attribute("Size");
+        var open = (double?)node.Attribute("Open");
+        var high = (double?)node.Attribute("High");
+        var low = (double?)node.Attribute("Low");
+
+        if ((label != null ? 1 : 0) + (date.HasValue ? 1 : 0) + (x.HasValue ? 1 : 0) != 1 ||
+            (size.HasValue && (!x.HasValue || open.HasValue)) ||
+            (y.HasValue && (double.IsNaN(y.Value) || double.IsInfinity(y.Value))))
+        {
+            throw new FormatException("Điểm dữ liệu không hợp lệ.");
+        }
+
+        if (open.HasValue || high.HasValue || low.HasValue)
+        {
+            if (open is not double o || high is not double h || low is not double l || y is not double c)
+            {
+                throw new FormatException("Nến cần đủ bốn giá OHLC.");
+            }
+
+            return label != null ? new ChartPoint(label, o, h, l, c)
+                : date.HasValue ? new ChartPoint(date.Value, o, h, l, c)
+                : new ChartPoint(x!.Value, o, h, l, c);
+        }
+
+        return label != null ? new ChartPoint(label, y)
+            : date.HasValue ? new ChartPoint(date.Value, y)
+            : new ChartPoint(x!.Value, y, size ?? 1);
+    }
+}

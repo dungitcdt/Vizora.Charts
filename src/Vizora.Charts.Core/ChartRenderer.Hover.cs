@@ -133,8 +133,14 @@ public sealed partial class ChartRenderer
 
     private void DrawPointHover(IHoverCanvas canvas, Hit hit, int color, double t)
     {
+        if (hit.Highlight != null)
+        {
+            hit.Highlight(canvas, t);
+            return;
+        }
+
         var b = hit.Bounds;
-        if (hit.Series.UsesColumnSlot)
+        if (hit.Series.UsesColumnSlot || hit.Series is HeatMapSeries)
         {
             var extra = 3 * t;
             canvas.Opacity = .23 * t;

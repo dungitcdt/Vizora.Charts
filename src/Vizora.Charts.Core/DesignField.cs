@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml;
+
+namespace Vizora.Charts;
+
+// The editor and the XML reader use the same closed set of writable properties.
+internal sealed class DesignField
+{
+    internal string Key
+    {
+        get;
+    }
+
+    internal string Label
+    {
+        get;
+    }
+
+    internal string[]? Choices
+    {
+        get;
+    }
+
+    internal string[]? Captions
+    {
+        get;
+    }
+
+    internal string Value => read();
+    private readonly Func<string> read;
+    private readonly Action<string> write;
+
+    internal DesignField(string key, string label, Func<string> get, Action<string> set,
+        string[]? choices = null, string[]? captions = null)
+    {
+        Key = key;
+        Label = label;
+        read = get;
+        write = set;
+        Choices = choices;
+        Captions = captions;
+    }
+
+    internal void Set(string value)
+    {
+        if (Choices != null && !Choices.Contains(value))
+        {
+            throw new FormatException(Label);
+        }
+
+        try
+        {
+            write(value);
+        }
+        catch (Exception e) when (e is ArgumentException or OverflowException or FormatException)
+        {
+            throw new FormatException($"Giá trị không hợp lệ cho {Label}.", e);
+        }
+    }
+
+    private static DesignField Toggle(string key, string label, Func<bool> get, Action<bool> set)
+        => new(key, label, () => XmlConvert.ToString(get()), v => set(XmlConvert.ToBoolean(v)),
+            new[] { "true", "false" }, new[] { "Bật", "Tắt" });
+
+    private static DesignField Number(string key, string label, Func<double> get, Action<double> set)
+        => new(key, label, () => XmlConvert.ToString(get()), v => set(XmlConvert.ToDouble(v)));
+
+    private static DesignField Choice<T>(string key, string label, Func<T> get, Action<T> set,
+        params string[] captions) where T : struct, Enum
+        => new(key, label, () => get().ToString(), v => set((T)Enum.Parse(typeof(T), v)),
+            Enum.GetNames(typeof(T)), captions);
+
+    internal static string Hex(int value) => $"#{value:X6}";
+
+    internal static int ParseColor(string text)
+    {
+        if (text.Length != 7 || text[0] != '#' || !text.Skip(1).All(Uri.IsHexDigit))
+        {
+            throw new FormatException("Dùng màu #RRGGBB.");
+        }
+
+        return Convert.ToInt32(text.Substring(1), 16);
+    }
+
+    private static DesignField Color(string key, string label, Func<int?> get, Action<int?> set)
+        => new(key, label + " (#RRGGBB)", () => get() is int c ? Hex(c) : "",
+            v => set(v.Length == 0 ? null : ParseColor(v)));
+
+    internal static IEnumerable<DesignField> General(ChartModel model)
+    {
+        yield return new DesignField("Title", "Tiêu đề", () => model.Title, v => model.Title = v);
+        if (model.Series.Any(s => s is RadarSeries))
+        {
+            yield return new DesignField("RadarMaximum", "Giới hạn Radar",
+                () => model.RadarMaximum is double n ? XmlConvert.ToString(n) : "",
+                v => model.RadarMaximum = v == "" ? null : XmlConvert.ToDouble(v));
+        }
+    }
+
+    internal static IEnumerable<DesignField> Legend(ChartLegend legend)
+    {
+        yield return Toggle("Visible", "Hiện chú thích", () => legend.Visible, v => legend.Visible = v);
+        yield return Choice("Position", "Vị trí", () => legend.Position, v => legend.Position = v,
+            "Tự động", "Trên", "Dưới", "Trái", "Phải");
+        yield return new DesignField("FontFamily", "Phông chữ", () => legend.FontFamily, v => legend.FontFamily = v);
+        yield return Number("FontSize", "Cỡ chữ (0 = tự động)", () => legend.FontSize, v => legend.FontSize = v);
+        yield return FontStyle("Bold", "Đậm", () => legend.BoldOverride, v => legend.BoldOverride = v);
+        yield return FontStyle("Italic", "Nghiêng", () => legend.ItalicOverride, v => legend.ItalicOverride = v);
+        yield return Color("TextColor", "Màu chữ", () => legend.TextColor, v => legend.TextColor = v);
+    }
+
+    private static DesignField FontStyle(string key, string label, Func<bool?> get, Action<bool?> set)
+        => new(key, label, () => get() is bool b ? XmlConvert.ToString(b) : "",
+            v => set(v == "" ? null : XmlConvert.ToBoolean(v)),
+            new[] { "", "true", "false" }, new[] { "Theo biểu đồ", "Bật", "Tắt" });
+
+    internal static IEnumerable<DesignField> Series(SeriesBase series)
+    {
+        yield return new DesignField("Name", "Tên chuỗi", () => series.Name, v => series.Name = v);
+
+        if (series is HeatMapSeries heat)
+        {
+            yield return Color("LowColor", "Màu thấp", () => heat.LowColor,
+                v => heat.LowColor = v ?? throw new FormatException());
+            yield return Color("MiddleColor", "Màu giữa", () => heat.MiddleColor,
+                v => heat.MiddleColor = v ?? throw new FormatException());
+            yield return Color("HighColor", "Màu cao", () => heat.HighColor,
+                v => heat.HighColor = v ?? throw new FormatException());
+            yield return new DesignField("Minimum", "Cận dưới (trống = tự động)",
+                () => heat.Minimum is double min ? XmlConvert.ToString(min) : "",
+                v => heat.Minimum = v == "" ? null : XmlConvert.ToDouble(v));
+            yield return new DesignField("Maximum", "Cận trên (trống = tự động)",
+                () => heat.Maximum is double max ? XmlConvert.ToString(max) : "",
+                v => heat.Maximum = v == "" ? null : XmlConvert.ToDouble(v));
+            yield return Number("CellGap", "Khoảng cách ô", () => heat.CellGap, v => heat.CellGap = v);
+            yield return Number("CornerRadius", "Bo góc", () => heat.CornerRadius, v => heat.CornerRadius = v);
+            yield return Toggle("ShowValues", "Hiện giá trị", () => heat.ShowValues, v => heat.ShowValues = v);
+            yield break;
+        }
+
+        yield return Color("Color", series is CandlestickSeries ? "Màu tăng" : "Màu", () => series.Color, v => series.Color = v);
+        if (series is SankeySeries flow)
+        {
+            yield return new DesignField("Colors", "Bảng màu (#RRGGBB, #RRGGBB)",
+                () => string.Join(",", flow.Colors.Select(Hex)),
+                v => flow.Colors = v == "" ? Array.Empty<int>() : v.Split(',').Select(c => ParseColor(c.Trim())).ToArray());
+            yield return Number("NodeWidth", "Độ rộng nút", () => flow.NodeWidth, v => flow.NodeWidth = v);
+            yield return Number("NodeGap", "Khoảng cách nút", () => flow.NodeGap, v => flow.NodeGap = v);
+            yield return new DesignField("LinkOpacity", "Độ đậm dải (0–255)",
+                () => XmlConvert.ToString(flow.LinkOpacity), v => flow.LinkOpacity = XmlConvert.ToByte(v));
+            yield return Toggle("ShowLabels", "Tên nút", () => flow.ShowLabels, v => flow.ShowLabels = v);
+            yield return Toggle("ShowValues", "Giá trị", () => flow.ShowValues, v => flow.ShowValues = v);
+            yield break;
+        }
+
+        if (series is not CircularSeries and not RadarSeries)
+        {
+            yield return Choice("Axis", "Trục Y", () => series.Axis, v => series.Axis = v, "Chính", "Phụ");
+        }
+
+        if (series is ColumnSeries column)
+        {
+            yield return Choice("Stacking", "Xếp chồng", () => column.Stacking, v => column.Stacking = v,
+                "Không", "Cộng dồn", "Phần trăm");
+            yield return new DesignField("StackGroup", "Nhóm", () => column.StackGroup, v => column.StackGroup = v);
+        }
+
+        if (series is LineSeries line)
+        {
+            yield return Toggle("ShowMarkers", "Hiện điểm", () => line.ShowMarkers, v => line.ShowMarkers = v);
+            yield return Number("StrokeWidth", "Độ dày nét", () => line.StrokeWidth, v => line.StrokeWidth = v);
+        }
+
+        if (series is AreaSeries area)
+        {
+            yield return Opacity(() => area.FillOpacity, v => area.FillOpacity = v);
+        }
+
+        if (series is ScatterSeries scatter)
+        {
+            yield return Number("Radius", "Bán kính", () => scatter.Radius, v => scatter.Radius = v);
+        }
+
+        if (series is RadarSeries radar)
+        {
+            yield return Toggle("ShowMarkers", "Hiện điểm", () => radar.ShowMarkers, v => radar.ShowMarkers = v);
+            yield return Number("StrokeWidth", "Độ dày nét", () => radar.StrokeWidth, v => radar.StrokeWidth = v);
+            yield return Opacity(() => radar.FillOpacity, v => radar.FillOpacity = v);
+        }
+
+        if (series is CandlestickSeries candle)
+        {
+            yield return Color("FallingColor", "Màu giảm", () => candle.FallingColor,
+                v => candle.FallingColor = v ?? throw new FormatException());
+            yield return Number("WidthRatio", "Độ rộng (0–1)", () => candle.WidthRatio, v => candle.WidthRatio = v);
+        }
+
+        if (series is CircularSeries pie)
+        {
+            yield return Number("StartAngle", "Góc bắt đầu (°)", () => pie.StartAngle, v => pie.StartAngle = v);
+            yield return Toggle("ShowLabels", "Hiện nhãn", () => pie.ShowLabels, v => pie.ShowLabels = v);
+            yield return new DesignField("Colors", "Bảng màu (#RRGGBB, #RRGGBB)",
+                () => string.Join(",", pie.Colors.Select(Hex)),
+                v => pie.Colors = v == "" ? Array.Empty<int>() : v.Split(',').Select(c => ParseColor(c.Trim())).ToArray());
+
+            if (pie is GaugeSeries gauge)
+            {
+                yield return Number("Maximum", "Giá trị tối đa", () => gauge.Maximum, v => gauge.Maximum = v);
+                yield return Number("SweepAngle", "Góc quét (°)", () => gauge.SweepAngle, v => gauge.SweepAngle = v);
+                yield return Number("CornerRadius", "Bo góc", () => gauge.CornerRadius, v => gauge.CornerRadius = v);
+                yield return Color("TrackColor", "Màu nền cung", () => gauge.TrackColor, v => gauge.TrackColor = v);
+            }
+            else
+            {
+                yield return Choice("LabelPosition", "Vị trí nhãn", () => pie.LabelPosition, v => pie.LabelPosition = v,
+                    "Bên trong", "Bên ngoài");
+                yield return Toggle("ShowLeaderLines", "Đường nối", () => pie.ShowLeaderLines, v => pie.ShowLeaderLines = v);
+            }
+
+            if (pie is DoughnutSeries ring)
+            {
+                yield return Number("HoleRatio", "Tỷ lệ lỗ (0–1)", () => ring.HoleRatio, v => ring.HoleRatio = v);
+            }
+        }
+    }
+
+    private static DesignField Opacity(Func<byte> get, Action<byte> set)
+        => new("FillOpacity", "Độ đậm vùng tô (0–255)", () => XmlConvert.ToString(get()), v => set(XmlConvert.ToByte(v)));
+}

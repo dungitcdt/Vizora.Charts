@@ -45,7 +45,8 @@ public sealed partial class ChartRenderer
     private int Color(SeriesBase s, int i) => s.Color ?? theme.Palette[i % theme.Palette.Count];
     private static string Name(SeriesBase s, int i) => string.IsNullOrWhiteSpace(s.Name) ? $"Series {i + 1}" : s.Name;
 
-    private BarGeometry Header(IChartCanvas canvas, ChartModel model, double width, double height)
+    private BarGeometry Header(IChartCanvas canvas, ChartModel model, double width, double height,
+        LegendItem[]? customEntries = null)
     {
         double top = 12;
         if (!string.IsNullOrEmpty(model.Title))
@@ -72,7 +73,8 @@ public sealed partial class ChartRenderer
             }
         }
 
-        var layout = model.Legend.Arrange(canvas, theme, new BarGeometry(0, top, width, height - top), entries);
+        var layout = model.Legend.Arrange(canvas, theme, new BarGeometry(0, top, width, height - top),
+            customEntries == null ? entries : customEntries);
         layout.Paint();
         return layout.Remaining;
     }
@@ -82,7 +84,7 @@ public sealed partial class ChartRenderer
         InvalidateModel(model);
         ResetHover();
 
-        radarPlot = false;
+        fixedPlot = false;
         plot = default;
         hits.Clear();
         slices.Clear();
@@ -104,9 +106,23 @@ public sealed partial class ChartRenderer
         if (theme.Background != 0xffffff) canvas.Fill(0, 0, width, height, 0, theme.Background);
 
         var series = model.Series;
+        if (series.Any(s => s is HeatMapSeries))
+        {
+            fixedPlot = true;
+            DrawHeatMap(canvas, model, width, height, Message);
+            return;
+        }
+
+        if (series.Any(s => s is SankeySeries))
+        {
+            fixedPlot = true;
+            DrawSankey(canvas, model, width, height, Message);
+            return;
+        }
+
         if (series.Any(s => s is RadarSeries))
         {
-            radarPlot = true;
+            fixedPlot = true;
             DrawRadar(canvas, model, width, height, Message);
             return;
         }

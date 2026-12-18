@@ -13,6 +13,38 @@ public enum StackMode { None, Stacked, Percent }
 public readonly struct ChartPoint
 {
     public string? Category { get; }
+    public string? Source => Target == null ? null : Category;
+    public string? Target { get; }
+    public string? Row { get; }
+    public string? Column => Row == null ? null : Category;
+
+    public static ChartPoint Cell(string column, string row, double? value)
+        => new ChartPoint(column, value, row);
+
+    private ChartPoint(string column, double? value, string row) : this(column, value)
+    {
+        if (string.IsNullOrWhiteSpace(column) || string.IsNullOrWhiteSpace(row))
+        {
+            throw new ArgumentException("Heatmap cells need a column and a row.");
+        }
+
+        Row = row;
+    }
+
+    public ChartPoint(string source, string target, double value) : this(source, value)
+    {
+        if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(target))
+        {
+            throw new ArgumentException("Sankey endpoints must have names.");
+        }
+
+        if (!Finite(value) || value < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
+        Target = target;
+    }
     public double X { get; }
     public DateTime Date { get; }
     public double? Y { get; }
@@ -76,6 +108,8 @@ public readonly struct ChartPoint
         Y = y.HasValue && Finite(y.Value) ? y : null;
         Kind = AxisKind.Linear;
         Category = null;
+        Target = null;
+        Row = null;
         Date = default;
     }
 
@@ -96,6 +130,13 @@ public static class ChartData
 
 public abstract class ObservableObject : INotifyPropertyChanged
 {
+    internal ObservableObject CopyForDesign()
+    {
+        var copy = (ObservableObject)MemberwiseClone();
+        copy.PropertyChanged = null;
+        return copy;
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     protected void Set<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string name = "")
