@@ -43,7 +43,7 @@ internal static partial class Program
             renderer.SelectedPoint?.Point.Target == "C", "Sankey bypass clears intermediate node");
         Check(renderer.HoverAt(x, y, 0, 160)?.Contains("A → C") == true, "Sankey link hover");
         var design = new ChartDesign(model);
-        design.UsePalette(ChartDesign.Palettes[1].Colors);
+        ChartPalette.Ocean.ApplyTo(design.Preview);
         var fields = design.Sections().SelectMany(page => page.Fields).ToArray();
         design.Edit(fields.Single(f => f.Key == "NodeWidth"), "21");
         design.Edit(fields.Single(f => f.Key == "ShowValues"), "false");

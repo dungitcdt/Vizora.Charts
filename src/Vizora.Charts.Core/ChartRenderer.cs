@@ -57,9 +57,9 @@ public sealed partial class ChartRenderer
 
         var entries = new List<LegendItem>();
 
-        for (var i = 0; i < model.Series.Count; i++)
+        for (var i = 0; i < model.RenderSeries.Count; i++)
         {
-            var s = model.Series[i];
+            var s = model.RenderSeries[i];
             var label = Name(s, i) + (s.Axis == ValueAxis.Secondary ? " (phải)" : "");
 
             if (s is WaterfallSeries waterfall)
@@ -98,8 +98,8 @@ public sealed partial class ChartRenderer
         currentSeries = null;
 
         if (SelectedSlice != null
-            && (model?.Series.Count != 1
-                || model.Series[0] != selectedSeries
+            && (model?.RenderSeries.Count != 1
+                || model.RenderSeries[0] != selectedSeries
                 || SelectedSlice.Index >= selectedSeries!.Items.Count
                 || !selectedSeries.Items[SelectedSlice.Index].Equals(SelectedSlice.Point)))
             ClearSelection();
@@ -112,7 +112,12 @@ public sealed partial class ChartRenderer
 
         if (theme.Background != 0xffffff) canvas.Fill(0, 0, width, height, 0, theme.Background);
 
-        var series = model.Series;
+        var series = model.RenderSeries;
+        if (model.DataBindingError is string bindingError)
+        {
+            Message(bindingError);
+            return;
+        }
         foreach (var item in series)
         {
             if (item is ColumnSeries { Stacking: StackMode.None })

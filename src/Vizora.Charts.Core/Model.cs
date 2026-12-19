@@ -20,6 +20,14 @@ public enum WaterfallPointKind
 
 public readonly struct ChartPoint
 {
+    public string? PivotKey { get; }
+
+    internal ChartPoint(ChartPoint point, string pivotKey)
+    {
+        this = point;
+        PivotKey = pivotKey;
+    }
+
     public WaterfallPointKind WaterfallKind { get; }
 
     private ChartPoint(string label, double amount, WaterfallPointKind kind) : this(label, amount)
@@ -179,6 +187,7 @@ public readonly struct ChartPoint
         Row = null;
         GroupPath = null;
         WaterfallKind = WaterfallPointKind.Change;
+        PivotKey = null;
         Date = default;
     }
 
@@ -216,7 +225,7 @@ public abstract class ObservableObject : INotifyPropertyChanged
     }
 }
 
-public sealed class ChartModel : ObservableObject
+public sealed partial class ChartModel : ObservableObject
 {
     private double? radarMaximum;
     public double? RadarMaximum
@@ -302,6 +311,16 @@ public sealed class ChartModel : ObservableObject
 
     private void OnChanged(object sender, PropertyChangedEventArgs e)
     {
+        if ((sender == this && e.PropertyName == nameof(DataSource)) ||
+            (sender is SeriesBase && DataSource != null && e.PropertyName is
+                nameof(SeriesBase.XMember) or nameof(SeriesBase.YMember) or nameof(SeriesBase.PointSelector)
+                or nameof(ColumnSeries.LowMember) or nameof(SeriesBase.PivotMember)
+                or nameof(SeriesBase.PivotAggregation) or nameof(SeriesBase.PivotMissingAsZero)))
+        {
+            RefreshData();
+            return;
+        }
+
         if (depth == 0 && (sender == legend || sender == this && e.PropertyName is nameof(Theme) or nameof(Legend)))
             Changed?.Invoke(this, EventArgs.Empty);
         else Notify(sender is SeriesBase && e.PropertyName == nameof(SeriesBase.Items));
@@ -312,13 +331,35 @@ public sealed class ChartModel : ObservableObject
     public void EndUpdate()
     {
         if (depth == 0) throw new InvalidOperationException("Call BeginUpdate first.");
-        if (--depth == 0 && dirty) Notify(false);
+        if (--depth != 0)
+        {
+            return;
+        }
+        if (bindingPending)
+        {
+            RefreshData();
+        }
+        else if (dirty)
+        {
+            Notify(false);
+        }
     }
 
-    public void Refresh() => Notify(true);
+    public void Refresh()
+    {
+        if (DataSource != null || boundSeries.Count != 0)
+        {
+            RefreshData();
+        }
+        else
+        {
+            Notify(true);
+        }
+    }
 
     private void Notify(bool data)
     {
+        displaySeries = null;
         if (data) DataRevision++;
         dirty = depth > 0;
         if (!dirty)

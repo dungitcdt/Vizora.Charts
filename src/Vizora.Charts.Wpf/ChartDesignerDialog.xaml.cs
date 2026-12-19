@@ -193,7 +193,7 @@ internal partial class ChartDesignerDialog : Window
             if (editor is TextBox input && field.Key.EndsWith("Color", StringComparison.Ordinal))
             {
                 var chips = new WrapPanel();
-                foreach (var rgb in ChartDesign.Palettes.SelectMany(p => p.Colors.Take(3)))
+                foreach (var rgb in ChartPalette.All.SelectMany(p => p.Colors.Take(3)))
                 {
                     var hex = DesignField.Hex(rgb);
                     var chip = new Button
@@ -213,7 +213,7 @@ internal partial class ChartDesignerDialog : Window
         if (active == 0 && Design.Preview.Series.Count > 0)
         {
             Fields.Children.Add(Caption("Bảng màu chuỗi"));
-            foreach (var palette in ChartDesign.Palettes)
+            foreach (var palette in ChartPalette.All)
             {
                 var band = new DockPanel();
                 var chips = new StackPanel { Orientation = Orientation.Horizontal };
@@ -237,7 +237,7 @@ internal partial class ChartDesignerDialog : Window
                 AutomationProperties.SetName(pick, palette.Name);
                 pick.Click += (_, _) =>
                 {
-                    Design.UsePalette(palette.Colors);
+                    palette.ApplyTo(Design.Preview);
                     RefreshNavigation();
                 };
                 Fields.Children.Add(pick);

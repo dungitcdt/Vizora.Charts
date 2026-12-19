@@ -41,6 +41,8 @@ internal sealed class ChartDesign
             "Visible" => "Bố cục",
             "FontFamily" => "Kiểu chữ",
             "Name" => "Thông tin chuỗi",
+            "XMember" => "Nguồn dữ liệu",
+            "PivotMember" => "Pivot",
             "Layout" => "Bố cục và tương tác",
             "Color" or "Colors" or "LowColor" => "Màu sắc",
             "Axis" => "Trục và hiển thị",
@@ -59,13 +61,6 @@ internal sealed class ChartDesign
             _ => null
         };
     }
-
-    internal static readonly (string Name, int[] Colors)[] Palettes =
-    {
-        ("Cổ điển", new[] { 0x3464da, 0x009681, 0xe57936, 0x834ec1, 0xc6476a, 0x4284ad }),
-        ("Đại dương", new[] { 0x075985, 0x0d9488, 0x38bdf8, 0x4338ca, 0x2dd4bf, 0x0284c7 }),
-        ("Hoàng hôn", new[] { 0xe05b40, 0x8b5cf6, 0xf59e0b, 0xdb2777, 0xf97316, 0x6b4195 })
-    };
 
     internal string Summary => $"{Preview.Series.Count} chuỗi   ·   {Preview.Series.Sum(s => (long)s.Items.Count):N0} điểm";
 
@@ -113,60 +108,6 @@ internal sealed class ChartDesign
         return series is CandlestickSeries candle ? candle.RisingColor : series.Color ?? colors[index % colors.Count];
     }
 
-    internal void UsePalette(int[] colors)
-    {
-        Preview.BeginUpdate();
-        try
-        {
-            for (int i = 0; i < Preview.Series.Count; i++)
-            {
-                var series = Preview.Series[i];
-                if (series is HeatMapSeries heat)
-                {
-                    heat.LowColor = HeatMapSeries.Blend(0xffffff, colors[0], .12);
-                    heat.MiddleColor = colors[1];
-                    heat.HighColor = HeatMapSeries.Blend(colors[0], 0x000000, .3);
-                }
-                else if (series is TreeMapSeries tree)
-                {
-                    tree.Color = null;
-                    tree.Colors = colors.ToArray();
-                }
-                else if (series is FunnelSeries funnel)
-                {
-                    funnel.Color = null;
-                    funnel.Colors = colors.ToArray();
-                }
-                else if (series is SankeySeries flow)
-                {
-                    flow.Color = null;
-                    flow.Colors = colors.ToArray();
-                }
-                else if (series is CircularSeries pie)
-                {
-                    pie.Colors = colors.ToArray();
-                }
-                else
-                {
-                    series.Color = colors[i % colors.Length];
-                    if (series is CandlestickSeries candle)
-                    {
-                        candle.FallingColor = colors[(i + 1) % colors.Length];
-                    }
-                    else if (series is WaterfallSeries waterfall)
-                    {
-                        waterfall.IncreaseColor = colors[(i + 1) % colors.Length];
-                        waterfall.DecreaseColor = colors[(i + 2) % colors.Length];
-                    }
-                }
-            }
-        }
-        finally
-        {
-            Preview.EndUpdate();
-        }
-    }
-
     internal IEnumerable<Page> Sections()
     {
         var general = DesignField.General(Preview).ToList();
@@ -188,6 +129,11 @@ internal sealed class ChartDesign
         {
             var series = Preview.Series[i];
             var fields = DesignField.Series(series).ToList();
+            if (source.DataSource == null || series.PointSelector != null)
+            {
+                fields.RemoveAll(f => f.Key is "XMember" or "YMember" or "LowMember"
+                    or "PivotMember" or "PivotAggregation" or "PivotMissingAsZero");
+            }
             if (series is ColumnSeries)
             {
                 if (series.Items.Any(p => p.IsRange))
@@ -256,6 +202,10 @@ internal sealed class ChartDesign
 
     internal void Apply()
     {
+        if (Preview.DataBindingError != null)
+        {
+            throw new FormatException(Preview.DataBindingError);
+        }
         foreach (var series in Preview.Series)
         {
             if (series is HeatMapSeries heat && heat.Minimum >= heat.Maximum)

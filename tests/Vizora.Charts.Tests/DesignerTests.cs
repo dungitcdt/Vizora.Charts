@@ -34,7 +34,18 @@ internal static partial class Program
             Check(model.Title == editor.Preview.Title && model.Series[0] == series &&
                 series.Color == 0x123456, $"Refresh retains design {mode}");
             ChartXml.Apply(model, original);
-            Check(ChartXml.Serialize(model) == original, $"Round trip including points {mode}");
+            if (model.DataSource != null)
+            {
+                var detached = ChartXml.Deserialize(original);
+                Check(ChartXml.Serialize(detached) == original &&
+                    ChartXml.Serialize(model, false) == ChartXml.Serialize(detached, false) &&
+                    model.Series[0].Items[0].Y != detached.Series[0].Items[0].Y,
+                    $"Restore design while keeping live source values {mode}");
+            }
+            else
+            {
+                Check(ChartXml.Serialize(model) == original, $"Round trip including points {mode}");
+            }
 
             if (model.Series.All(s => s.GetType().Assembly == typeof(SeriesBase).Assembly))
             {
@@ -94,6 +105,8 @@ internal static partial class Program
                 Check(Descendants(dialog).Any(c => c.Name == "Color"), "WinForms series page");
                 pages[0].PerformClick();
                 var controls = Descendants(dialog).ToList();
+                controls.OfType<Forms.Button>().Single(b => b.Text == "Aurora").PerformClick();
+                Check(dialog.Design.Preview.Series[0].Color == ChartPalette.Aurora.Colors[0], "WinForms Aurora palette");
                 controls.OfType<Forms.Button>().Single(b => b.Text == "Đại dương").PerformClick();
                 Check(dialog.Design.Preview.Series[0].Color == 0x075985, "WinForms palette");
                 controls.OfType<Forms.TextBox>().Single(t => t.Name == "Title").Text = "Design";
@@ -136,6 +149,10 @@ internal static partial class Program
                 pages[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(dialog.Fields.Children.OfType<Control>().Any(c => c.Name == "Color"), "WPF series page");
                 pages[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var neon = dialog.Fields.Children.OfType<Button>().Single(b =>
+                    System.Windows.Automation.AutomationProperties.GetName(b) == "Neon");
+                neon.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(dialog.Design.Preview.Series[0].Color == ChartPalette.Neon.Colors[0], "WPF Neon palette");
                 dialog.Fields.Children.OfType<Button>().First().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(dialog.Design.Preview.Series[0].Color == 0x3464da, "WPF palette");
                 dialog.Fields.Children.OfType<TextBox>().Single(t => t.Name == "Title").Text = "Design";

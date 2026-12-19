@@ -8,6 +8,27 @@ namespace Vizora.Charts.Samples;
 
 public sealed class SeriesInspector : UserControl
 {
+    private readonly Button editData = new()
+    {
+        Name = "EditData",
+        Text = "Sửa dữ liệu...",
+        Dock = DockStyle.Top,
+        AutoSize = true,
+        Visible = false
+    };
+    private System.Data.DataTable? table;
+    private bool editing;
+    private readonly DataGridView rows = new()
+    {
+        Name = "SourceRows",
+        Dock = DockStyle.Fill,
+        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+        AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+        RowHeadersWidth = 32,
+        BackgroundColor = Color.White,
+        Visible = false
+    };
+
     private readonly ComboBox selector = new()
     {
         Name = "SeriesSelector",
@@ -42,8 +63,42 @@ public sealed class SeriesInspector : UserControl
             AutoSize = true,
             Padding = new Padding(0, 2, 0, 6)
         };
+        Controls.Add(rows);
         Controls.Add(grid);
+        rows.DataError += (_, e) =>
+        {
+            e.ThrowException = false;
+            if (e.RowIndex >= 0 && e.RowIndex < rows.Rows.Count)
+            {
+                rows.Rows[e.RowIndex].ErrorText = "Nhập tháng và số hợp lệ.";
+            }
+        };
+        rows.RowValidating += (_, e) =>
+        {
+            if (table == null || e.RowIndex < 0 || e.RowIndex >= rows.Rows.Count)
+            {
+                return;
+            }
+            var row = rows.Rows[e.RowIndex];
+            if (row.IsNewRow)
+            {
+                return;
+            }
+            var key = Convert.ToString(row.Cells[0].Value)?.Trim();
+            if (series.Any(s => s.PivotMember.Length > 0) || table.Columns.Contains("Region"))
+            {
+                e.Cancel = string.IsNullOrWhiteSpace(key) ||
+                    (table.Columns.Contains("Region") && string.IsNullOrWhiteSpace(Convert.ToString(row.Cells["Region"].Value)));
+                row.ErrorText = e.Cancel ? "Nhập tháng và khu vực. Nhấn Esc để hủy." : "";
+                return;
+            }
+            e.Cancel = string.IsNullOrWhiteSpace(key) || table.DefaultView.Cast<System.Data.DataRowView>()
+                .Any(other => other != row.DataBoundItem && Convert.ToString(other[0]) == key);
+            row.ErrorText = e.Cancel ? "Nhập tháng riêng biệt. Nhấn Esc để hủy." : "";
+        };
         Controls.Add(selector);
+        Controls.Add(editData);
+        editData.Click += (_, _) => EditTable();
         Controls.Add(title);
         selector.SelectedIndexChanged += (_, _) => SelectSeries();
         grid.PropertyValueChanged += (_, e) =>
@@ -57,6 +112,11 @@ public sealed class SeriesInspector : UserControl
 
     public void Bind(ChartModel model, bool retainSelection = false)
     {
+        SetEditing(false);
+        rows.DataSource = null;
+        table = model.DataSource as System.Data.DataTable;
+        rows.DataSource = table;
+        editData.Visible = table != null;
         var previous = selector.SelectedIndex;
         grid.SelectedObject = null;
         series = model.Series.ToArray();
@@ -100,7 +160,24 @@ public sealed class SeriesInspector : UserControl
         }
         var selected = series.Length > 1 && index == 0
             ? series : new[] { series[series.Length == 1 ? 0 : index - 1] };
-        grid.SelectedObjects = selected.Select(item => (object)new EditableSeries(item)).ToArray();
+        grid.SelectedObjects = selected.Select(item => (object)new EditableSeries(item, table != null)).ToArray();
+    }
+
+    private void EditTable()
+    {
+        if (table == null || !rows.EndEdit())
+        {
+            return;
+        }
+        SetEditing(!editing);
+    }
+
+    private void SetEditing(bool value)
+    {
+        editing = value;
+        rows.Visible = editing;
+        grid.Visible = selector.Visible = !editing;
+        editData.Text = editing ? "Quay lại thuộc tính" : "Sửa dữ liệu...";
     }
 
     // Exclude source collections and calculated layout flags from the live editor.
@@ -108,9 +185,12 @@ public sealed class SeriesInspector : UserControl
     {
         private readonly SeriesBase item;
 
-        public EditableSeries(SeriesBase item)
+        private readonly bool bound;
+
+        public EditableSeries(SeriesBase item, bool bound)
         {
             this.item = item;
+            this.bound = bound;
         }
 
         public override object GetPropertyOwner(PropertyDescriptor pd) => item;
@@ -122,6 +202,9 @@ public sealed class SeriesInspector : UserControl
             var ranges = item is ColumnSeries && item.Items.Any(p => p.IsRange);
             var properties = TypeDescriptor.GetProperties(item, attributes).Cast<PropertyDescriptor>()
                 .Where(p => p.IsBrowsable && !p.IsReadOnly && p.Name is not ("Items" or "Colors" or "PercentageFormatter"))
+                .Where(p => bound || p.Name is not ("XMember" or "YMember" or "LowMember"))
+                .Where(p => !p.Name.StartsWith("Pivot", StringComparison.Ordinal) ||
+                    (bound && item is ColumnSeries or LineSeries or ScatterSeries or RadarSeries))
                 .Where(p => ranges ? p.Name is not ("Stacking" or "StackGroup") : p.Name != "RangeLabels")
                 .Where(p => item is not GaugeSeries || p.Name != "ExplodeDistance");
             return new PropertyDescriptorCollection(properties.ToArray(), true);

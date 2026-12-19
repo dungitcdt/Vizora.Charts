@@ -92,7 +92,7 @@ public sealed partial class ChartRenderer
                 {
                     if (incoming?.Key != hit)
                     {
-                        var index = cachedModel!.Series.IndexOf(hit.Series);
+                        var index = cachedModel!.RenderSeries.IndexOf(hit.Series);
                         var color = Color(hit.Series, Math.Max(0, index));
                         if (hit.Series is CandlestickSeries candles && hit.Point is ChartPoint point)
                         {

@@ -81,6 +81,9 @@ internal static partial class Program
             }
 
             TestChartXml();
+            TestPalettes();
+            TestBinding();
+            TestPivot();
             TestRadar();
             TestSankey();
             TestHeatMap();

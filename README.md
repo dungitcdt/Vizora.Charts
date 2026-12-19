@@ -35,7 +35,7 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 50 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Use the dropdown to explore 52 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -72,6 +72,18 @@ ChartModel restored = ChartXml.Deserialize(snapshot);
 ~~~
 
 Check **Kèm dữ liệu** before opening the XML editor to include points. Applying that XML replaces the points. XML stores model settings and optional data. Custom drawing code, delegates and control properties such as the host font are supplied by the application. For custom series such as the demo's RoundedColumnSeries, use `Apply` with existing instances.
+
+## Color palettes
+
+Open **Thiết kế... → Tổng quan → Bảng màu chuỗi** in either demo. The six new palettes below join Classic, Ocean and Sunset. Try Neon on a dark background.
+
+![Aurora, Lagoon, Terra, Sorbet, Nordic and Neon with RGB hex codes](docs/images/palettes.png)
+
+Apply a palette after adding series to the model. Use `ChartPalette.All` to list all nine presets.
+
+```csharp
+ChartPalette.Aurora.ApplyTo(model);
+```
 
 ## Chart gallery
 
@@ -131,10 +143,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.15.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.18.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.15.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.18.0 --source $feed
 ```
 
 ## Create the model
@@ -282,6 +294,75 @@ public static ChartModel CreateChannels()
     return channels;
 }
 ```
+
+## Data binding
+
+In either demo, select **DataSource · bảng dữ liệu**, enable **Thuộc tính** and click **Sửa dữ liệu...**. Leave a row to commit an edit, enter a new month in the last row or select a row header and press Delete. Use unique month names.
+
+```csharp
+var rows = new System.Data.DataTable();
+rows.Columns.Add("Month", typeof(string));
+rows.Columns.Add("Sales", typeof(decimal));
+rows.Columns.Add("Target", typeof(decimal));
+rows.Rows.Add("Jan", 75m, 80m);
+rows.Rows.Add("Feb", 92m, 88m);
+
+var model = new ChartModel();
+model.Series.Add(new ColumnSeries
+{
+    Name = "Sales",
+    XMember = "Month",
+    YMember = "Sales"
+});
+model.Series.Add(new LineSeries
+{
+    Name = "Target",
+    XMember = "Month",
+    YMember = "Target"
+});
+model.DataSource = rows;
+chart.Model = model;
+rows.Rows[0]["Sales"] = 98m;
+```
+
+You can also set `chart.DataSource` in WinForms or bind the WPF control as shown below. Set the source in one place. Expose the configured model as `RevenueChart` and the collection as `Rows` on your view model.
+
+```xml
+<vc:ChartControl Model="{Binding RevenueChart}" DataSource="{Binding Rows}" />
+```
+
+- `DataTable`, `DataView`, `BindingSource`, `BindingList<T>` and `ObservableCollection<T>` update through source notifications. Implement `INotifyPropertyChanged` on editable items. Call `model.RefreshData()` after changing a plain `List<T>`. Edit the source on the UI thread. Batch changes with `BeginUpdate()` and `EndUpdate()`.
+- Omit `XMember` for one-based row numbers. Null and `DBNull` Y values produce gaps. Use `LowMember` and `YMember` for range bounds. Set `PointSelector` to construct a custom `ChartPoint` for OHLC, bubbles or other multi-field data. Series with neither `YMember` nor `PointSelector` still use their own `Items`.
+- Inspect `model.DataBindingError` for missing fields and invalid values. XML stores field names and optional point snapshots. Reassign the runtime source and any selector after deserialization. When applying XML to an already bound chart, the current source supplies the values.
+
+## Pivot a data source
+
+Select **Pivot · doanh thu vùng** and click **Sửa dữ liệu...**. The two T1 rows for Miền Bắc (58 and 32) give 90 with `Sum` or 45 with `Average`. Enter a new region and leave the row to add a series and legend entry.
+
+```csharp
+var chartModel = new ChartModel();
+chartModel.Series.Add(new ColumnSeries
+{
+    Name = "Revenue",
+    XMember = "Month",
+    PivotMember = "Region",
+    YMember = "Sales",
+    PivotAggregation = PivotAggregation.Sum,
+    PivotMissingAsZero = false
+});
+chartModel.DataSource = new[]
+{
+    new { Month = "T1", Region = "North", Sales = 58m },
+    new { Month = "T1", Region = "North", Sales = 32m },
+    new { Month = "T1", Region = "South", Sales = 75m },
+    new { Month = "T2", Region = "South", Sales = 95m }
+};
+chart.Model = chartModel;
+```
+
+- Set `PivotMember` to the grouping field or clear it to disable pivoting. Edit templates in `Series` and read the expanded chart via `DisplaySeries`. Groups and categories retain first-seen order. Numbers and dates sort in ascending order.
+- `Sum`, `Average`, `Min` and `Max` ignore nulls. `Count` counts non-null values. Missing cells default to gaps. Enable `PivotMissingAsZero` for zeros.
+- Use a single value field with Column, Bar, Line, Area, Scatter, Bubble or Radar. Omit `LowMember` and `PointSelector`. Each template supports up to one million cells (groups × X values). XML snapshots can store aggregated results. Reattach the source to recalculate after mapping changes.
 
 ## Update the data
 

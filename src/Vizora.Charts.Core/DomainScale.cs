@@ -36,7 +36,7 @@ internal sealed class DomainScale
 
         if (points[0].Kind == AxisKind.Linear
             && formatter == null
-            && (model.Series.All(s => s is ScatterSeries) || (points.Length > 500 && model.Series.All(s => s is LineSeries))))
+            && (model.RenderSeries.All(s => s is ScatterSeries) || (points.Length > 500 && model.RenderSeries.All(s => s is LineSeries))))
         {
             var ticks = ValueScale.NiceTicks(Labels[0].X, Labels[Labels.Length - 1].X, (int)(width / 90));
             if (ticks != null)

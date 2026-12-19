@@ -147,6 +147,10 @@ internal static partial class Program
                 outside.Checked = true;
                 Check(outside.Visible && lines.Visible && lines.Enabled, "Pie label options available");
                 CheckToolbar();
+                selector.SelectedIndex = Gallery.DataSourceMode;
+                CheckTable(form, forms.Model!, "WinForms");
+                selector.SelectedIndex = Gallery.PivotMode;
+                CheckPivotTable(form, forms.Model!, "WinForms");
 
                 void CheckToolbar()
                 {
@@ -160,9 +164,47 @@ internal static partial class Program
             form.Close);
         Exercise("WPF", () => wpf.IsAnimating, window.Show,
             () => Gallery.Update(window.Chart, 2, 1), wpf.ReplayAnimation,
-            () => ((System.Windows.Controls.CheckBox)window.FindName("Motion")).IsChecked = false,
+            () =>
+            {
+                ((System.Windows.Controls.CheckBox)window.FindName("Motion")).IsChecked = false;
+                ((System.Windows.Controls.ComboBox)window.FindName("Mode")).SelectedIndex = Gallery.DataSourceMode;
+                window.UpdateLayout();
+                var host = (System.Windows.Forms.Integration.WindowsFormsHost)window.FindName("InspectorHost");
+                CheckTable(host.Child, window.Chart, "WPF");
+                ((System.Windows.Controls.ComboBox)window.FindName("Mode")).SelectedIndex = Gallery.PivotMode;
+                window.UpdateLayout();
+                CheckPivotTable(host.Child, window.Chart, "WPF");
+            },
             window.Close);
         return;
+
+        void CheckPivotTable(Forms.Control root, ChartModel model, string name)
+        {
+            var toggle = Descendants(root).OfType<Forms.Button>().Single(b => b.Name == "EditData");
+            toggle.PerformClick();
+            var rows = Descendants(root).OfType<Forms.DataGridView>().Single(g => g.Name == "SourceRows");
+            rows.CurrentCell = rows.Rows[0].Cells["Sales"];
+            rows.CurrentCell.Value = 68m;
+            rows.CurrentCell = rows.Rows[1].Cells["Sales"];
+            Check(model.DisplaySeries.Count == 3 && model.DisplaySeries[0].Items[0].Y == 100,
+                name + " pivot updates duplicate keys from the live grid");
+            toggle.PerformClick();
+        }
+
+        void CheckTable(Forms.Control root, ChartModel model, string name)
+        {
+            var toggle = Descendants(root).OfType<Forms.Button>().Single(b => b.Name == "EditData");
+            toggle.PerformClick();
+            var rows = Descendants(root).OfType<Forms.DataGridView>().Single(g => g.Name == "SourceRows");
+            Check(rows.Visible && rows.Rows.Count >= 6, name + " source grid opens");
+            rows.CurrentCell = rows.Rows[0].Cells["Sales"];
+            rows.CurrentCell.Value = 177m;
+            rows.CurrentCell = rows.Rows[1].Cells["Sales"];
+            Check(model.Series[0].Items[0].Y == 177 && model.Series[1].Items[0].Y == 80,
+                name + " live grid edits");
+            toggle.PerformClick();
+            Check(!rows.Visible, name + " property grid restored");
+        }
 
         void Pump(int ms)
         {

@@ -1,4 +1,4 @@
-# Vizora.Charts 1.15.0
+# Vizora.Charts 1.18.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
@@ -30,6 +30,18 @@ ChartModel restored = ChartXml.Deserialize(snapshot);
 ~~~
 
 XML lưu cấu hình của model và có thể kèm dữ liệu. Mã vẽ tùy chỉnh, hàm định dạng và thuộc tính của control như font chữ do ứng dụng cung cấp. Với chuỗi kế thừa như RoundedColumnSeries trong demo, dùng `Apply` trên model đã có đúng kiểu chuỗi.
+
+## Bảng màu
+
+Trong hai demo, mở **Thiết kế... → Tổng quan → Bảng màu chuỗi**. Ngoài Cổ điển, Đại dương và Hoàng hôn, anh có thể chọn sáu bộ dưới đây. Neon phù hợp với nền tối.
+
+![Sáu bảng màu Aurora, Lagoon, Terra, Sorbet, Nordic và Neon kèm mã HEX](docs/images/palettes.png)
+
+Áp dụng bảng màu sau khi thêm các chuỗi vào model. Dùng `ChartPalette.All` để liệt kê cả chín bộ.
+
+```csharp
+ChartPalette.Aurora.ApplyTo(model);
+```
 
 ## Thư viện hình ảnh
 
@@ -81,10 +93,10 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.15.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.18.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.15.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.18.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -101,7 +113,7 @@ dotnet build Vizora.Charts.sln -c Release
 
 Hai demo dùng chung Gallery.cs và cùng dữ liệu giả lập. Chọn chế độ ở đầu cửa sổ. Di chuột lên điểm hoặc cột, thay đổi kích thước và thử Đổi dữ liệu. Số lần bấm giống nhau cho cùng bộ số trên hai ứng dụng. Mẫu Line theo ngày để trống ngày 06/01 nhằm kiểm tra việc ngắt đường.
 
-Hai demo có 50 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
+Hai demo có 52 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
 
 ### Hiệu ứng hiển thị và cập nhật dữ liệu
 
@@ -239,6 +251,75 @@ chartControl.ViewChanged += (_, _) =>
 Sau lần vẽ đầu, dùng Zoom(1.25), ZoomAt(1.25, x, y), Pan(dx, dy), ResetView(), SelectPointAt(x, y), ClearSelection() hoặc Execute(ChartCommand.Next). Tọa độ dùng DIP tính từ góc trái trên của control. Pan nhận độ dịch của nội dung. SelectedPoint trả về Series, Point gốc và Tooltip. WPF hỗ trợ binding một chiều SelectedPoint và SelectedSlice. Ví dụ Text="{Binding ElementName=Plot, Path=SelectedPoint.Tooltip, Mode=OneWay}".
 
 ChartTheme.Light và ChartTheme.Dark là các cấu hình có sẵn. Để tùy biến, tạo ChartTheme với màu nền, chữ, chữ phụ, lưới, đường cơ sở, vùng chọn và dãy màu chuỗi. Series.Color đặt trực tiếp được ưu tiên hơn màu mặc định. Pie và Doughnut có Colors riêng. Backend đồ họa tùy chỉnh nên triển khai IClipCanvas để giới hạn nét vẽ trong vùng biểu đồ khi phóng to.
+
+## Liên kết nguồn dữ liệu
+
+Trong hai demo, chọn **DataSource · bảng dữ liệu**, bật **Thuộc tính** và bấm **Sửa dữ liệu...**. Sửa ô rồi chuyển dòng, nhập vào dòng cuối để thêm hoặc chọn đầu dòng và nhấn Delete để xóa. Mỗi tháng cần có tên riêng.
+
+```csharp
+var rows = new System.Data.DataTable();
+rows.Columns.Add("Month", typeof(string));
+rows.Columns.Add("Sales", typeof(decimal));
+rows.Columns.Add("Target", typeof(decimal));
+rows.Rows.Add("Jan", 75m, 80m);
+rows.Rows.Add("Feb", 92m, 88m);
+
+var model = new ChartModel();
+model.Series.Add(new ColumnSeries
+{
+    Name = "Sales",
+    XMember = "Month",
+    YMember = "Sales"
+});
+model.Series.Add(new LineSeries
+{
+    Name = "Target",
+    XMember = "Month",
+    YMember = "Target"
+});
+model.DataSource = rows;
+chart.Model = model;
+rows.Rows[0]["Sales"] = 98m;
+```
+
+Có thể gán nguồn qua `chart.DataSource` của WinForms hoặc liên kết WPF như dưới đây. Nếu dùng cách này, chỉ định nguồn ở control. `RevenueChart` là model đã khai báo các chuỗi, `Rows` là nguồn dữ liệu trên ViewModel.
+
+```xml
+<vc:ChartControl Model="{Binding RevenueChart}" DataSource="{Binding Rows}" />
+```
+
+- `DataTable`, `DataView`, `BindingSource`, `BindingList<T>` và `ObservableCollection<T>` tự cập nhật theo thông báo của nguồn. Với đối tượng trong danh sách, triển khai `INotifyPropertyChanged` để thông báo khi sửa thuộc tính. Sau khi thay đổi `List<T>` thông thường, gọi `model.RefreshData()`. Chỉnh nguồn trên luồng giao diện. Dùng `BeginUpdate()` và `EndUpdate()` cho nhiều thay đổi cùng lúc.
+- Để trống `XMember` để đánh số từ 1. Giá trị Y null hoặc `DBNull` tạo điểm trống. Với Range, dùng `LowMember` và `YMember` cho cận dưới và cận trên. Dùng `PointSelector` để tự tạo `ChartPoint` cho OHLC, Bubble hoặc dữ liệu nhiều trường. Chuỗi không khai báo `YMember` hay `PointSelector` vẫn dùng `Items` trực tiếp.
+- Xem `model.DataBindingError` khi sai tên trường hoặc kiểu dữ liệu. XML lưu tên trường và tùy chọn lưu điểm dữ liệu. Gán lại nguồn và hàm `PointSelector` khi khôi phục liên kết. Khi áp XML vào biểu đồ đang liên kết, nguồn hiện tại quyết định giá trị.
+
+## Pivot với DataSource
+
+Chọn **Pivot · doanh thu vùng** trong demo rồi bấm **Sửa dữ liệu...**. T1 có hai dòng Miền Bắc (58 và 32). Chọn `Sum` để xem 90 hoặc `Average` để xem 45. Thêm một khu vực mới và chuyển dòng để xem chuỗi và chú thích tự cập nhật.
+
+```csharp
+var chartModel = new ChartModel();
+chartModel.Series.Add(new ColumnSeries
+{
+    Name = "Revenue",
+    XMember = "Month",
+    PivotMember = "Region",
+    YMember = "Sales",
+    PivotAggregation = PivotAggregation.Sum,
+    PivotMissingAsZero = false
+});
+chartModel.DataSource = new[]
+{
+    new { Month = "T1", Region = "North", Sales = 58m },
+    new { Month = "T1", Region = "North", Sales = 32m },
+    new { Month = "T1", Region = "South", Sales = 75m },
+    new { Month = "T2", Region = "South", Sales = 95m }
+};
+chart.Model = chartModel;
+```
+
+- `PivotMember` là tên trường dùng để tách nhóm. Để trống để tắt Pivot. Chỉnh kiểu chung trên `Series`, đọc các chuỗi hiển thị qua `DisplaySeries`. Các nhóm và nhãn danh mục giữ thứ tự xuất hiện. Ngày và số được xếp tăng dần.
+- `Sum`, `Average`, `Min`, `Max` bỏ qua giá trị null. `Count` đếm giá trị khác null. Mặc định ô thiếu để trống, bật `PivotMissingAsZero` để thay bằng 0.
+- Dùng với Column, Bar, Line, Area, Scatter, Bubble và Radar khi có một trường giá trị. Không kết hợp với `LowMember` hay `PointSelector`. Giới hạn mỗi mẫu là 1 triệu ô (số nhóm nhân số mốc X). XML có thể lưu cả kết quả đã tổng hợp. Gắn lại DataSource để tính lại khi thay đổi cấu hình.
 
 ## Nến, Gauge và nhãn Pie
 
@@ -601,7 +682,7 @@ chartControl.Model = forecast;
 
 Chạy sau khi build Release, trên Windows có môi trường desktop. Kiểm thử trả mã 1 khi lỗi, ghi lại WinForms.png, Wpf.png, RangeBand-*.png, Cartesian-*.png và Circular-*.png trong thư mục hiện hành. Ảnh dùng cùng kích thước logic, số pixel có thể khác theo DPI.
 
-Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 50 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
+Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 52 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
 
 Với chuỗi Line dày hơn bốn điểm trên một DIP chiều rộng vùng vẽ, Core giữ điểm đầu, cuối, thấp nhất và cao nhất của từng nhóm cùng cột hiển thị theo thứ tự dữ liệu. Điểm null ngắt đường. Tooltip và bàn phím làm việc trên điểm gốc được giữ. Zoom để xem chi tiết hơn. Phần tô Area vẫn dùng đầy đủ đỉnh. Bản này hỗ trợ một vùng vẽ cho biểu đồ tròn hoặc Cartesian, một trục X và tối đa hai trục Y.
 

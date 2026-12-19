@@ -119,6 +119,20 @@ internal sealed class DesignField
     internal static IEnumerable<DesignField> Series(SeriesBase series)
     {
         yield return new DesignField("Name", "Tên chuỗi", () => series.Name, v => series.Name = v);
+        yield return new DesignField("XMember", "Trường trục X", () => series.XMember, v => series.XMember = v);
+        yield return new DesignField("YMember", "Trường giá trị", () => series.YMember, v => series.YMember = v);
+        if (PivotTable.Supports(series))
+        {
+            yield return new DesignField("PivotMember", "Trường nhóm", () => series.PivotMember, v => series.PivotMember = v);
+            yield return Choice("PivotAggregation", "Tổng hợp", () => series.PivotAggregation,
+                v => series.PivotAggregation = v, "Tổng", "Trung bình", "Nhỏ nhất", "Lớn nhất", "Đếm");
+            yield return Toggle("PivotMissingAsZero", "Ô trống bằng 0", () => series.PivotMissingAsZero,
+                v => series.PivotMissingAsZero = v);
+        }
+        if (series is ColumnSeries range)
+        {
+            yield return new DesignField("LowMember", "Trường cận dưới", () => range.LowMember, v => range.LowMember = v);
+        }
 
         if (series is HeatMapSeries heat)
         {

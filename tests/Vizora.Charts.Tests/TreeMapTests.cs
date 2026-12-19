@@ -54,7 +54,7 @@ internal static partial class Program
         var fields = design.Sections().SelectMany(p => p.Fields).ToArray();
         design.Edit(fields.Single(f => f.Key == "ShowPercentages"), "true");
         design.Edit(fields.Single(f => f.Key == "TileGap"), "4");
-        design.UsePalette(ChartDesign.Palettes[1].Colors);
+        ChartPalette.Ocean.ApplyTo(design.Preview);
         design.Apply();
         var copy = (TreeMapSeries)ChartXml.Deserialize(ChartXml.Serialize(model)).Series[0];
         Check(copy.Items.SequenceEqual(tree.Items) && copy.TileGap == 4 && copy.ShowPercentages &&

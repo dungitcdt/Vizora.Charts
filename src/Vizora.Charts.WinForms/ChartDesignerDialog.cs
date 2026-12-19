@@ -355,7 +355,7 @@ internal sealed class ChartDesignerDialog : Form
                 if (field.Key.EndsWith("Color", StringComparison.Ordinal))
                 {
                     var chips = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top };
-                    foreach (var rgb in ChartDesign.Palettes.SelectMany(p => p.Colors.Take(3)))
+                    foreach (var rgb in ChartPalette.All.SelectMany(p => p.Colors.Take(3)))
                     {
                         var chip = new Button
                         {
@@ -376,7 +376,7 @@ internal sealed class ChartDesignerDialog : Form
         if (active == 0 && Design.Preview.Series.Count > 0)
         {
             table.Controls.Add(Caption("Bảng màu chuỗi"));
-            foreach (var palette in ChartDesign.Palettes)
+            foreach (var palette in ChartPalette.All)
             {
                 var pick = Command(palette.Name);
                 pick.Dock = DockStyle.Top;
@@ -386,16 +386,16 @@ internal sealed class ChartDesignerDialog : Form
                 pick.Margin = new Padding(2, 0, 2, Px(7));
                 pick.Paint += (_, args) =>
                 {
-                    for (int i = 0; i < palette.Colors.Length; i++)
+                    for (int i = 0; i < palette.Colors.Count; i++)
                     {
                         using var brush = new SolidBrush(Rgb(palette.Colors[i]));
-                        var x = pick.Width - Px(9 + (palette.Colors.Length - i) * 17);
+                        var x = pick.Width - Px(9 + (palette.Colors.Count - i) * 17);
                         args.Graphics.FillRectangle(brush, x, (pick.Height - Px(18)) / 2, Px(15), Px(18));
                     }
                 };
                 pick.Click += (_, _) =>
                 {
-                    Design.UsePalette(palette.Colors);
+                    palette.ApplyTo(Design.Preview);
                     RefreshNavigation();
                 };
                 table.Controls.Add(pick);

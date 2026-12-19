@@ -93,6 +93,61 @@ public sealed class SeriesContext
 
 public abstract class SeriesBase : ObservableObject
 {
+    private string pivotMember = "";
+    private PivotAggregation aggregation;
+    private bool pivotMissingAsZero;
+
+    [System.ComponentModel.Category("Pivot")]
+    [System.ComponentModel.Description("Tên trường tách nhóm thành các chuỗi. Để trống để tắt Pivot.")]
+    public string PivotMember
+    {
+        get => pivotMember;
+        set => Set(ref pivotMember, value?.Trim() ?? "");
+    }
+
+    [System.ComponentModel.Category("Pivot")]
+    [System.ComponentModel.Description("Cách tổng hợp các giá trị cùng nhóm và cùng mốc X.")]
+    public PivotAggregation PivotAggregation
+    {
+        get => aggregation;
+        set => Set(ref aggregation, value);
+    }
+
+    [System.ComponentModel.Category("Pivot")]
+    [System.ComponentModel.Description("Hiển thị ô thiếu dữ liệu bằng 0 thay vì để trống.")]
+    public bool PivotMissingAsZero
+    {
+        get => pivotMissingAsZero;
+        set => Set(ref pivotMissingAsZero, value);
+    }
+
+    private string xMember = "";
+    private string yMember = "";
+    private Func<object, ChartPoint>? pointSelector;
+
+    [System.ComponentModel.Category("Nguồn dữ liệu")]
+    [System.ComponentModel.Description("Tên trường trục X. Để trống để đánh số thứ tự từ 1.")]
+    public string XMember
+    {
+        get => xMember;
+        set => Set(ref xMember, value?.Trim() ?? "");
+    }
+
+    [System.ComponentModel.Category("Nguồn dữ liệu")]
+    [System.ComponentModel.Description("Tên trường giá trị. Để trống để sử dụng Items.")]
+    public string YMember
+    {
+        get => yMember;
+        set => Set(ref yMember, value?.Trim() ?? "");
+    }
+
+    [System.ComponentModel.Browsable(false)]
+    public Func<object, ChartPoint>? PointSelector
+    {
+        get => pointSelector;
+        set => Set(ref pointSelector, value);
+    }
+
     private string name = "";
     private int? color;
     private ValueAxis axis;
@@ -145,6 +200,16 @@ public enum RangeLabelMode
 
 public class ColumnSeries : SeriesBase
 {
+    private string lowMember = "";
+
+    [System.ComponentModel.Category("Nguồn dữ liệu")]
+    [System.ComponentModel.Description("Trường cận dưới của Range. YMember là cận trên.")]
+    public string LowMember
+    {
+        get => lowMember;
+        set => Set(ref lowMember, value?.Trim() ?? "");
+    }
+
     private RangeLabelMode rangeLabels;
 
     [System.ComponentModel.Category("Cột và thanh")]

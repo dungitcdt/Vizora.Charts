@@ -39,9 +39,11 @@ public static class Gallery
     public const int RoundRadarMode = 47;
     public const int RangeBarMode = 48;
     public const int RangeColumnMode = 49;
+    public const int DataSourceMode = 50;
+    public const int PivotMode = 51;
 
     public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode or OhlcMode
-        or RangeBarMode or RangeColumnMode or >= SplineMode and <= StyledBarMode ||
+        or RangeBarMode or RangeColumnMode or DataSourceMode or PivotMode or >= SplineMode and <= StyledBarMode ||
         mode < FirstCircularMode ||
         (mode >= FirstInteractiveMode && mode < RadarMode);
 
@@ -75,11 +77,14 @@ public static class Gallery
         "Area · Spline", "Area · xếp chồng", "Area · 100%",
         "Column · bo góc", "Bar · viền", "Funnel · cổ phễu", "Pyramid",
         "Pie · tách lát", "Doughnut · 180°", "OHLC · thanh giá", "Radar · lưới tròn",
-        "Range Bar · lương", "Range Column · nhiệt độ"
+        "Range Bar · lương", "Range Column · nhiệt độ", "DataSource · bảng dữ liệu",
+        "Pivot · doanh thu vùng"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
     {
+        PivotMode => "Sửa dữ liệu để thêm vùng hoặc nhập trùng tháng và vùng. Đổi PivotAggregation để chọn phép tổng hợp.",
+        DataSourceMode => "Bấm Sửa dữ liệu trong bảng Thuộc tính. Sửa, thêm hoặc xóa dòng để cập nhật cả cột và đường.",
         RangeBarMode or RangeColumnMode =>
             "Di chuột để xem hai đầu khoảng và độ chênh. Đổi RangeLabels trong bảng Thuộc tính để chỉnh nhãn.",
         StyledColumnMode or StyledBarMode => "Chỉnh WidthRatio, CornerRadius, BorderColor và BorderWidth ở bảng Thuộc tính.",
@@ -115,6 +120,31 @@ public static class Gallery
     };
     public static void UpdateData(ChartModel chart, int mode, int revision)
     {
+        if (mode is DataSourceMode or PivotMode && chart.DataSource is System.Data.DataTable table)
+        {
+            var random = new Random(42 + revision);
+            chart.BeginUpdate();
+            try
+            {
+                foreach (System.Data.DataRow row in table.Rows)
+                {
+                    if (row.RowState != System.Data.DataRowState.Deleted)
+                    {
+                        row["Sales"] = random.Next(55, 156);
+                        if (mode == DataSourceMode)
+                        {
+                            row["Target"] = random.Next(80, 131);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                chart.EndUpdate();
+            }
+            return;
+        }
+
         var next = new ChartModel();
         Update(next, mode, revision);
         chart.BeginUpdate();
@@ -137,11 +167,72 @@ public static class Gallery
         chart.BeginUpdate();
         try
         {
+            chart.DataSource = null;
             chart.Series.Clear();
             chart.LabelFormatter = null;
             chart.ValueFormatter = null;
             chart.SecondaryValueFormatter = null;
             chart.RadarMaximum = null;
+
+            if (mode == PivotMode)
+            {
+                chart.Title = "Doanh thu theo tháng và khu vực (triệu đồng)";
+                var table = new System.Data.DataTable("RevenueByRegion");
+                table.Columns.Add("Month", typeof(string)).AllowDBNull = false;
+                table.Columns.Add("Region", typeof(string)).AllowDBNull = false;
+                table.Columns.Add("Sales", typeof(decimal));
+                var regions = new[] { "Miền Bắc", "Miền Trung", "Miền Nam" };
+                var amounts = new[,] { { 58, 63, 97 }, { 105, 82, 114 }, { 119, 72, 129 }, { 96, 88, 118 } };
+                for (var month = 0; month < amounts.GetLength(0); month++)
+                {
+                    for (var region = 0; region < regions.Length; region++)
+                    {
+                        var change = revision == 0 ? 0 : random.Next(-18, 19);
+                        table.Rows.Add($"T{month + 1}", regions[region], amounts[month, region] + change);
+                    }
+                }
+                table.Rows.Add("T1", regions[0], 32);
+                chart.DataSource = table;
+                chart.Series.Add(new ColumnSeries
+                {
+                    Name = "Doanh thu",
+                    XMember = "Month",
+                    YMember = "Sales",
+                    PivotMember = "Region",
+                    PivotAggregation = PivotAggregation.Sum,
+                    CornerRadius = 4
+                });
+                return;
+            }
+
+            if (mode == DataSourceMode)
+            {
+                chart.Title = "Doanh thu và kế hoạch (triệu đồng)";
+                var table = new System.Data.DataTable("Revenue");
+                table.Columns.Add("Month", typeof(string)).AllowDBNull = false;
+                table.Columns.Add("Sales", typeof(decimal));
+                table.Columns.Add("Target", typeof(decimal));
+                var values = new[] { 75, 92, 84, 115, 108, 138 };
+                for (var i = 0; i < values.Length; i++)
+                {
+                    table.Rows.Add($"T{i + 1}", values[i] + (revision == 0 ? 0 : random.Next(-20, 21)), 80 + i * 8);
+                }
+                chart.DataSource = table;
+                chart.Series.Add(new ColumnSeries
+                {
+                    Name = "Doanh thu",
+                    CornerRadius = 5,
+                    XMember = "Month",
+                    YMember = "Sales"
+                });
+                chart.Series.Add(new LineSeries
+                {
+                    Name = "Kế hoạch",
+                    XMember = "Month",
+                    YMember = "Target"
+                });
+                return;
+            }
 
             if (mode == RangeBarMode)
             {

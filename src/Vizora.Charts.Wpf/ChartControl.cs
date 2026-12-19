@@ -43,10 +43,41 @@ public partial class ChartControl : FrameworkElement
         set => SetValue(FontStyleProperty, value);
     }
 
+    public static readonly DependencyProperty DataSourceProperty = DependencyProperty.Register(
+        nameof(DataSource), typeof(object), typeof(ChartControl),
+        new PropertyMetadata(null, (obj, e) =>
+        {
+            var control = (ChartControl)obj;
+            if (control.Model != null)
+            {
+                control.Model.DataSource = e.NewValue;
+            }
+        }));
+
+    public object? DataSource
+    {
+        get => GetValue(DataSourceProperty);
+        set => SetValue(DataSourceProperty, value);
+    }
+
+    public void RefreshData()
+    {
+        Model?.RefreshData();
+    }
+
     public static readonly DependencyProperty ModelProperty = DependencyProperty.Register(
         nameof(Model), typeof(ChartModel), typeof(ChartControl),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
-            (obj, e) => ((ChartControl)obj).Observe((ChartModel?)e.NewValue)));
+            (obj, e) =>
+            {
+                var control = (ChartControl)obj;
+                var model = (ChartModel?)e.NewValue;
+                if (model != null && control.ReadLocalValue(DataSourceProperty) != DependencyProperty.UnsetValue)
+                {
+                    model.DataSource = control.DataSource;
+                }
+                control.Observe(model);
+            }));
 
     private readonly ChartRenderer renderer = new();
     private ChartModel? observed;

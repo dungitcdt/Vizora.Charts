@@ -12,6 +12,27 @@ public partial class ChartControl : Control
     private readonly ChartRenderer renderer = new();
     private readonly ToolTip tip = new();
     private ChartModel? model;
+    private object? controlSource;
+
+    [Category("Data")]
+    [DefaultValue(null)]
+    public object? DataSource
+    {
+        get => model == null ? controlSource : model.DataSource;
+        set
+        {
+            if (model != null)
+            {
+                model.DataSource = value;
+            }
+            controlSource = value;
+        }
+    }
+
+    public void RefreshData()
+    {
+        model?.RefreshData();
+    }
     private float scale = 1;
     private string? hover;
 
@@ -51,6 +72,10 @@ public partial class ChartControl : Control
         {
             if (model != null) model.Changed -= RefreshChart;
             model = value;
+            if (model != null && controlSource != null)
+            {
+                model.DataSource = controlSource;
+            }
             if (model != null && IsHandleCreated) model.Changed += RefreshChart;
             RefreshChart(this, EventArgs.Empty);
         }

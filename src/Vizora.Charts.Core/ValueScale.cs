@@ -23,9 +23,9 @@ internal sealed class ValueScale
     {
         double min = double.PositiveInfinity, max = double.NegativeInfinity;
         var percent = false;
-        for (var i = 0; i < model.Series.Count; i++)
+        for (var i = 0; i < model.RenderSeries.Count; i++)
         {
-            var s = model.Series[i];
+            var s = model.RenderSeries[i];
             if (s.Axis != axis) continue;
             if (s.RequiresZero) Include(0);
             if (s is CandlestickSeries)

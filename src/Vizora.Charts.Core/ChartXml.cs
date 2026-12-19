@@ -50,6 +50,10 @@ public static class ChartXml
 
         // Parse and run every setter on a detached copy before changing the live chart.
         var draft = Read(xml, target, out var data);
+        if (draft.DataBindingError != null)
+        {
+            throw new FormatException(draft.DataBindingError);
+        }
         target.BeginUpdate();
 
         try
@@ -153,7 +157,7 @@ public static class ChartXml
 
             if (data)
             {
-                series.Items = node.Elements("Point").Select(ReadPoint).ToArray();
+                series.Items = node.Elements("Point").Select(point => ReadSeriesPoint(point, series)).ToArray();
                 if (series is not WaterfallSeries && series.Items.Any(p => p.WaterfallKind != WaterfallPointKind.Change))
                 {
                     throw new FormatException("Mốc số dư cần thuộc chuỗi Waterfall.");
@@ -181,6 +185,10 @@ public static class ChartXml
 
         ReadFields(root, DesignField.General(result), "Version", "Data");
         ReadFields(root.Element("Legend")!, DesignField.Legend(result.Legend));
+        if (source.DataSource != null)
+        {
+            result.BindPreview(source.DataSource);
+        }
         return result;
     }
 
@@ -290,6 +298,10 @@ public static class ChartXml
             _ => new XAttribute("X", p.X)
         });
 
+        if (p.PivotKey != null)
+        {
+            node.Add(new XAttribute("PivotKey", p.PivotKey));
+        }
         if (p.IsRange)
         {
             node.Add(new XAttribute("Low", p.Low!.Value), new XAttribute("High", p.High!.Value));
@@ -311,6 +323,23 @@ public static class ChartXml
         }
 
         return node;
+    }
+
+    private static ChartPoint ReadSeriesPoint(XElement node, SeriesBase series)
+    {
+        var key = (string?)node.Attribute("PivotKey");
+        if (series.PivotMember.Length == 0 && key == null)
+        {
+            return ReadPoint(node);
+        }
+        if (string.IsNullOrWhiteSpace(key) || series.PivotMember.Length == 0 || !PivotTable.Supports(series) ||
+            node.Attributes().Any(a => a.Name.ToString() is not ("Category" or "Date" or "X" or "Y" or "PivotKey")))
+        {
+            throw new FormatException("Điểm Pivot không hợp lệ.");
+        }
+        var copy = new XElement(node);
+        copy.Attribute("PivotKey")!.Remove();
+        return new ChartPoint(ReadPoint(copy), key!);
     }
 
     private static ChartPoint ReadPoint(XElement node)

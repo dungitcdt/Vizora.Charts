@@ -8,13 +8,13 @@ public sealed partial class ChartRenderer
 {
     private void DrawRadar(IChartCanvas canvas, ChartModel model, double width, double height, Action<string> message)
     {
-        if (model.Series.Any(s => s is not RadarSeries || s.Axis != ValueAxis.Primary))
+        if (model.RenderSeries.Any(s => s is not RadarSeries || s.Axis != ValueAxis.Primary))
         {
             message("Radar chỉ dùng các chuỗi Radar trên cùng một thang đo");
             return;
         }
 
-        var series = model.Series.Cast<RadarSeries>().ToArray();
+        var series = model.RenderSeries.Cast<RadarSeries>().ToArray();
         var axes = new List<ChartPoint>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var values = new List<Dictionary<string, ChartPoint>>();

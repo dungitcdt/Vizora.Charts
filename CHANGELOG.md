@@ -1,5 +1,17 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.18.0
+
+- Thêm Aurora, Lagoon, Terra, Sorbet, Nordic và Neon cho Designer WinForms và WPF. Dùng ChartPalette.All để liệt kê và ApplyTo để áp dụng màu bằng C#.
+
+## 1.17.0
+
+- Pivot trên DataSource tạo chuỗi theo nhóm, hỗ trợ Sum, Average, Min, Max, Count và tùy chọn thay giá trị thiếu bằng 0. Bổ sung Designer, XML và demo chỉnh bảng trực tiếp trên WinForms và WPF.
+
+## 1.16.0
+
+- Liên kết nhiều chuỗi với một nguồn dữ liệu trên ChartModel hoặc control WinForms, WPF. Hỗ trợ thông báo thay đổi, ánh xạ trường qua Designer và XML, cùng mẫu chỉnh bảng doanh thu trực tiếp.
+
 ## 1.15.0 · 18/12/2026
 
 - Thêm Range Bar và Range Column trên BarSeries và ColumnSeries với ChartPoint.Range, nhãn hai đầu hoặc độ chênh, animation, XML và hai mẫu WinForms, WPF.
