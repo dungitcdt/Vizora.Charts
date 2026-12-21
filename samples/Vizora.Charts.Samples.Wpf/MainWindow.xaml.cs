@@ -39,6 +39,13 @@ public partial class MainWindow : Window
         Plot.ContextMenu = new ContextMenu();
         Plot.ContextMenu.Items.Add(design);
         Mode.ItemsSource = Gallery.Modes;
+        Chart.DrillThrough += info =>
+        {
+            if (Mode.SelectedIndex == Gallery.DrillMode)
+            {
+                System.Windows.MessageBox.Show(this, Gallery.Detail(info), "Chi tiết doanh thu mẫu");
+            }
+        };
         Plot.SelectionChanged += (_, _) => Hint.Text = Plot.SelectedPoint?.Tooltip ?? Plot.SelectedSlice?.Tooltip ?? Gallery.GetHint(Mode.SelectedIndex);
         Plot.ViewChanged += (_, _) => RefreshZoom();
         Mode.SelectedIndex = Gallery.DefaultMode;

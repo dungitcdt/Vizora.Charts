@@ -201,7 +201,8 @@ public sealed class SeriesInspector : UserControl
         {
             var ranges = item is ColumnSeries && item.Items.Any(p => p.IsRange);
             var properties = TypeDescriptor.GetProperties(item, attributes).Cast<PropertyDescriptor>()
-                .Where(p => p.IsBrowsable && !p.IsReadOnly && p.Name is not ("Items" or "Colors" or "PercentageFormatter"))
+                .Where(p => p.IsBrowsable && (!p.IsReadOnly || (p.Name == "DataLabel" &&
+                    item is ColumnSeries or LineSeries or ScatterSeries && !ranges)) && p.Name is not ("Items" or "Colors" or "PercentageFormatter"))
                 .Where(p => bound || p.Name is not ("XMember" or "YMember" or "LowMember"))
                 .Where(p => !p.Name.StartsWith("Pivot", StringComparison.Ordinal) ||
                     (bound && item is ColumnSeries or LineSeries or ScatterSeries or RadarSeries))

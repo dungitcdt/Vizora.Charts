@@ -41,7 +41,7 @@ public sealed partial class ChartRenderer
         }
 
         var labels = points.Select(p => model.LabelFormatter?.Invoke(p) ?? p.Category!).ToArray();
-        var entries = labels.Select((label, i) => new LegendItem(label, series.StageColor(i, theme), i)).ToArray();
+        var entries = labels.Select((label, i) => new LegendItem(label, series.GetPointColor(points[i], series.StageColor(i, theme)), i)).ToArray();
         var area = Header(canvas, model, width, height, entries);
         var size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
         var bold = (canvas as IChartTextDefaults)?.Bold ?? false;
@@ -108,7 +108,7 @@ public sealed partial class ChartRenderer
         for (var i = 0; i < count; i++)
         {
             var point = points[i];
-            var color = series.StageColor(i, theme);
+            var color = series.GetPointColor(points[i], series.StageColor(i, theme));
             var offset = edges[i];
             var row = edges[i + 1] - offset;
             if (row <= 0)
@@ -192,7 +192,7 @@ public sealed partial class ChartRenderer
             if (left > 0)
             {
                 var label = Fit(canvas, labels[i], left - 16, size, bold);
-                canvas.Text(label, area.X + 16, y - size * .68, size, Ink, bold);
+                series.DrawLabel(canvas, points[i], label, area.X + 16, y - size * .68, size, Ink, bold);
                 canvas.Line(plot.X - 10, y, center - half - 5, y, theme.Grid, 1);
             }
             if (right > 0)
@@ -202,13 +202,13 @@ public sealed partial class ChartRenderer
                 if (rateWidth > 0)
                 {
                     var rate = Fit(canvas, rates[i], right - 16, size, bold);
-                    canvas.Text(rate, edge - canvas.Measure(rate, size, bold), y - size * .68, size, Muted, bold);
+                    series.DrawLabel(canvas, points[i], rate, edge - canvas.Measure(rate, size, bold), y - size * .68, size, Muted, bold);
                     edge -= rateWidth + spacing;
                 }
                 if (valueWidth > 0)
                 {
                     var amount = Fit(canvas, values[i], right - 16, size, bold);
-                    canvas.Text(amount, edge - canvas.Measure(amount, size, bold), y - size * .68, size, Ink, bold);
+                    series.DrawLabel(canvas, points[i], amount, edge - canvas.Measure(amount, size, bold), y - size * .68, size, Ink, bold);
                 }
             }
         }

@@ -140,6 +140,11 @@ public partial class ChartControl : Control
 
             StopHover();
             Invalidate();
+            if (renderer.ClickControl(e.X / scale, e.Y / scale) || (e.Clicks == 2 && renderer.ActivateAt(e.X / scale, e.Y / scale)))
+            {
+                base.OnMouseDown(e);
+                return;
+            }
             if (!SelectSliceAt(e.X / scale, e.Y / scale) && renderer.BeginDrag(e.X / scale, e.Y / scale))
                 Capture = true;
         }

@@ -120,12 +120,8 @@ public sealed partial class ChartRenderer
             text = Fit(canvas, text, room, size, bold);
             var w = canvas.Measure(text, size, bold);
             double x = node.Level == 0 ? node.X - w - 7 : node.X + graph.Width + 7;
-            if (middle)
-            {
-                canvas.Fill(x - 3, y - 1, w + 6, size * 1.4 + 2, 3, theme.Background);
-            }
-
-            canvas.Text(text, x, y, size, Ink, bold);
+            series.DrawLabel(canvas, new ChartPoint(node.Name, node.Weight), text, x, y, size,
+                Ink, bold, middle ? theme.Background : null);
             bottoms[node.Level] = y + size * 1.5 + 2;
         }
     }

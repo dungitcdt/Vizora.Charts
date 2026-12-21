@@ -141,7 +141,8 @@ public sealed partial class ChartModel
 
     public IReadOnlyList<SeriesBase> DisplaySeries => Projection;
 
-    internal IList<SeriesBase> RenderSeries => Projection;
+    internal IList<SeriesBase> RenderSeries => visibleSeries ??= hiddenSeries.Count == 0 && levels.Count == 0
+        ? Projection : CurrentSeries.Where(IsSeriesVisible).ToList();
 
     private List<SeriesBase> ExpandSeries()
     {
@@ -163,6 +164,7 @@ public sealed partial class ChartModel
                     projected.Color = null;
                 }
                 first = false;
+                projected.PivotSource = template;
                 projected.Name = Series.Count == 1 || string.IsNullOrWhiteSpace(template.Name)
                     ? group.Key! : $"{template.Name} · {group.Key}";
                 projected.Items = group.ToArray();

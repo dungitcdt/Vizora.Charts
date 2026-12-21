@@ -42,9 +42,10 @@ public readonly struct BarGeometry
 
 public sealed class SeriesContext
 {
+    internal ChartPoint RangePoint { get; set; }
     internal AreaSeries? LowerArea { get; set; }
     public IChartCanvas Canvas { get; }
-    public int Color { get; }
+    public int Color { get; internal set; }
     public Func<ChartPoint, double> X { get; }
     public Func<double, double> Y { get; }
     public double SlotWidth { get; }
@@ -91,7 +92,7 @@ public sealed class SeriesContext
     }
 }
 
-public abstract class SeriesBase : ObservableObject
+public abstract partial class SeriesBase : ObservableObject
 {
     private string pivotMember = "";
     private PivotAggregation aggregation;
@@ -313,7 +314,7 @@ public class ColumnSeries : SeriesBase
                 if (bar.Width > 2 * inset && bar.Height > 2 * inset)
                 {
                     context.Canvas.Fill(bar.X + inset, bar.Y + inset, bar.Width - inset * 2,
-                        bar.Height - inset * 2, Math.Max(0, bar.Radius - inset), context.Color);
+                        bar.Height - inset * 2, Math.Max(0, bar.Radius - inset), GetPointColor(point, context.Color));
                 }
                 if (scene != null)
                 {
@@ -329,6 +330,7 @@ public class ColumnSeries : SeriesBase
                 var tooltip = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   {low} → {high}   (Δ {span})";
                 if (RangeLabels != RangeLabelMode.None)
                 {
+                    context.RangePoint = point;
                     DrawRangeLabels(context, bar, low, high, span);
                 }
                 if (shortRange)
@@ -382,7 +384,7 @@ public class ColumnSeries : SeriesBase
             var textWidth = canvas.Measure(span, size, bold);
             if (textWidth + 2 * pad <= bar.Width)
             {
-                canvas.Text(span, cx - textWidth / 2, cy - height / 2, size, ink, bold);
+                DrawLabel(canvas, context.RangePoint, span, cx - textWidth / 2, cy - height / 2, size, ink, bold);
             }
             return;
         }
@@ -393,14 +395,14 @@ public class ColumnSeries : SeriesBase
         {
             if (bar.Width >= a + b + 2 * pad + 8)
             {
-                canvas.Text(low, bar.X + pad, cy - height / 2, size, ink, bold);
-                canvas.Text(high, bar.X + bar.Width - pad - b, cy - height / 2, size, ink, bold);
+                DrawLabel(canvas, context.RangePoint, low, bar.X + pad, cy - height / 2, size, ink, bold);
+                DrawLabel(canvas, context.RangePoint, high, bar.X + bar.Width - pad - b, cy - height / 2, size, ink, bold);
             }
         }
         else if (bar.Width >= Math.Max(a, b) + 2 * pad && bar.Height >= 2 * (height + pad) + 4)
         {
-            canvas.Text(high, cx - b / 2, bar.Y + pad, size, ink, bold);
-            canvas.Text(low, cx - a / 2, bar.Y + bar.Height - pad - height, size, ink, bold);
+            DrawLabel(canvas, context.RangePoint, high, cx - b / 2, bar.Y + pad, size, ink, bold);
+            DrawLabel(canvas, context.RangePoint, low, cx - a / 2, bar.Y + bar.Height - pad - height, size, ink, bold);
         }
     }
 }

@@ -13,6 +13,10 @@ public sealed partial class ChartRenderer
 
     public bool DrillUp()
     {
+        if (treePath.Length == 0 && cachedModel?.DrillUp() == true)
+        {
+            return true;
+        }
         if (treePath.Length == 0)
         {
             return false;
@@ -134,7 +138,8 @@ public sealed partial class ChartRenderer
 
             var gap = Math.Min(series.TileGap, Math.Min(b.Width, b.Height) * .12);
             var bounds = new BarGeometry(b.X + gap / 2, b.Y + gap / 2, b.Width - gap, b.Height - gap, series.CornerRadius);
-            series.DrawTile(canvas, point, bounds, tile.Color);
+            var tileColor = series.GetPointColor(point, tile.Color);
+            series.DrawTile(canvas, point, bounds, tileColor);
 
             var label = model.LabelFormatter?.Invoke(point) ?? tile.Name;
             var amount = point.Y!.Value;
@@ -153,7 +158,7 @@ public sealed partial class ChartRenderer
                 detail = detail.Length == 0 ? percent : $"{detail}  ·  {percent}";
             }
 
-            DrawTileText(canvas, bounds, size, CellInk(tile.Color), series.ShowLabels ? label : "", detail,
+            DrawTileText(canvas, series, point, bounds, size, CellInk(tileColor), series.ShowLabels ? label : "", detail,
                 series.Layout == TreeMapLayout.Horizontal);
         }
 
@@ -173,7 +178,8 @@ public sealed partial class ChartRenderer
             var length = canvas.Measure(text, size, true);
             if (length <= bounds.Width && size * 1.35 <= bounds.Height)
             {
-                canvas.Text(text, bounds.X + (bounds.Width - length) / 2,
+                series.DrawLabel(canvas, new ChartPoint(group.Name, null), text,
+                    bounds.X + (bounds.Width - length) / 2,
                     bounds.Y + (bounds.Height - size * 1.4) / 2, size, CellInk(color), true);
             }
 
@@ -189,7 +195,8 @@ public sealed partial class ChartRenderer
         DrawSelection(canvas);
     }
 
-    private static void DrawTileText(IChartCanvas canvas, BarGeometry bounds, double size,
+    private static void DrawTileText(IChartCanvas canvas, TreeMapSeries series, ChartPoint point,
+        BarGeometry bounds, double size,
         int color, string label, string detail, bool horizontal)
     {
         double room = bounds.Width - Math.Min(12, bounds.Width * .14);
@@ -232,14 +239,14 @@ public sealed partial class ChartRenderer
         foreach (var line in lines)
         {
             var x = bounds.X + (bounds.Width - canvas.Measure(line, font, true)) / 2;
-            canvas.Text(line, x, y, font, color, true);
+            series.DrawLabel(canvas, point, line, x, y, font, color, true);
             y += lineHeight;
         }
 
         if (detail.Length > 0)
         {
             var x = bounds.X + (bounds.Width - canvas.Measure(detail, size, false)) / 2;
-            canvas.Text(detail, x, y, size, color, false);
+            series.DrawLabel(canvas, point, detail, x, y, size, color, false);
         }
     }
 

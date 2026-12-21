@@ -175,7 +175,11 @@ public partial class ChartControl : FrameworkElement
         }
 
         StopHover();
-        if (SelectSliceAt(p.X, p.Y)) e.Handled = true;
+        if (renderer.ClickControl(p.X, p.Y) || (e.ClickCount == 2 && renderer.ActivateAt(p.X, p.Y)))
+        {
+            e.Handled = true;
+        }
+        else if (SelectSliceAt(p.X, p.Y)) e.Handled = true;
         else if (renderer.BeginDrag(p.X, p.Y))
         {
             if (CaptureMouse()) e.Handled = true;

@@ -24,6 +24,7 @@ internal sealed class ChartDesign
         internal string Name { get; }
         internal string Icon { get; }
         internal int Index { get; }
+        internal AxisGuide? Guide { get; set; }
         internal DesignField[] Fields { get; }
 
         internal Page(string name, string icon, IEnumerable<DesignField> fields, int index = -1)
@@ -37,6 +38,10 @@ internal sealed class ChartDesign
         internal string? Group(string key) => key switch
         {
             "Title" => "Nội dung",
+            "SharedTooltip" => "Tương tác",
+            "ColorThreshold" => "Màu theo điều kiện",
+            "DataLabelVisible" => "Nhãn dữ liệu",
+            "ShowGrid" => "Lưới",
             "Theme" => "Giao diện",
             "Visible" => "Bố cục",
             "FontFamily" => "Kiểu chữ",
@@ -163,6 +168,63 @@ internal sealed class ChartDesign
             }
 
             yield return new Page(SeriesType(i), "", fields, i);
+        }
+
+        if (Preview.Series.Any(s => s is ColumnSeries or LineSeries or ScatterSeries or CandlestickSeries or WaterfallSeries))
+        {
+            foreach (var axis in ChartXml.Axes(Preview))
+            {
+                yield return new Page("Trục " + axis.Key.Substring(4), "\uE9D9", ChartXml.AxisFields(axis.Key, axis.Value));
+            }
+            for (int i = 0; i < Preview.ConstantLines.Count; i++)
+            {
+                yield return new Page($"Đường mốc {i + 1}", "\uE738", DesignField.Guide(Preview.ConstantLines[i]))
+                {
+                    Guide = Preview.ConstantLines[i]
+                };
+            }
+            for (int i = 0; i < Preview.StripLines.Count; i++)
+            {
+                yield return new Page($"Dải giá trị {i + 1}", "\uE91B", DesignField.Guide(Preview.StripLines[i]))
+                {
+                    Guide = Preview.StripLines[i]
+                };
+            }
+        }
+    }
+
+    internal IEnumerable<(string Text, Func<int> Run)> GuideActions(Page page)
+    {
+        if (page.Guide != null)
+        {
+            yield return ("Xóa mốc này", () =>
+            {
+                if (page.Guide is ConstantLine line)
+                {
+                    Preview.ConstantLines.Remove(line);
+                }
+                else if (page.Guide is StripLine strip)
+                {
+                    Preview.StripLines.Remove(strip);
+                }
+                return 0;
+            });
+        }
+        if (page.Name == "Tổng quan" && Sections().Any(p => p.Name == "Trục X"))
+        {
+            yield return ("+ Đường mốc", () =>
+            {
+                var line = new ConstantLine { Text = "Trung bình {value}", Statistic = LineStatistic.Average };
+                Preview.ConstantLines.Add(line);
+                return Sections().TakeWhile(p => p.Guide != line).Count();
+            });
+            yield return ("+ Dải giá trị", () =>
+            {
+                var peak = Preview.DisplaySeries.SelectMany(s => s.Items).Select(p => p.Y ?? 0).DefaultIfEmpty(1).Max();
+                var strip = new StripLine { Start = peak * .6, End = peak * .9, Color = 0x129879 };
+                Preview.StripLines.Add(strip);
+                return Sections().TakeWhile(p => p.Guide != strip).Count();
+            });
         }
     }
 

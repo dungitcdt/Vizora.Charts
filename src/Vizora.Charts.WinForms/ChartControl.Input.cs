@@ -48,6 +48,7 @@ public partial class ChartControl
         Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.Escape
         || ((keyData & Keys.KeyCode) is Keys.Enter or Keys.Back && Model?.Series.Count == 1 &&
             Model.Series[0] is TreeMapSeries { DrillDownEnabled: true })
+        || ((keyData & Keys.KeyCode) is Keys.Enter or Keys.Back && Model?.DrillDownProvider != null)
         || base.IsInputKey(keyData);
 
     protected override void OnKeyDown(KeyEventArgs e)

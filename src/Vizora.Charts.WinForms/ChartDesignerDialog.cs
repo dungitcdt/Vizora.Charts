@@ -307,6 +307,20 @@ internal sealed class ChartDesignerDialog : Form
         var page = pages[active];
         heading.Text = page.Index < 0 ? page.Name : $"Chuỗi {page.Index + 1} · {page.Name}";
         var table = Stack(settings, 0, 16);
+        foreach (var action in Design.GuideActions(page))
+        {
+            var button = Command(action.Text);
+            button.Dock = DockStyle.Top;
+            button.Click += (_, _) =>
+            {
+                if (Design.CanNavigate)
+                {
+                    active = action.Run();
+                    BuildFields();
+                }
+            };
+            table.Controls.Add(button);
+        }
         foreach (var field in page.Fields)
         {
             if (page.Group(field.Key) is string group)

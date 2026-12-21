@@ -7,7 +7,7 @@ using System.Linq;
 namespace Vizora.Charts;
 
 public enum AxisKind { Category, Linear, DateTime }
-public enum ValueAxis { Primary, Secondary }
+public enum ValueAxis { Primary, Secondary, Third, Fourth }
 
 public enum YAxisSide
 {
@@ -214,7 +214,12 @@ public static class ChartData
 
 public abstract class ObservableObject : INotifyPropertyChanged
 {
-    internal ObservableObject CopyForDesign()
+    protected void RaiseChanged(string name)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    internal virtual ObservableObject CopyForDesign()
     {
         var copy = (ObservableObject)MemberwiseClone();
         copy.PropertyChanged = null;
@@ -279,11 +284,23 @@ public sealed partial class ChartModel : ObservableObject
         set => Set(ref title, value);
     }
 
+    private Func<YAxisSide, double, double?>? yAxisMinimumProvider;
+
+    /// <summary>
+    /// Receives the visible Y-axis side and automatic minimum before display scaling.
+    /// Return a finite minimum below the effective maximum, or null for automatic.
+    /// </summary>
+    public Func<YAxisSide, double, double?>? YAxisMinimumProvider
+    {
+        get => yAxisMinimumProvider;
+        set => Set(ref yAxisMinimumProvider, value);
+    }
+
     private Func<YAxisSide, double, double?>? yAxisMaximumProvider;
 
     /// <summary>
     /// Receives the visible Y-axis side and automatic maximum before display scaling.
-    /// Return a finite maximum above the automatic minimum, or null to keep automatic ticks.
+    /// Return a finite maximum above the effective minimum, or null for automatic.
     /// </summary>
     public Func<YAxisSide, double, double?>? YAxisMaximumProvider
     {
@@ -354,10 +371,23 @@ public sealed partial class ChartModel : ObservableObject
 
     public ChartModel()
     {
+        AxisX = new CategoryAxis(this);
+        AxisY = new NumericAxis(this, ValueAxis.Primary);
+        AxisY2 = new NumericAxis(this, ValueAxis.Secondary);
+        AxisY3 = new NumericAxis(this, ValueAxis.Third);
+        AxisY4 = new NumericAxis(this, ValueAxis.Fourth);
+        foreach (var axis in new ChartAxis[] { AxisX, AxisY, AxisY2, AxisY3, AxisY4 })
+        {
+            axis.PropertyChanged += OnChanged;
+        }
+        ObserveGuides(ConstantLines);
+        ObserveGuides(StripLines);
         legend.PropertyChanged += OnChanged;
         PropertyChanged += OnChanged;
         Series.CollectionChanged += (_, _) =>
         {
+            hiddenSeries.Clear();
+            levels.Clear();
             foreach (var s in observed) s.PropertyChanged -= OnChanged;
             observed.Clear();
             foreach (var s in Series)
@@ -417,6 +447,7 @@ public sealed partial class ChartModel : ObservableObject
 
     private void Notify(bool data)
     {
+        visibleSeries = null;
         displaySeries = null;
         if (data) DataRevision++;
         dirty = depth > 0;

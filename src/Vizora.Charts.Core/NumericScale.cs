@@ -70,7 +70,7 @@ public sealed partial class ChartModel
     public string FormatValue(double value, ValueAxis axis = ValueAxis.Primary, string format = "G10")
     {
         var secondary = axis == ValueAxis.Secondary;
-        var unit = secondary ? SecondaryNumericScaleUnit ?? NumericScaleUnit : NumericScaleUnit;
+        var unit = GetAxis(axis).NumericScaleUnit ?? NumericScaleUnit;
         var formatter = secondary ? SecondaryValueFormatter : ValueFormatter;
         var scaled = value / unit.GetDivisor();
         return formatter?.Invoke(scaled) ?? scaled.ToString(format);

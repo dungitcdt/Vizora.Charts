@@ -149,7 +149,10 @@ public class LineSeries : SeriesBase
             context.RegisterPoint(point, bounds, vertex.Label);
             if (ShowMarkers)
             {
+                var original = context.Color;
+                context.Color = GetPointColor(point, original);
                 DrawMarker(context, vertex.X, vertex.Y);
+                context.Color = original;
             }
         }
     }

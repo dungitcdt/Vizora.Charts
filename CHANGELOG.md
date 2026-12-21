@@ -1,5 +1,18 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.21.0
+
+- Nhãn dữ liệu cho Line, Area, Column, Bar và Scatter. Đổi màu điểm bằng ngưỡng hoặc PointColorProvider.
+- Bật tắt chuỗi qua chú thích, tooltip chung theo X và đường dóng.
+- Cấu hình trục X và tối đa bốn trục Y, đường chỉ tiêu, đường thống kê và dải màu.
+- Bảng dữ liệu phân trang, drilldown và drill-through. Bổ sung bốn mẫu cho WinForms và WPF.
+
+## 1.20.0
+
+- Thêm LabelStyleProvider trên SeriesBase để đổi màu chữ và nền theo từng nhãn dữ liệu. Demo Waterfall minh họa màu theo khoản tăng và giảm.
+
+- Thêm YAxisMinimumProvider để đặt Min độc lập cho từng trục Y. Có thể kết hợp với YAxisMaximumProvider.
+
 ## 1.19.0
 
 - Thêm YAxisMaximumProvider để tùy chỉnh Max của từng trục Y trái và phải.

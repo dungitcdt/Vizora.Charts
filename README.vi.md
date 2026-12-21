@@ -1,4 +1,4 @@
-# Vizora.Charts 1.19.0
+# Vizora.Charts 1.21.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
@@ -31,11 +31,91 @@ ChartModel restored = ChartXml.Deserialize(snapshot);
 
 XML lưu cấu hình của model và có thể kèm dữ liệu. Mã vẽ tùy chỉnh, hàm định dạng và thuộc tính của control như font chữ do ứng dụng cung cấp. Với chuỗi kế thừa như RoundedColumnSeries trong demo, dùng `Apply` trên model đã có đúng kiểu chuỗi.
 
-## Giới hạn trên của trục Y
+## Báo cáo và tương tác
 
-Đặt Max trục trái bằng 150 triệu và giữ trục phải tự động.
+Bốn mẫu cuối trong cả hai demo gồm **Nhãn · tô màu theo số**, **Tooltip · đường dóng**, **Trục Y · chỉ tiêu** và **Drilldown · doanh thu**.
 
 ```csharp
+var model = new ChartModel { SharedTooltip = true, Crosshair = true, ShowDataTable = true };
+model.Legend.Interactive = true;
+var sales = new ColumnSeries
+{
+    Name = "Doanh thu",
+    Items = new[] { new ChartPoint("Jan", 84), new ChartPoint("Feb", -15) },
+    ColorThreshold = 0,
+    BelowThresholdColor = 0xE05263,
+    AboveThresholdColor = 0x079B83
+};
+sales.DataLabel.Visible = true;
+sales.DataLabel.Position = LabelPosition.OutsideEnd;
+sales.DataLabel.Format = "+0;-0;0";
+sales.PointColorProvider = p => p.Y > 80 ? 0x2563EB : (int?)null;
+model.Series.Add(sales);
+model.AxisY.Minimum = -40;
+model.AxisY.Maximum = 120;
+model.AxisY.Interval = 20;
+model.AxisY.Title = "Doanh thu (nghìn đồng)";
+model.ConstantLines.Add(new ConstantLine { Value = 75, Text = "Mục tiêu {value}" });
+model.StripLines.Add(new StripLine { Start = 75, End = 100, Color = 0x079B83 });
+```
+
+- Dùng `DataLabel` cho cột, thanh, đường, vùng, điểm và bong bóng. Có thể chỉnh vị trí, góc xoay, khoảng đệm, bo góc, định dạng số và màu. Các nhãn chồng nhau được lược bớt trừ khi bật `AllowOverlap`. Cột khoảng tiếp tục dùng `RangeLabels`. Màu do `PointColorProvider` trả về được ưu tiên trước màu theo ngưỡng.
+- Bấm chú thích để ẩn hoặc hiện chuỗi. Luôn giữ lại một chuỗi. Bấm số trang trong bảng để xem các hàng và cột còn lại. Tooltip chung lấy nhóm X gần nhất trên biểu đồ.
+- Dùng `AxisX` để xoay, xuống dòng, giãn nhãn hoặc đảo chiều. Biểu đồ đứng hỗ trợ `AxisY` đến `AxisY4` tương ứng với `ValueAxis.Primary`, `Secondary`, `Third` và `Fourth`. Giới hạn đặt trực tiếp được ưu tiên trước provider. Trục logarit yêu cầu dữ liệu dương. Đường thống kê tính trung bình, trung vị, nhỏ nhất hoặc lớn nhất từ giá trị Y gốc của các chuỗi đang hiện. Bật `StripLine.OnXAxis` để tô dải theo X, dùng vị trí danh mục bắt đầu từ 0 hoặc giá trị X dạng số.
+- Trong Designer, vào **Tổng quan** để thêm đường mốc hoặc dải giá trị. Chọn trang của mốc để chỉnh sửa hoặc xóa. XML lưu các tùy chọn thiết kế. Khi tạo model mới từ XML, cần gán lại các hàm và sự kiện.
+
+Bấm đúp vào điểm hoặc chọn điểm rồi nhấn Enter. Trả về một cấp con để đi sâu. Nếu hàm trả về null thì chart gọi `DrillThrough` để ứng dụng mở chi tiết. Dùng nút Trở lại hoặc Backspace để lên một cấp. Các chuỗi gốc và DataSource được giữ nguyên.
+
+```csharp
+model.DrillDownProvider = info =>
+{
+    if (model.DrillDepth > 0)
+    {
+        return null;
+    }
+    var amount = info.Point.Y ?? 0;
+    return new DrillLevel(info.Tooltip, new ColumnSeries
+    {
+        Name = "Kênh",
+        Items = new[] { new ChartPoint("Cửa hàng", amount * .6), new ChartPoint("Web", amount * .4) }
+    });
+};
+model.DrillThrough += info => System.Diagnostics.Debug.WriteLine(info.Tooltip);
+```
+
+## Màu nhãn dữ liệu
+
+Ví dụ đổi màu nhãn âm trên một chuỗi Waterfall có `ShowValues = true`.
+
+```csharp
+series.LabelStyleProvider = label =>
+{
+    if (label.Point.Y < 0)
+    {
+        return new SeriesLabelStyle(textColor: 0x9F1239, backgroundColor: 0xFFE4E6);
+    }
+
+    return null;
+};
+```
+
+Hàm nhận chuỗi, điểm dữ liệu gốc và nội dung nhãn đã định dạng qua `label.Series`, `label.Point` và `label.Text`. Màu dùng mã RGB 0xRRGGBB. Bỏ qua một màu để giữ mặc định cho màu đó, hoặc trả về `null` để giữ cả hai. Chỉ các nhãn dữ liệu đang hiển thị dùng hàm này. Nhãn trục, chú thích và tooltip giữ nguyên. Khi tạo model mới từ XML, gán lại hàm bằng code.
+
+## Giới hạn trục Y
+
+Đặt trục trái từ 20 đến 150 triệu và giữ trục phải tự động.
+
+```csharp
+model.YAxisMinimumProvider = (side, autoMin) =>
+{
+    if (side == YAxisSide.Left)
+    {
+        return 20_000_000;
+    }
+
+    return null;
+};
+
 model.YAxisMaximumProvider = (side, autoMax) =>
 {
     if (side == YAxisSide.Left)
@@ -47,7 +127,7 @@ model.YAxisMaximumProvider = (side, autoMax) =>
 };
 ```
 
-Hàm chạy khi tính bố cục cho từng trục giá trị dọc đang hiển thị. `YAxisSide.Left` là trục chính, `YAxisSide.Right` là trục phụ. `autoMax` là vạch cao nhất tự động trước khi chia theo đơn vị hiển thị. Trả về số cùng đơn vị hoặc `null` để giữ tự động. Với biểu đồ xếp chồng 100%, dùng 100 cho 100%. Phần vượt Max bị cắt khi vẽ. Nếu Max không hữu hạn hoặc nhỏ hơn hay bằng Min tự động, chart giữ giới hạn tự động. Gán lại hàm bằng code khi tạo model mới từ XML.
+Mỗi hàm nhận bên trục (`YAxisSide.Left` hoặc `YAxisSide.Right`) và giới hạn tự động trước khi chia theo đơn vị hiển thị. Có thể gán riêng từng hàm. Trả về `null` hoặc số không hữu hạn để giữ giới hạn đó tự động. Với trục phần trăm, 100 biểu thị 100%. Nếu Min ≥ Max, cả hai giới hạn của trục đó trở về tự động. Phần nằm ngoài giới hạn bị cắt khi vẽ. Gán lại hàm bằng code khi tạo model mới từ XML.
 
 ## Độ dài nhãn trục X
 
@@ -127,10 +207,10 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.19.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.21.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.19.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.21.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -147,7 +227,7 @@ dotnet build Vizora.Charts.sln -c Release
 
 Hai demo dùng chung Gallery.cs và cùng dữ liệu giả lập. Chọn chế độ ở đầu cửa sổ. Di chuột lên điểm hoặc cột, thay đổi kích thước và thử Đổi dữ liệu. Số lần bấm giống nhau cho cùng bộ số trên hai ứng dụng. Mẫu Line theo ngày để trống ngày 06/01 nhằm kiểm tra việc ngắt đường.
 
-Hai demo có 52 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
+Hai demo có 57 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
 
 ### Hiệu ứng hiển thị và cập nhật dữ liệu
 
@@ -234,6 +314,7 @@ Các ví dụ Cartesian của mốc 3 nằm trong samples/Vizora.Charts.Samples.
 | Column hoặc Bar · 100% | T04 có tổng bằng 0. Di chuột vào tháng khác để xem cả giá trị gốc và tỷ lệ. |
 | Area · điểm thiếu | Dòng tiền chuyển dấu, ngắt vùng ở T06. |
 | Scatter và Bubble | Trục X là chi phí, Y là doanh thu. Bubble dùng diện tích cho số đơn. |
+| Column · 4 chuỗi, Y trái | So sánh 4 chi nhánh trong 6 tháng, mỗi tháng có 4 cột đặt cạnh nhau trên cùng trục Y trái. |
 | Column + Line · 2 trục Y | Thang đo và định dạng tiền, phần trăm độc lập. |
 | Column · nhóm xếp chồng | Hai vùng đặt cạnh nhau, mỗi vùng chia theo kênh bán hàng. |
 
@@ -716,7 +797,7 @@ chartControl.Model = forecast;
 
 Chạy sau khi build Release, trên Windows có môi trường desktop. Kiểm thử trả mã 1 khi lỗi, ghi lại WinForms.png, Wpf.png, RangeBand-*.png, Cartesian-*.png và Circular-*.png trong thư mục hiện hành. Ảnh dùng cùng kích thước logic, số pixel có thể khác theo DPI.
 
-Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 52 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
+Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 57 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
 
 Với chuỗi Line dày hơn bốn điểm trên một DIP chiều rộng vùng vẽ, Core giữ điểm đầu, cuối, thấp nhất và cao nhất của từng nhóm cùng cột hiển thị theo thứ tự dữ liệu. Điểm null ngắt đường. Tooltip và bàn phím làm việc trên điểm gốc được giữ. Zoom để xem chi tiết hơn. Phần tô Area vẫn dùng đầy đủ đỉnh. Bản này hỗ trợ một vùng vẽ cho biểu đồ tròn hoặc Cartesian, một trục X và tối đa hai trục Y.
 

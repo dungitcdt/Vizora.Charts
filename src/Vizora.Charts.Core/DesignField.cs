@@ -6,7 +6,7 @@ using System.Xml;
 namespace Vizora.Charts;
 
 // The editor and the XML reader use the same closed set of writable properties.
-internal sealed class DesignField
+internal sealed partial class DesignField
 {
     internal string Key
     {
@@ -94,6 +94,9 @@ internal sealed class DesignField
         yield return new DesignField(nameof(model.XAxisLabelMaxLength), "Ký tự trục X (0 = tự động)",
             () => XmlConvert.ToString(model.XAxisLabelMaxLength),
             v => model.XAxisLabelMaxLength = XmlConvert.ToInt32(v));
+        yield return Toggle("SharedTooltip", "Tooltip chung", () => model.SharedTooltip, v => model.SharedTooltip = v);
+        yield return Toggle("Crosshair", "Đường dóng", () => model.Crosshair, v => model.Crosshair = v);
+        yield return Toggle("ShowDataTable", "Bảng dữ liệu", () => model.ShowDataTable, v => model.ShowDataTable = v);
         var units = Enum.GetValues(typeof(BravoNumericScaleUnitEnum)).Cast<BravoNumericScaleUnitEnum>();
         var captions = units.Select(unit => unit == BravoNumericScaleUnitEnum.None
             ? "Giữ nguyên" : "Chia cho " + unit.GetDivisor().ToString("N0")).ToArray();
@@ -115,6 +118,7 @@ internal sealed class DesignField
 
     internal static IEnumerable<DesignField> Legend(ChartLegend legend)
     {
+        yield return Toggle("Interactive", "Bấm để ẩn/hiện chuỗi", () => legend.Interactive, v => legend.Interactive = v);
         yield return Toggle("Visible", "Hiện chú thích", () => legend.Visible, v => legend.Visible = v);
         yield return Choice("Position", "Vị trí", () => legend.Position, v => legend.Position = v,
             "Tự động", "Trên", "Dưới", "Trái", "Phải");
@@ -135,6 +139,19 @@ internal sealed class DesignField
         yield return new DesignField("Name", "Tên chuỗi", () => series.Name, v => series.Name = v);
         yield return new DesignField("XMember", "Trường trục X", () => series.XMember, v => series.XMember = v);
         yield return new DesignField("YMember", "Trường giá trị", () => series.YMember, v => series.YMember = v);
+        if (series is not SankeySeries and not RadarSeries)
+        {
+            yield return Number("ColorThreshold", "Ngưỡng", () => series.ColorThreshold, v => series.ColorThreshold = v);
+            yield return Color("BelowThresholdColor", "Dưới ngưỡng", () => series.BelowThresholdColor, v => series.BelowThresholdColor = v);
+            yield return Color("AboveThresholdColor", "Từ ngưỡng", () => series.AboveThresholdColor, v => series.AboveThresholdColor = v);
+        }
+        if (series is ColumnSeries or LineSeries or ScatterSeries)
+        {
+            foreach (var field in Labels(series.DataLabel))
+            {
+                yield return field;
+            }
+        }
         if (PivotTable.Supports(series))
         {
             yield return new DesignField("PivotMember", "Trường nhóm", () => series.PivotMember, v => series.PivotMember = v);
@@ -229,7 +246,7 @@ internal sealed class DesignField
 
         if (series is not CircularSeries and not RadarSeries)
         {
-            yield return Choice("Axis", "Trục Y", () => series.Axis, v => series.Axis = v, "Chính", "Phụ");
+            yield return Choice("Axis", "Trục Y", () => series.Axis, v => series.Axis = v, "Chính", "Phụ", "Y3", "Y4");
         }
 
         if (series is ColumnSeries column)

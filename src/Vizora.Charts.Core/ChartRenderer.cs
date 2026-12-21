@@ -16,6 +16,10 @@ public sealed partial class ChartRenderer
 
     public string? HitTest(double x, double y)
     {
+        if (SharedText(x, y) is string shared)
+        {
+            return shared;
+        }
         if (slices.Count > 0) return SliceAt(x, y)?.Tooltip;
         if (!InPlot(x, y)) return null;
 
@@ -49,18 +53,31 @@ public sealed partial class ChartRenderer
         LegendItem[]? customEntries = null)
     {
         double top = 12;
-        if (!string.IsNullOrEmpty(model.Title))
+        if (model.DrillDepth > 0)
         {
-            canvas.Text(Fit(canvas, model.Title, width - 32, 19, true), 16, top, 19, Ink, true);
+            upButton = new BarGeometry(12, top, 74, 27, 4);
+            canvas.Fill(12, top, 74, 27, 4, theme.Highlight);
+            canvas.Text("‹ Trở lại", 18, top + 4, 12, Ink, true);
+        }
+        if (!string.IsNullOrEmpty(model.DisplayTitle) || model.DrillDepth > 0)
+        {
+            var titleX = model.DrillDepth > 0 ? 96 : 16;
+            canvas.Text(Fit(canvas, model.DisplayTitle, width - titleX - 16, 19, true), titleX, top, 19, Ink, true);
             top += 36;
         }
 
         var entries = new List<LegendItem>();
 
-        for (var i = 0; i < model.RenderSeries.Count; i++)
+        for (var i = 0; i < model.CurrentSeries.Count; i++)
         {
-            var s = model.RenderSeries[i];
-            var label = Name(s, i) + (s.Axis == ValueAxis.Secondary ? " (phải)" : "");
+            var s = model.CurrentSeries[i];
+            var suffix = s.Axis switch
+            {
+                ValueAxis.Primary => "",
+                ValueAxis.Secondary => " (phải)",
+                _ => $" (Y{(int)s.Axis + 1})"
+            };
+            var label = Name(s, i) + suffix;
 
             if (s is WaterfallSeries waterfall)
             {
@@ -82,6 +99,19 @@ public sealed partial class ChartRenderer
         var layout = model.Legend.Arrange(canvas, theme, new BarGeometry(0, top, width, height - top),
             customEntries == null ? entries : customEntries);
         layout.Paint();
+        if (model.Legend.Interactive && customEntries == null)
+        {
+            for (int i = 0; i < layout.Rows.Count; i++)
+            {
+                var row = layout.Rows[i];
+                var item = model.CurrentSeries[entries[i].Index];
+                legendRows.Add((row, item));
+                if (!model.IsSeriesVisible(item))
+                {
+                    canvas.Line(row.X, row.Y + row.Height / 2, row.X + row.Width, row.Y + row.Height / 2, Muted, 1);
+                }
+            }
+        }
         return layout.Remaining;
     }
 
@@ -90,10 +120,16 @@ public sealed partial class ChartRenderer
         InvalidateModel(model);
         ResetHover();
 
+        TableNext = null;
+        upButton = null;
+        legendRows.Clear();
+        groups.Clear();
+        cartesian = false;
         fixedPlot = false;
         treeBack = null;
         plot = default;
         clipTop = false;
+        clipBottom = false;
         hits.Clear();
         slices.Clear();
         currentSeries = null;
@@ -117,6 +153,12 @@ public sealed partial class ChartRenderer
         if (model.DataBindingError is string bindingError)
         {
             Message(bindingError);
+            return;
+        }
+        if (series.Count == 0 && model.CurrentSeries.Count > 0)
+        {
+            Header(canvas, model, width, height);
+            Message("Chưa có chuỗi hiển thị");
             return;
         }
         foreach (var item in series)
@@ -184,6 +226,10 @@ public sealed partial class ChartRenderer
         var all = series.SelectMany(s => s.Items.Where(p => !s.UsesPointSize || p.Size > 0)).ToArray();
         if (!all.Any(p => p.Y.HasValue))
         {
+            if (model.Legend.Interactive)
+            {
+                Header(canvas, model, width, height);
+            }
             Message("Chưa có dữ liệu");
             return;
         }
@@ -195,7 +241,9 @@ public sealed partial class ChartRenderer
         }
 
         var horizontal = series[0].IsHorizontal;
-        var secondary = series.Any(s => s.Axis == ValueAxis.Secondary);
+        cartesian = true;
+        horizontalChart = horizontal;
+        var secondary = series.Any(s => s.Axis != ValueAxis.Primary);
         if (series.Any(s => s.IsHorizontal != horizontal))
         {
             Message("Không thể ghép thanh ngang với biểu đồ đứng");
@@ -247,41 +295,110 @@ public sealed partial class ChartRenderer
         var bold = defaults?.Bold ?? false;
         var lineHeight = Math.Ceiling(size * 1.4);
         var area = Header(canvas, model, width, height);
-        var top = area.Y + padding + Math.Max(0, lineHeight / 2 - 12);
-        var bottom = area.Y + area.Height - 25 - lineHeight - padding;
+        var categories = model.AxisX;
+        var keys = series.Select(s => s.Axis).Distinct().OrderBy(a => a).ToArray();
+        var showTitles = keys.Any(k => model.GetAxis(k).Visible && model.GetAxis(k).Title.Length > 0);
+        var tableHeight = model.ShowDataTable
+            ? Math.Min(area.Height * .38, (series.Count + 1) * (Math.Ceiling(size * 1.6) + 4)) : 0;
+        var angle = categories.LabelAngle;
+        if (categories.AutoRotate && domain.Labels.Length > 1 && angle == 0 &&
+            domain.Labels.Take(100).Any(p => canvas.Measure(model.LimitXAxisLabel(domain.Format(p)), size, bold) >
+                area.Width * ZoomFactor * categories.LabelInterval / domain.Labels.Length))
+        {
+            angle = -45;
+        }
+        var reserve = !horizontal && categories.Visible
+            ? angle != 0 ? 54 : categories.WrapLabels ? lineHeight : 0 : 0;
+        var top = area.Y + padding + Math.Max(0, lineHeight / 2 - 12) + (showTitles ? lineHeight + 5 : 0);
+        var bottom = area.Y + area.Height - 25 - lineHeight - padding - tableHeight - reserve
+            - (categories.Visible && categories.Title.Length > 0 ? lineHeight + 4 : 0);
         if (bottom - top < 20) return;
 
         var target = (int)(horizontal ? area.Width / 100 : (bottom - top) / Math.Max(55, lineHeight * 1.5));
-        var primary = ValueScale.Create(model, bars, ValueAxis.Primary, target);
-        var other = secondary ? ValueScale.Create(model, bars, ValueAxis.Secondary, target) : null;
-
-        if (primary == null || (secondary && other == null))
+        var scales = new Dictionary<ValueAxis, ValueScale>();
+        foreach (var key in keys)
         {
-            Message("Ngoài phạm vi hiển thị");
-            return;
+            var scale = ValueScale.Create(model, bars, key, target);
+            if (scale == null)
+            {
+                Message(model.GetAxis(key).Logarithmic ? "Trục logarit cần giá trị dương" : "Ngoài phạm vi hiển thị");
+                return;
+            }
+            scales.Add(key, scale);
         }
 
-        var showPrimary = series.Any(s => s.Axis == ValueAxis.Primary);
-        var left = area.X + 26
-            + (horizontal
-                ? Math.Min(area.Width * .33, domain.Labels.Max(p => canvas.Measure(model.LimitXAxisLabel(domain.Format(p)), size, bold)))
-                : showPrimary
-                    ? AxisWidth(primary)
-                    : 0);
-        var right = area.X + area.Width - 22 - (other == null ? 0 : 10 + AxisWidth(other));
+        var visibleKeys = keys.Where(k => model.GetAxis(k).Visible).ToArray();
+        var left = area.X + 26;
+        if (horizontal && categories.Visible)
+        {
+            left += Math.Min(area.Width * .33, domain.Labels.Max(p =>
+                canvas.Measure(model.LimitXAxisLabel(domain.Format(p)), size, bold)));
+        }
+        else if (!horizontal && visibleKeys.Contains(ValueAxis.Primary))
+        {
+            left += AxisWidth(scales[ValueAxis.Primary]);
+        }
+
+        var right = area.X + area.Width - 22;
+        var edges = new Dictionary<ValueAxis, double>();
+        foreach (var key in visibleKeys.Reverse())
+        {
+            if (key != ValueAxis.Primary)
+            {
+                right -= 10 + AxisWidth(scales[key]);
+            }
+            edges[key] = right;
+        }
         if (right - left < 25) return;
         if (!domain.Arrange(horizontal ? top : left, horizontal ? bottom : right, padding)) return;
 
         plot = new BarGeometry(left, top, right - left, bottom - top);
         margin = Math.Max(8, padding);
-        clipTop = primary.ClipsMaximum || other?.ClipsMaximum == true;
+        clipTop = scales.Values.Any(s => s.Reversed ? s.ClipsMinimum : s.ClipsMaximum);
+        clipBottom = scales.Values.Any(s => s.Reversed ? s.ClipsMaximum : s.ClipsMinimum);
+        DrawGuides(canvas, model, scales, Project, key => ViewDomain(domain.PositionAt(key)), size, true);
+        for (int i = 0; i < visibleKeys.Length; i++)
+        {
+            var key = visibleKeys[i];
+            var options = model.GetAxis(key);
+            DrawScale(scales[key], key != ValueAxis.Primary, i == 0, options, edges[key]);
+            if (options.Title.Length > 0)
+            {
+                var room = area.Width / visibleKeys.Length;
+                var title = Fit(canvas, options.Title, room - 12, size, true);
+                canvas.Text(title, area.X + i * room + 12, area.Y, size, Ink, true);
+            }
+        }
 
-        if (showPrimary) DrawScale(primary, false, true);
-        if (other != null) DrawScale(other, true, !showPrimary);
+        if (categories.Visible && categories.Title.Length > 0)
+        {
+            var title = Fit(canvas, categories.Title, plot.Width, size, true);
+            canvas.Text(title, left + (plot.Width - canvas.Measure(title, size, true)) / 2,
+                bottom + padding + 16 + lineHeight + reserve, size, Ink, true);
+        }
+        if (model.ShowDataTable)
+        {
+            DrawTable(canvas, model, domain, Position, new BarGeometry(area.X + 14,
+                area.Y + area.Height - tableHeight, area.Width - 28, tableHeight), size);
+        }
 
         double nextLabel = 0, lastMeasurement = double.NegativeInfinity;
-        foreach (var point in domain.VisibleLabels(horizontal ? offsetY : offsetX, ZoomFactor))
+        var labels = domain.VisibleLabels(horizontal ? offsetY : offsetX, ZoomFactor);
+        if (categories.Reversed)
         {
+            labels = labels.Reverse();
+        }
+        int labelIndex = 0;
+        foreach (var point in labels)
+        {
+            if (!categories.Visible)
+            {
+                break;
+            }
+            if (labelIndex++ % categories.LabelInterval != 0)
+            {
+                continue;
+            }
             var pos = Position(point);
             if (pos < (horizontal ? top : left) - .01 || pos > (horizontal ? bottom : right) + .01) continue;
             if (horizontal)
@@ -293,10 +410,45 @@ public sealed partial class ChartRenderer
             }
             else
             {
-                if (domain.ContinuousTicks) canvas.Line(pos, top, pos, bottom, theme.Grid, 1);
+                if (domain.ContinuousTicks && categories.ShowGrid)
+                {
+                    Stroke(canvas, pos, top, pos, bottom, categories.GridColor ?? theme.Grid,
+                        categories.GridWidth, categories.GridDashStyle);
+                }
                 if (pos < nextLabel || pos - lastMeasurement < 6) continue;
                 lastMeasurement = pos;
-                var text = Fit(canvas, model.LimitXAxisLabel(domain.Format(point)), Math.Max(35, (right - left) / 3), size, bold);
+                var label = model.LimitXAxisLabel(domain.Format(point));
+                if (angle != 0 && canvas is IRotatedTextCanvas rotated)
+                {
+                    var tilted = Fit(canvas, label, 58, size, bold);
+                    var a = angle * Math.PI / 180;
+                    var widthNeeded = canvas.Measure(tilted, size, bold) * Math.Cos(a);
+                    var start = Math.Max(area.X + 9, Math.Min(pos - widthNeeded / 2, area.X + area.Width - widthNeeded - 9));
+                    if (start >= nextLabel)
+                    {
+                        rotated.RotatedText(tilted, start, bottom + padding + 18 + (angle < 0 ? -58 * Math.Sin(a) : 0),
+                            angle, size, Muted, bold);
+                        nextLabel = start + widthNeeded + 9;
+                    }
+                    continue;
+                }
+                if (categories.WrapLabels && label.Contains(" "))
+                {
+                    var room = Math.Max(35, domain.Band * ZoomFactor * categories.LabelInterval - 6);
+                    var split = label.LastIndexOf(' ', label.Length / 2);
+                    if (split > 0 && canvas.Measure(label, size, bold) > room)
+                    {
+                        foreach (var part in new[] { label.Substring(0, split), label.Substring(split + 1) }.Select((v, j) => (v, j)))
+                        {
+                            var row = Fit(canvas, part.v, room, size, bold);
+                            canvas.Text(row, pos - canvas.Measure(row, size, bold) / 2,
+                                bottom + padding + 13 + part.j * lineHeight, size, Muted, bold);
+                        }
+                        nextLabel = pos + room / 2;
+                        continue;
+                    }
+                }
+                var text = Fit(canvas, label, Math.Max(35, (right - left) / 3), size, bold);
                 var length = canvas.Measure(text, size, bold);
                 var x = Math.Min(right + 16 - length, Math.Max(left - 12, pos - length / 2));
                 if (x < nextLabel) continue;
@@ -307,20 +459,21 @@ public sealed partial class ChartRenderer
 
         var slotWidth = Math.Min(70, domain.Band * ZoomFactor * .74 / Math.Max(1, bars.SlotCount));
         var clip = canvas as IClipCanvas;
-        clip?.PushClip(left - margin, top - TopMargin, right - left + 2 * margin, bottom - top + margin + TopMargin);
+        clip?.PushClip(left - margin, top - TopMargin, right - left + 2 * margin, bottom - top + BottomMargin + TopMargin);
         try
         {
             var lowerAreas = new Dictionary<ValueAxis, AreaSeries>();
             foreach (var i in Enumerable.Range(0, series.Count).OrderBy(i => series[i].DrawOrder))
             {
                 var s = series[i];
-                var axis = s.Axis == ValueAxis.Secondary ? other! : primary;
+                var axis = scales[s.Axis];
                 (canvas as MotionScene)?.Begin(s, plot, s.UsesColumnSlot && s.RequiresZero ? Project(axis, 0) : 0);
 
                 var offset = s.UsesColumnSlot ? (bars.Slots[i] - (bars.SlotCount - 1) / 2.0) * slotWidth : 0;
 
-                var context = new SeriesContext(canvas, Color(s, i), Position, v => Project(axis, v),
-                    slotWidth, offset, Name(s, i), domain.Format, axis.Format,
+                var originalIndex = model.CurrentSeries.IndexOfSeries(s);
+                var context = new SeriesContext(canvas, Color(s, originalIndex), Position, v => Project(axis, v),
+                    slotWidth, offset, Name(s, originalIndex), domain.Format, axis.Format,
                     read => hits.Add(new Hit(s, null, default, read)), bars.Segments[i], maximumSize, plot, theme,
                     (p, bounds, read) => hits.Add(new Hit(s, p, bounds, read)));
                 if (s is AreaSeries { Stacking: not StackMode.None } current)
@@ -333,7 +486,16 @@ public sealed partial class ChartRenderer
             }
 
             (canvas as MotionScene)?.End();
+            DrawGuides(canvas, model, scales, Project, key => ViewDomain(domain.PositionAt(key)), size, false);
+            if (model.SharedTooltip)
+            {
+                BuildGroups(Position, domain);
+            }
             DrawSelection(canvas);
+            if (series.Any(s => s.DataLabel.Visible))
+            {
+                DrawDataLabels(canvas, model, size, bold);
+            }
         }
         finally { clip?.PopClip(); }
 
@@ -346,34 +508,50 @@ public sealed partial class ChartRenderer
         }
 
         double AxisWidth(ValueScale axis) => axis.Ticks.Max(v => canvas.Measure(axis.TickText(v), size, bold));
-        double Position(ChartPoint p) => horizontal ? ViewY(domain.Position(p)) : ViewX(domain.Position(p));
+        double Position(ChartPoint p) => ViewDomain(domain.Position(p));
+
+        double ViewDomain(double pos)
+        {
+            if (categories.Reversed)
+            {
+                pos = (horizontal ? top + bottom : left + right) - pos;
+            }
+            return horizontal ? ViewY(pos) : ViewX(pos);
+        }
 
         double Project(ValueScale scale, double v) => horizontal
             ? ViewX(left + scale.Ratio(v) * (right - left))
             : ViewY(bottom - scale.Ratio(v) * (bottom - top));
 
-        void DrawScale(ValueScale scale, bool onRight, bool grid)
+        void DrawScale(ValueScale scale, bool onRight, bool grid, NumericAxis options, double edge)
         {
             var next = area.X;
             var begin = horizontal ? offsetX / ZoomFactor : 1 - (offsetY + 1) / ZoomFactor;
-            var ticks = ZoomFactor == 1
+            if (scale.Reversed)
+            {
+                begin = 1 - begin - 1 / ZoomFactor;
+            }
+            var ticks = ZoomFactor == 1 || scale.Logarithmic || scale.FixedInterval
                 ? scale.Ticks
                 : ValueScale.NiceTicks(scale.Value(begin),
                     scale.Value(begin + 1 / ZoomFactor), target)
                 ?? scale.Ticks;
 
-            foreach (var tick in ticks)
+            foreach (var tick in scale.Reversed ? ticks.Reverse() : ticks)
             {
                 var pos = Project(scale, tick);
                 if (pos < (horizontal ? left : top) - .01 || pos > (horizontal ? right : bottom) + .01) continue;
 
                 var text = scale.TickText(tick);
                 var w = canvas.Measure(text, size, bold);
-                var line = tick == 0 ? theme.Baseline : theme.Grid;
+                var line = options.GridColor ?? (tick == 0 ? theme.Baseline : theme.Grid);
 
                 if (horizontal)
                 {
-                    canvas.Line(pos, top, pos, bottom, line, 1);
+                    if (options.ShowGrid)
+                    {
+                        Stroke(canvas, pos, top, pos, bottom, line, options.GridWidth, options.GridDashStyle);
+                    }
                     var x = Math.Min(area.X + area.Width - w - 5, pos - w / 2);
                     if (x < next) continue;
                     canvas.Text(text, x, bottom + 13, size, Muted, bold);
@@ -381,9 +559,12 @@ public sealed partial class ChartRenderer
                 }
                 else
                 {
-                    if (grid) canvas.Line(left, pos, right, pos, line, 1);
-                    if (onRight) canvas.Line(right, pos, right + 5, pos, Muted, 1);
-                    canvas.Text(text, onRight ? right + 10 : left - 12 - w, pos - lineHeight / 2, size, Muted, bold);
+                    if (grid && options.ShowGrid)
+                    {
+                        Stroke(canvas, left, pos, right, pos, line, options.GridWidth, options.GridDashStyle);
+                    }
+                    if (onRight) canvas.Line(edge, pos, edge + 5, pos, Muted, 1);
+                    canvas.Text(text, onRight ? edge + 10 : left - 12 - w, pos - lineHeight / 2, size, Muted, bold);
                 }
             }
         }

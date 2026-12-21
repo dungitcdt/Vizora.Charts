@@ -75,6 +75,12 @@ internal static partial class Program
                 x = poly[0].X;
                 y = (poly[0].Y + poly.Last().Y) / 2;
             }
+            else if (mode is Gallery.ExploreMode or Gallery.GuidesMode or Gallery.DrillMode or Gallery.LabelsMode)
+            {
+                var column = source.Shapes.First(s => s.Bounds.Width > 12 && s.Bounds.Width <= 70 && s.Bounds.Height > 20);
+                x = column.Bounds.X + column.Bounds.Width / 2;
+                y = column.Bounds.Y + column.Bounds.Height / 2;
+            }
             else if (mode == 24)
             {
                 for (var row = 84; row < 380; row++)

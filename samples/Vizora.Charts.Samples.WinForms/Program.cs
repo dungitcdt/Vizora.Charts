@@ -147,6 +147,13 @@ public sealed class DemoForm : Form
         };
         Controls.Add(layout);
 
+        model.DrillThrough += info =>
+        {
+            if (mode.SelectedIndex == Gallery.DrillMode)
+            {
+                MessageBox.Show(this, Gallery.Detail(info), "Chi tiết doanh thu mẫu");
+            }
+        };
         chart.SelectionChanged += (_, _) => hint.Text = chart.SelectedPoint?.Tooltip ?? chart.SelectedSlice?.Tooltip ?? Gallery.GetHint(mode.SelectedIndex);
         dark.CheckedChanged += (_, _) =>
         {

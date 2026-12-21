@@ -8,10 +8,30 @@ internal sealed class ValueScale
     public double[] Ticks { get; }
     public Func<double, string> Format { get; }
     public bool Percent { get; }
+    public bool ClipsMinimum { get; private set; }
     public bool ClipsMaximum { get; private set; }
     public string TickText(double v) => Percent ? $"{v:0.##}%" : Format(v);
-    public double Value(double ratio) => Ticks[0] + ratio * (Ticks[Ticks.Length - 1] - Ticks[0]);
-    public double Ratio(double v) => (v - Ticks[0]) / (Ticks[Ticks.Length - 1] - Ticks[0]);
+    internal bool Reversed { get; private set; }
+    internal bool Logarithmic { get; private set; }
+    internal bool FixedInterval { get; private set; }
+
+    public double Value(double ratio)
+    {
+        var low = Ticks[0];
+        var high = Ticks[Ticks.Length - 1];
+        return Logarithmic ? Math.Exp(Math.Log(low) + ratio * (Math.Log(high) - Math.Log(low)))
+            : low + ratio * (high - low);
+    }
+
+    public double Ratio(double v)
+    {
+        var low = Ticks[0];
+        var high = Ticks[Ticks.Length - 1];
+        var fraction = Logarithmic
+            ? v <= 0 ? 0 : (Math.Log(v) - Math.Log(low)) / (Math.Log(high) - Math.Log(low))
+            : (v - low) / (high - low);
+        return Reversed ? 1 - fraction : fraction;
+    }
 
     private ValueScale(double[] ticks, bool percent, Func<double, string> format)
     {
@@ -23,14 +43,23 @@ internal sealed class ValueScale
     public static ValueScale? Create(ChartModel model, BarLayout bars, ValueAxis axis, int target)
     {
         double min = double.PositiveInfinity, max = double.NegativeInfinity;
+        var options = model.GetAxis(axis);
         var percent = false;
+        var hasNonPositive = false;
         var hasYAxis = false;
         for (var i = 0; i < model.RenderSeries.Count; i++)
         {
             var s = model.RenderSeries[i];
             if (s.Axis != axis) continue;
             hasYAxis |= !s.IsHorizontal;
-            if (s.RequiresZero) Include(0);
+            if (options.Logarithmic && s.Items.Any(p => p.Y <= 0 || p.Low <= 0))
+            {
+                hasNonPositive = true;
+            }
+            if (s.RequiresZero && !options.Logarithmic)
+            {
+                Include(0);
+            }
             if (s is CandlestickSeries)
             {
                 foreach (var point in s.Items)
@@ -74,7 +103,17 @@ internal sealed class ValueScale
 
         string FormatValue(double value) => model.FormatValue(value, axis);
         double[]? ticks;
-        if (percent)
+        if (options.Logarithmic)
+        {
+            if (hasNonPositive || percent || min <= 0 || max <= 0)
+            {
+                return null;
+            }
+            var low = Math.Pow(10, Math.Floor(Math.Log10(min)));
+            var high = Math.Pow(10, Math.Ceiling(Math.Log10(max)));
+            ticks = new[] { low, high == low ? high * 10 : high };
+        }
+        else if (percent)
         {
             int a = min < 0 ? -100 : 0, b = max > 0 || a == 0 ? 100 : 0;
             var delta = target < 4 ? 100 : b - a == 200 ? 50 : 25;
@@ -90,29 +129,65 @@ internal sealed class ValueScale
             return null;
         }
 
-        var clipsMaximum = false;
-        if (hasYAxis && model.YAxisMaximumProvider is { } provider)
+        var side = axis == ValueAxis.Primary ? YAxisSide.Left : YAxisSide.Right;
+        var autoMin = ticks[0];
+        var autoMax = ticks[ticks.Length - 1];
+        var lower = options.Minimum ?? (hasYAxis ? ResolveBound(model.YAxisMinimumProvider, side, autoMin) : autoMin);
+        var upper = options.Maximum ?? (hasYAxis ? ResolveBound(model.YAxisMaximumProvider, side, autoMax) : autoMax);
+        if (lower >= upper || double.IsInfinity(upper - lower) || (options.Logarithmic && lower <= 0))
         {
-            var side = axis == ValueAxis.Primary ? YAxisSide.Left : YAxisSide.Right;
-            var automatic = ticks[ticks.Length - 1];
-            if (provider(side, automatic) is double limit && limit != automatic &&
-                limit > ticks[0] && !double.IsInfinity(limit - ticks[0]))
-            {
-                ticks = TicksWithMaximum(ticks[0], limit, target);
-                clipsMaximum = max > limit;
-            }
+            lower = autoMin;
+            upper = autoMax;
+        }
+        if (double.IsInfinity(upper - lower) || (options.Logarithmic && lower <= 0))
+        {
+            return null;
         }
 
-        return new ValueScale(ticks, percent, FormatValue) { ClipsMaximum = clipsMaximum };
+        if (options.Logarithmic)
+        {
+            var steps = Math.Max(1, Math.Min(Math.Max(2, target), (int)Math.Ceiling(Math.Log10(upper) - Math.Log10(lower))));
+            ticks = Enumerable.Range(0, steps + 1).Select(i => i == 0 ? lower : i == steps ? upper :
+                Math.Pow(10, Math.Log10(lower) + (Math.Log10(upper) - Math.Log10(lower)) * i / steps)).ToArray();
+        }
+        else if (options.Interval is double interval && (upper - lower) / interval <= 1000)
+        {
+            int count = (int)Math.Floor((upper - lower) / interval);
+            ticks = Enumerable.Range(0, count + 1).Select(i => lower + i * interval)
+                .Where(t => t == lower || upper - t > interval * 1e-8).Concat(new[] { upper }).ToArray();
+        }
+        else if (lower != autoMin || upper != autoMax)
+        {
+            ticks = TicksWithBounds(lower, upper, target);
+        }
+
+        return new ValueScale(ticks, percent, FormatValue)
+        {
+            Reversed = options.Reversed,
+            Logarithmic = options.Logarithmic,
+            FixedInterval = options.Interval.HasValue,
+            ClipsMinimum = min < lower,
+            ClipsMaximum = max > upper
+        };
 
         void Include(double v)
         {
+            if (options.Logarithmic && v <= 0)
+            {
+                return;
+            }
             min = Math.Min(min, v);
             max = Math.Max(max, v);
         }
     }
 
-    private static double[] TicksWithMaximum(double minimum, double maximum, int target)
+    private static double ResolveBound(Func<YAxisSide, double, double?>? provider, YAxisSide side, double automatic)
+    {
+        var value = provider?.Invoke(side, automatic) ?? automatic;
+        return double.IsNaN(value) || double.IsInfinity(value) ? automatic : value;
+    }
+
+    private static double[] TicksWithBounds(double minimum, double maximum, int target)
     {
         // Keep both bounds exact. Skip nearby interior ticks so their labels don't overlap.
         var ticks = NiceTicks(minimum, maximum, target);

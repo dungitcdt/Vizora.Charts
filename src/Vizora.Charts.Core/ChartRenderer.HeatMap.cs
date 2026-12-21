@@ -130,7 +130,7 @@ public sealed partial class ChartRenderer
             var x = left + columns[point.Column!] * w;
             var y = top + rows[point.Row!] * h;
             var cell = new BarGeometry(x + gap / 2, y + gap / 2, w - gap, h - gap, series.CornerRadius);
-            var color = series.CellColor(value, min, max);
+            var color = series.GetPointColor(point, series.CellColor(value, min, max));
             series.DrawCell(canvas, point, cell, color);
             var text = Format(value);
             var tip = $"{point.Row}   ·   {point.Column}   ·   {text}";
@@ -141,7 +141,7 @@ public sealed partial class ChartRenderer
                 var length = canvas.Measure(text, size, true);
                 if (length + 6 <= cell.Width)
                 {
-                    canvas.Text(text, x + (w - length) / 2, y + h / 2 - size * .7, size, CellInk(color), true);
+                    series.DrawLabel(canvas, point, text, x + (w - length) / 2, y + h / 2 - size * .7, size, CellInk(color), true);
                 }
             }
         }

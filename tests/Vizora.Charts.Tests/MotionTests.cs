@@ -147,6 +147,8 @@ internal static partial class Program
                 outside.Checked = true;
                 Check(outside.Visible && lines.Visible && lines.Enabled, "Pie label options available");
                 CheckToolbar();
+                selector.SelectedIndex = Gallery.GroupedColumnsMode;
+                CheckGroupedColumns(forms.Model!, "WinForms");
                 selector.SelectedIndex = Gallery.DataSourceMode;
                 CheckTable(form, forms.Model!, "WinForms");
                 selector.SelectedIndex = Gallery.PivotMode;
@@ -167,6 +169,9 @@ internal static partial class Program
             () =>
             {
                 ((System.Windows.Controls.CheckBox)window.FindName("Motion")).IsChecked = false;
+                ((System.Windows.Controls.ComboBox)window.FindName("Mode")).SelectedIndex = Gallery.GroupedColumnsMode;
+                window.UpdateLayout();
+                CheckGroupedColumns(window.Chart, "WPF");
                 ((System.Windows.Controls.ComboBox)window.FindName("Mode")).SelectedIndex = Gallery.DataSourceMode;
                 window.UpdateLayout();
                 var host = (System.Windows.Forms.Integration.WindowsFormsHost)window.FindName("InspectorHost");
@@ -177,6 +182,29 @@ internal static partial class Program
             },
             window.Close);
         return;
+
+        void CheckGroupedColumns(ChartModel model, string name)
+        {
+            Check(model.Series.Count == 4 && model.Series.All(series =>
+                series is ColumnSeries { Axis: ValueAxis.Primary, Stacking: StackMode.None } &&
+                series.Items.Count == 6), name + " four unstacked series on the left axis");
+
+            var probe = new Probe();
+            var renderer = new ChartRenderer();
+            renderer.Draw(probe, model, 900, 450);
+            var bars = probe.Shapes.OrderBy(shape => shape.Bounds.X).ToArray();
+            Check(bars.Length == 24, name + " six groups of four columns");
+            for (var i = 0; i < bars.Length; i++)
+            {
+                var series = model.Series[i % 4];
+                var bounds = bars[i].Bounds;
+                var tooltip = renderer.HitTest(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+                var previous = i == 0 ? default : bars[i - 1].Bounds;
+                Check(previous.X + previous.Width <= bounds.X && bars[i].Color == series.Color &&
+                    tooltip?.Contains(series.Name) == true && tooltip.Contains($"T{i / 4 + 1}"),
+                    $"{name} grouped column {i + 1} position, color and tooltip");
+            }
+        }
 
         void CheckPivotTable(Forms.Control root, ChartModel model, string name)
         {

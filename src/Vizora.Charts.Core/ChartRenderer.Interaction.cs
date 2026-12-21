@@ -47,7 +47,9 @@ public sealed partial class ChartRenderer
     private bool fixedPlot;
     private double margin;
     private bool clipTop;
+    private bool clipBottom;
     private double TopMargin => clipTop ? 0 : margin;
+    private double BottomMargin => clipBottom ? 0 : margin;
     private double offsetX, offsetY;
     private bool dragging, moved;
     private double pressX, pressY, previousX, previousY;
@@ -71,7 +73,7 @@ public sealed partial class ChartRenderer
         && x >= plot.X - margin
         && x <= plot.X + plot.Width + margin
         && y >= plot.Y - TopMargin
-        && y <= plot.Y + plot.Height + margin;
+        && y <= plot.Y + plot.Height + BottomMargin;
 
     private double ViewX(double x) => plot.X + (x - plot.X) * ZoomFactor - offsetX * plot.Width;
 
@@ -242,7 +244,8 @@ public sealed partial class ChartRenderer
         ChartCommand.PanDown => Pan(0, -plot.Height * .15),
         ChartCommand.Reset => ResetView(),
         ChartCommand.Clear => ClearSelection(),
-        ChartCommand.DrillDown => OpenGroup(SelectedPoint?.Point.GroupPath),
+        ChartCommand.DrillDown => OpenGroup(SelectedPoint?.Point.GroupPath) ||
+            (SelectedPoint != null && cachedModel?.OpenDetail(SelectedPoint) == true),
         ChartCommand.DrillUp => DrillUp(),
         _ => false
     };

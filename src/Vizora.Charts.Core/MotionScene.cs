@@ -63,6 +63,13 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     {
         public readonly List<Shape> Target = new();
         private Shape[]? source;
+        private List<(int Index, Action<IHoverCanvas> Paint)>? labels;
+
+        public void AddLabel(Action<IHoverCanvas> paint)
+        {
+            labels ??= new List<(int, Action<IHoverCanvas>)>();
+            labels.Add((Target.Count, paint));
+        }
         private readonly Type type;
         private readonly bool horizontal, bars, scatter, circular, radar;
         private readonly double baseline;
@@ -197,7 +204,30 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             }
             try
             {
-                for (var i = 0; i < Target.Count; i++) At(i, t).Draw(canvas);
+                var next = 0;
+                for (var i = 0; i <= Target.Count; i++)
+                {
+                    if (labels != null && next < labels.Count && labels[next].Index == i)
+                    {
+                        canvas.Opacity = LabelOpacity(t);
+                        try
+                        {
+                            while (next < labels.Count && labels[next].Index == i)
+                            {
+                                labels[next++].Paint(canvas);
+                            }
+                        }
+                        finally
+                        {
+                            canvas.Opacity = 1;
+                        }
+                    }
+
+                    if (i < Target.Count)
+                    {
+                        At(i, t).Draw(canvas);
+                    }
+                }
             }
             finally
             {
@@ -212,6 +242,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     private Track? active;
     internal double? BarOrigin { get; set; }
     private bool fadeLabels;
+    private bool styledLabels;
     private double progress;
     private List<Action<IHoverCanvas>> Static => tracks.Count == 0 ? before : after;
     internal bool HasData => tracks.Any(t => t.Target.Count != 0);
@@ -225,8 +256,9 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
     internal void Begin(SeriesBase series, BarGeometry plot, double baseline)
     {
-        fadeLabels |= series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries
+        fadeLabels |= series.DataLabel.Visible || series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries
             or WaterfallSeries or FunnelSeries or ColumnSeries { RangeLabels: not RangeLabelMode.None };
+        styledLabels = series.LabelStyleProvider != null;
         active = new Track(series, plot, baseline);
         tracks.Add(active);
     }
@@ -247,7 +279,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         foreach (var track in tracks) track.Draw(canvas, t);
         if (fadeLabels)
         {
-            canvas.Opacity = Math.Max(0, (t - .72) / .28);
+            canvas.Opacity = LabelOpacity(t);
         }
         try
         {
@@ -287,8 +319,28 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
     public double Measure(string text, double size, bool bold) => measuring!.Measure(text, size, bold);
 
+    private static double LabelOpacity(double t) => Math.Max(0, (t - .72) / .28);
+
+    // Preserve the order of shapes, backgrounds and text without treating labels as data shapes.
+    private void AddLabel(Action<IHoverCanvas> paint)
+    {
+        if (active != null && styledLabels)
+        {
+            active.AddLabel(paint);
+        }
+        else
+        {
+            Static.Add(paint);
+        }
+    }
+
+    internal void LabelBackground(double x, double y, double width, double size, int color, double angle, double padding, double radius)
+    {
+        AddLabel(c => SeriesBase.PaintLabelBackground(c, x, y, width, size, color, angle, padding, radius));
+    }
+
     public void Text(string text, double x, double y, double size, int color, bool bold)
-        => Static.Add(c => c.Text(text, x, y, size, color, bold));
+        => AddLabel(c => c.Text(text, x, y, size, color, bold));
 
     public void Line(double x, double y, double x2, double y2, int color, double width)
         => Add(new Shape { Kind = Kind.Line, X = x, Y = y, A = x2, B = y2, C = width, Color = color });

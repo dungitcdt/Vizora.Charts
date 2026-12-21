@@ -60,7 +60,12 @@ public partial class ChartControl
     internal string? TrackPointer(double x, double y)
     {
         if (IsAnimating) return null;
-        if (!animateHover) return renderer.HitTest(x, y);
+        if (!animateHover)
+        {
+            renderer.TrackCrosshair(x, y);
+            RequestFrame();
+            return renderer.HitTest(x, y);
+        }
         var text = renderer.HoverAt(x, y, ChartRenderer.Now, hoverDuration);
         RequestFrame();
         return text;
@@ -72,7 +77,7 @@ public partial class ChartControl
         {
             if (!hoverTimer.Enabled) hoverTimer.Start();
         }
-        else if (animateHover && hoverDuration == 0) Invalidate();
+        else if (Model?.Crosshair == true || (animateHover && hoverDuration == 0)) Invalidate();
     }
 
     protected override void OnVisibleChanged(EventArgs e)

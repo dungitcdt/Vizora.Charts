@@ -5,7 +5,7 @@ namespace Vizora.Charts;
 
 public sealed partial class ChartRenderer
 {
-    private void DrawOutsideLabels(IChartCanvas canvas, BarGeometry bounds, double radius,
+    private void DrawOutsideLabels(IChartCanvas canvas, CircularSeries series, BarGeometry bounds, double radius,
         double size, bool showLines)
     {
         var cx = bounds.X + bounds.Width / 2;
@@ -49,7 +49,7 @@ public sealed partial class ChartRenderer
                 var text = Fit(canvas, item.Info.PercentageText, available, size, true);
                 var width = canvas.Measure(text, size, true);
                 var x = side.Key > 0 ? edge + 4 : edge - 4 - width;
-                canvas.Text(text, x, y - size * .7, size, Ink, true);
+                series.DrawLabel(canvas, item.Info.Point, text, x, y - size * .7, size, Ink, true);
             }
         }
     }

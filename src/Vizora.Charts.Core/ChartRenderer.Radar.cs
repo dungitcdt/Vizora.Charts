@@ -160,12 +160,12 @@ public sealed partial class ChartRenderer
                 vertices[i] = p;
 
                 var bounds = new BarGeometry(p.X - 7, p.Y - 7, 14, 14, 7);
-                var text = $"{labels[i]}  ·  {Name(s, j)}   {Format(value)}";
+                var text = $"{labels[i]}  ·  {Name(s, model.CurrentSeries.IndexOfSeries(s))}   {Format(value)}";
                 hits.Add(new Hit(s, point, bounds, (x, y) => bounds.Contains(x, y) ? text : null));
             }
 
             (canvas as MotionScene)?.Begin(s, plot, 0);
-            s.DrawRadar(canvas, vertices, Color(s, j), theme);
+            s.DrawRadar(canvas, vertices, Color(s, model.CurrentSeries.IndexOfSeries(s)), theme);
         }
 
         (canvas as MotionScene)?.End();

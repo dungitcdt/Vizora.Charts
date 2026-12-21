@@ -139,6 +139,19 @@ internal partial class ChartDesignerDialog : Window
         var page = pages[active];
         Heading.Text = page.Index < 0 ? page.Name : $"Chuỗi {page.Index + 1} · {page.Name}";
         Fields.Children.Clear();
+        foreach (var action in Design.GuideActions(page))
+        {
+            var button = new Button { Content = action.Text, Margin = new Thickness(0, 0, 0, 6), Padding = new Thickness(8) };
+            button.Click += (_, _) =>
+            {
+                if (Design.CanNavigate)
+                {
+                    active = action.Run();
+                    BuildFields();
+                }
+            };
+            Fields.Children.Add(button);
+        }
         foreach (var field in page.Fields)
         {
             if (page.Group(field.Key) is string group)

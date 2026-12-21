@@ -11,7 +11,7 @@ public sealed class RoundedColumnSeries : ColumnSeries
     }
 }
 
-public static class Gallery
+public static partial class Gallery
 {
     public const int DefaultMode = 2;
     public const int RadarMode = 25;
@@ -41,9 +41,12 @@ public static class Gallery
     public const int RangeColumnMode = 49;
     public const int DataSourceMode = 50;
     public const int PivotMode = 51;
+    public const int GroupedColumnsMode = 52;
 
     public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode or OhlcMode
-        or RangeBarMode or RangeColumnMode or DataSourceMode or PivotMode or >= SplineMode and <= StyledBarMode ||
+        or RangeBarMode or RangeColumnMode or DataSourceMode or PivotMode or GroupedColumnsMode
+        or LabelsMode or ExploreMode or GuidesMode or DrillMode
+        or >= SplineMode and <= StyledBarMode ||
         mode < FirstCircularMode ||
         (mode >= FirstInteractiveMode && mode < RadarMode);
 
@@ -78,11 +81,17 @@ public static class Gallery
         "Column · bo góc", "Bar · viền", "Funnel · cổ phễu", "Pyramid",
         "Pie · tách lát", "Doughnut · 180°", "OHLC · thanh giá", "Radar · lưới tròn",
         "Range Bar · lương", "Range Column · nhiệt độ", "DataSource · bảng dữ liệu",
-        "Pivot · doanh thu vùng"
+        "Pivot · doanh thu vùng", "Column · 4 chuỗi, Y trái",
+        "Nhãn · tô màu theo số", "Tooltip · đường dóng", "Trục Y · chỉ tiêu", "Drilldown · doanh thu"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
     {
+        LabelsMode => "Khoản lỗ màu đỏ, lãi màu xanh. Mở DataLabel trong bảng thuộc tính để chỉnh nhãn.",
+        ExploreMode => "Bấm chú thích để ẩn hoặc hiện chuỗi. Rê chuột để so sánh ba kênh theo tháng.",
+        GuidesMode => "Đường đứt là kế hoạch, dải xanh là vùng mục tiêu. Mở Thiết kế để đổi giới hạn và mốc.",
+        DrillMode => "Bấm đúp vào cột để xem quý, tháng và chi tiết. Nhấn Backspace để quay lại.",
+        GroupedColumnsMode => "Mỗi tháng có 4 cột cùng trục Y trái. Rê chuột xem từng chi nhánh hoặc bấm Đổi dữ liệu.",
         PivotMode => "Sửa dữ liệu để thêm vùng hoặc nhập trùng tháng và vùng. Đổi PivotAggregation để chọn phép tổng hợp.",
         DataSourceMode => "Bấm Sửa dữ liệu trong bảng Thuộc tính. Sửa, thêm hoặc xóa dòng để cập nhật cả cột và đường.",
         RangeBarMode or RangeColumnMode =>
@@ -112,7 +121,7 @@ public static class Gallery
         StackedAreaMode or PercentAreaMode =>
             "Chọn Tất cả chuỗi ở bảng Thuộc tính để đổi Stacking cho cả nhóm vùng.",
         FunnelMode => "Tỷ lệ chuyển đổi được tính so với bước liền trước. Di chuột lên từng tầng để xem chi tiết.",
-        WaterfallMode => "Di chuột lên cột tăng hoặc giảm để xem số dư trước và sau giao dịch.",
+        WaterfallMode => "Nhãn xanh cho khoản tăng, đỏ cho khoản giảm. Rê chuột để xem số dư trước và sau giao dịch.",
         TreeMapMode or TreeMapHorizontalMode or TreeMapVerticalMode =>
             "Bấm ô để đi sâu vào nhóm. Quay lại hoặc Backspace để lên một cấp, Home để về tổng quan.",
         GaugeMode => "Mỗi vòng dùng thang 0–100. Bấm vào một vòng để chọn hoặc Đổi dữ liệu để so sánh.",
@@ -120,6 +129,10 @@ public static class Gallery
     };
     public static void UpdateData(ChartModel chart, int mode, int revision)
     {
+        while (chart.DrillDepth > 0)
+        {
+            chart.DrillUp();
+        }
         if (mode is DataSourceMode or PivotMode && chart.DataSource is System.Data.DataTable table)
         {
             var random = new Random(42 + revision);
@@ -173,6 +186,39 @@ public static class Gallery
             chart.ValueFormatter = null;
             chart.SecondaryValueFormatter = null;
             chart.RadarMaximum = null;
+
+            ResetReport(chart);
+            if (mode is LabelsMode or ExploreMode or GuidesMode or DrillMode)
+            {
+                Report(chart, mode, revision);
+                return;
+            }
+
+            if (mode == GroupedColumnsMode)
+            {
+                chart.Title = "Doanh thu 4 chi nhánh theo tháng (triệu đồng)";
+                AddBranch("Hà Nội", 0x2563EB, 125, 142, 133, 168, 154, 184);
+                AddBranch("Đà Nẵng", 0x0D9488, 86, 94, 108, 102, 122, 137);
+                AddBranch("TP.HCM", 0xEA850C, 156, 132, 175, 149, 190, 176);
+                AddBranch("Cần Thơ", 0x8755D9, 65, 82, 76, 98, 113, 105);
+
+                void AddBranch(string name, int color, params int[] sales)
+                {
+                    chart.Series.Add(new ColumnSeries
+                    {
+                        Name = name,
+                        Axis = ValueAxis.Primary,
+                        Stacking = StackMode.None,
+                        Color = color,
+                        WidthRatio = .86,
+                        CornerRadius = 3,
+                        Items = sales.Select((value, index) => new ChartPoint($"T{index + 1}",
+                            value + (revision == 0 ? 0 : random.Next(-22, 23)))).ToArray()
+                    });
+                }
+
+                return;
+            }
 
             if (mode == PivotMode)
             {
@@ -403,6 +449,17 @@ public static class Gallery
                 chart.Series.Add(new WaterfallSeries
                 {
                     Name = "Dòng tiền",
+                    LabelStyleProvider = label =>
+                    {
+                        if (label.Point.WaterfallKind != WaterfallPointKind.Change)
+                        {
+                            return null;
+                        }
+
+                        return label.Point.Y < 0
+                            ? new SeriesLabelStyle(textColor: 0x9F1239, backgroundColor: 0xFFE4E6)
+                            : new SeriesLabelStyle(textColor: 0x065F46, backgroundColor: 0xD1FAE5);
+                    },
                     Items = new[]
                     {
                         ChartPoint.WaterfallStart("Đầu kỳ", 120),

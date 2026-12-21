@@ -33,10 +33,11 @@ public sealed partial class ChartRenderer
     private double started, duration, from, fadeFrom;
     internal static double Now => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
     internal bool Animating { get; private set; }
-    internal bool HasHighlight => incoming != null || outgoing != null;
+    internal bool HasHighlight => incoming != null || outgoing != null || cursor.HasValue;
 
     internal void ResetHover()
     {
+        cursor = null;
         incoming = outgoing = null;
         Animating = false;
     }
@@ -71,10 +72,15 @@ public sealed partial class ChartRenderer
         AdvanceHover(now);
     }
 
-    internal void LeaveHover(double now, int milliseconds) => Transition(null, now, milliseconds);
+    internal void LeaveHover(double now, int milliseconds)
+    {
+        cursor = null;
+        Transition(null, now, milliseconds);
+    }
 
     internal string? HoverAt(double x, double y, double now, int milliseconds)
     {
+        TrackCrosshair(x, y);
         if (!dragging)
         {
             foreach (var slice in slices)
@@ -92,7 +98,7 @@ public sealed partial class ChartRenderer
                 {
                     if (incoming?.Key != hit)
                     {
-                        var index = cachedModel!.RenderSeries.IndexOf(hit.Series);
+                        var index = cachedModel!.CurrentSeries.IndexOfSeries(hit.Series);
                         var color = Color(hit.Series, Math.Max(0, index));
                         if (hit.Series is CandlestickSeries candles && hit.Point is ChartPoint point)
                         {
@@ -103,14 +109,19 @@ public sealed partial class ChartRenderer
                             color = waterfall.StepColor(step, color);
                         }
 
+                        if (hit.Point is ChartPoint dataPoint)
+                        {
+                            color = hit.Series.GetPointColor(dataPoint, color);
+                        }
+
                         Transition(new Highlight(hit, (c, t) => DrawPointHover(c, hit, color, t)), now, milliseconds);
                     }
 
-                    return text;
+                    return SharedText(x, y) ?? text;
                 }
 
-                LeaveHover(now, milliseconds);
-                return text;
+                Transition(null, now, milliseconds);
+                return SharedText(x, y) ?? text;
             }
         }
 
@@ -120,9 +131,14 @@ public sealed partial class ChartRenderer
 
     internal void DrawHover(IHoverCanvas canvas)
     {
+        if (cursor is { } at)
+        {
+            canvas.Line(plot.X, at.Y, plot.X + plot.Width, at.Y, Muted, 1);
+            canvas.Line(at.X, plot.Y, at.X, plot.Y + plot.Height, Muted, 1);
+        }
         if (!HasHighlight) return;
         var clip = plot.Width > 0;
-        if (clip) canvas.PushClip(plot.X - margin, plot.Y - TopMargin, plot.Width + 2 * margin, plot.Height + margin + TopMargin);
+        if (clip) canvas.PushClip(plot.X - margin, plot.Y - TopMargin, plot.Width + 2 * margin, plot.Height + BottomMargin + TopMargin);
         try
         {
             if (outgoing?.Strength > .001) outgoing.Paint(canvas, outgoing.Strength);

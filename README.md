@@ -35,7 +35,7 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 52 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Use the dropdown to explore 57 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -73,11 +73,95 @@ ChartModel restored = ChartXml.Deserialize(snapshot);
 
 Check **Kèm dữ liệu** before opening the XML editor to include points. Applying that XML replaces the points. XML stores model settings and optional data. Custom drawing code, delegates and control properties such as the host font are supplied by the application. For custom series such as the demo's RoundedColumnSeries, use `Apply` with existing instances.
 
-## Y-axis maximum
+## Reporting and exploration
 
-Set the left maximum to 150 million and leave the right axis automatic.
+The last four entries in both demo selectors cover the new options. Choose **Nhãn · tô màu theo số** for signed labels, **Tooltip · đường dóng** to compare channels, **Trục Y · chỉ tiêu** for targets, or **Drilldown · doanh thu** for an annual report.
 
 ```csharp
+var model = new ChartModel { SharedTooltip = true, Crosshair = true, ShowDataTable = true };
+model.Legend.Interactive = true;
+var sales = new ColumnSeries
+{
+    Name = "Net sales",
+    Items = new[] { new ChartPoint("Jan", 84), new ChartPoint("Feb", -15) },
+    ColorThreshold = 0,
+    BelowThresholdColor = 0xE05263,
+    AboveThresholdColor = 0x079B83
+};
+sales.DataLabel.Visible = true;
+sales.DataLabel.Position = LabelPosition.OutsideEnd;
+sales.DataLabel.Format = "+0;-0;0";
+sales.PointColorProvider = p => p.Y > 80 ? 0x2563EB : (int?)null;
+model.Series.Add(sales);
+model.AxisY.Minimum = -40;
+model.AxisY.Maximum = 120;
+model.AxisY.Interval = 20;
+model.AxisY.Title = "Net sales (thousands)";
+model.ConstantLines.Add(new ConstantLine { Value = 75, Text = "Target {value}" });
+model.StripLines.Add(new StripLine { Start = 75, End = 100, Color = 0x079B83 });
+```
+
+- Use `DataLabel` for ordinary columns, bars, lines, areas, scatter and bubbles. Position, angle, padding, corner radius, number format, text and background colors are editable. Labels that collide are skipped unless `AllowOverlap` is enabled. Range bars retain their separate `RangeLabels` option. Conditional colors apply to individual shapes and markers. A non-null provider result takes precedence over the threshold.
+- Click a legend entry to toggle a series. One stays visible. Click the page counter in the table to cycle through overflow rows and columns. The shared tooltip uses the nearest rendered X group.
+- Use `AxisX` for label rotation, wrapping, spacing and direction. Vertical charts support `AxisY` through `AxisY4` via `ValueAxis.Primary`, `Secondary`, `Third` and `Fourth`. Explicit bounds take precedence over provider results. Use positive data for logarithmic axes. The statistical lines support average, median, min and max of raw Y values on visible series. Set `StripLine.OnXAxis` to shade an X range using zero-based category positions or numeric X values.
+- In the Designer, use the overview to add lines or bands, then edit or remove them on their own pages. Design settings persist in XML. Assign callback functions and events again when creating a new model from XML.
+
+Double-click a point or select it and press Enter. Return a child level to drill down. Returning null at a leaf raises `DrillThrough`. Use the back button or Backspace to return. The root series and their data source remain intact.
+
+```csharp
+model.DrillDownProvider = info =>
+{
+    if (model.DrillDepth > 0)
+    {
+        return null;
+    }
+    var amount = info.Point.Y ?? 0;
+    return new DrillLevel(info.Tooltip, new ColumnSeries
+    {
+        Name = "Channels",
+        Items = new[] { new ChartPoint("Store", amount * .6), new ChartPoint("Web", amount * .4) }
+    });
+};
+model.DrillThrough += info => System.Diagnostics.Debug.WriteLine(info.Tooltip);
+```
+
+## Series label colors
+
+Style negative labels on a Waterfall series with `ShowValues = true`.
+
+```csharp
+series.LabelStyleProvider = label =>
+{
+    if (label.Point.Y < 0)
+    {
+        return new SeriesLabelStyle(textColor: 0x9F1239, backgroundColor: 0xFFE4E6);
+    }
+
+    return null;
+};
+```
+
+Use `label.Series`, `label.Point` and `label.Text` to inspect the series, raw data point and formatted label. Colors use 0xRRGGBB. Omit either color to keep its default or return `null` to keep both. The provider styles existing data labels only. Axis labels, legends and tooltips stay unchanged. Assign the callback again after XML deserialization.
+
+## Grouped columns on one axis
+
+Select **Column · 4 chuỗi, Y trái** in either demo to compare four branches over six months. All 24 columns use the left Y axis with `Stacking = StackMode.None`. Hover over any column to see its branch, month and revenue.
+
+## Y-axis limits
+
+Set the left range to 20–150 million and leave the right axis automatic.
+
+```csharp
+model.YAxisMinimumProvider = (side, autoMin) =>
+{
+    if (side == YAxisSide.Left)
+    {
+        return 20_000_000;
+    }
+
+    return null;
+};
+
 model.YAxisMaximumProvider = (side, autoMax) =>
 {
     if (side == YAxisSide.Left)
@@ -89,7 +173,7 @@ model.YAxisMaximumProvider = (side, autoMax) =>
 };
 ```
 
-The callback runs for each visible vertical value axis during layout. `YAxisSide.Left` is primary and `YAxisSide.Right` is secondary. `autoMax` is the automatic upper tick before display scaling. Return a maximum in the same units, including 100 for 100% stacks. Values above the limit are clipped. A null, non-finite or at-or-below-minimum result keeps automatic ticks. Assign the callback in code after XML deserialization.
+Each callback receives the axis side (`YAxisSide.Left` or `YAxisSide.Right`) and its automatic bound before display scaling. Set either callback independently. Returning `null` or a non-finite value keeps that bound automatic. On a percentage axis, 100 means 100%. If Min ≥ Max, both bounds on that axis revert to automatic. Drawing is clipped to the range. Assign callbacks in code after XML deserialization.
 
 ## X-axis label length
 
@@ -177,10 +261,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.19.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.21.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.19.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.21.0 --source $feed
 ```
 
 ## Create the model

@@ -20,7 +20,7 @@ public class ScatterSeries : SeriesBase
     {
         double x = context.X(point), y = context.Y(point.Y!.Value);
         var circle = new BarGeometry(x - r, y - r, 2 * r, 2 * r, r);
-        context.Canvas.Fill(circle.X, circle.Y, circle.Width, circle.Height, r, context.Color);
+        context.Canvas.Fill(circle.X, circle.Y, circle.Width, circle.Height, r, GetPointColor(point, context.Color));
         context.RegisterPoint(point, circle, tooltip);
     }
 

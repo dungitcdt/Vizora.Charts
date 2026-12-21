@@ -71,7 +71,8 @@ internal sealed class DomainScale
         return true;
     }
 
-    public double Position(ChartPoint p) => origin + (range == 0 ? 0 : (Key(p) - start) / range * span);
+    public double Position(ChartPoint p) => PositionAt(Key(p));
+    internal double PositionAt(double key) => origin + (range == 0 ? 0 : (key - start) / range * span);
 
     public IEnumerable<ChartPoint> VisibleLabels(double offset, double zoom)
     {

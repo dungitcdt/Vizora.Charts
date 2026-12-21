@@ -20,6 +20,19 @@ public static class ChartXml
             Attributes(DesignField.General(model)), WriteTheme(model.Theme),
             new XElement("Legend", Attributes(DesignField.Legend(model.Legend))));
 
+        foreach (var axis in Axes(model))
+        {
+            root.Add(new XElement(axis.Key, Attributes(AxisFields(axis.Key, axis.Value))));
+        }
+        foreach (var line in model.ConstantLines)
+        {
+            root.Add(new XElement("ConstantLine", Attributes(DesignField.Guide(line))));
+        }
+        foreach (var strip in model.StripLines)
+        {
+            root.Add(new XElement("StripLine", Attributes(DesignField.Guide(strip))));
+        }
+
         foreach (var series in model.Series)
         {
             var node = new XElement("Series", new XAttribute("Type", series.GetType().Name),
@@ -35,6 +48,18 @@ public static class ChartXml
 
         return root.ToString();
     }
+
+    internal static Dictionary<string, ChartAxis> Axes(ChartModel model) => new()
+    {
+        ["AxisX"] = model.AxisX,
+        ["AxisY"] = model.AxisY,
+        ["AxisY2"] = model.AxisY2,
+        ["AxisY3"] = model.AxisY3,
+        ["AxisY4"] = model.AxisY4
+    };
+
+    internal static IEnumerable<DesignField> AxisFields(string key, ChartAxis axis)
+        => DesignField.Axis(axis).Where(f => f.Key != "Unit" || key is "AxisY3" or "AxisY4");
 
     private static IEnumerable<XAttribute> Attributes(IEnumerable<DesignField> fields)
         => fields.Select(field => new XAttribute(field.Key, field.Value));
@@ -58,6 +83,24 @@ public static class ChartXml
 
         try
         {
+            target.SharedTooltip = draft.SharedTooltip;
+            target.Crosshair = draft.Crosshair;
+            target.ShowDataTable = draft.ShowDataTable;
+            var axes = Axes(target);
+            foreach (var axis in Axes(draft))
+            {
+                Transfer(AxisFields(axis.Key, axis.Value), AxisFields(axis.Key, axes[axis.Key]));
+            }
+            target.ConstantLines.Clear();
+            foreach (var line in draft.ConstantLines)
+            {
+                target.ConstantLines.Add((ConstantLine)line.CopyForDesign());
+            }
+            target.StripLines.Clear();
+            foreach (var strip in draft.StripLines)
+            {
+                target.StripLines.Add((StripLine)strip.CopyForDesign());
+            }
             target.Title = draft.Title;
             target.Theme = draft.Theme;
             target.RadarMaximum = draft.RadarMaximum;
@@ -116,9 +159,12 @@ public static class ChartXml
 
         using var reader = XmlReader.Create(new StringReader(xml), settings);
         var root = XDocument.Load(reader).Root ?? throw new FormatException("Thiếu Chart.");
+        var axisNames = Axes(source).Keys;
         if (root.Name != "Chart" || Required(root, "Version") != "1" ||
             root.Elements("Legend").Count() != 1 || root.Elements("Theme").Count() != 1 ||
-            root.Elements().Any(e => e.Name != "Series" && e.Name != "Theme" && e.Name != "Legend") ||
+            root.Elements().Any(e => e.Name != "Series" && e.Name != "Theme" && e.Name != "Legend" &&
+                e.Name != "ConstantLine" && e.Name != "StripLine" && !axisNames.Contains(e.Name.ToString())) ||
+            axisNames.Any(key => root.Elements(key).Count() > 1) ||
             root.Elements().Any(e => e.Name != "Series" && e.HasElements))
         {
             throw new FormatException("Cấu trúc hoặc phiên bản XML không hợp lệ.");
@@ -131,9 +177,29 @@ public static class ChartXml
             Theme = ReadTheme(root.Element("Theme")!),
             LabelFormatter = source.LabelFormatter,
             ValueFormatter = source.ValueFormatter,
+            YAxisMinimumProvider = source.YAxisMinimumProvider,
             YAxisMaximumProvider = source.YAxisMaximumProvider,
             SecondaryValueFormatter = source.SecondaryValueFormatter
         };
+        foreach (var axis in Axes(result))
+        {
+            if (root.Element(axis.Key) is XElement node)
+            {
+                ReadFields(node, AxisFields(axis.Key, axis.Value));
+            }
+        }
+        foreach (var node in root.Elements("ConstantLine"))
+        {
+            var line = new ConstantLine();
+            ReadFields(node, DesignField.Guide(line));
+            result.ConstantLines.Add(line);
+        }
+        foreach (var node in root.Elements("StripLine"))
+        {
+            var strip = new StripLine();
+            ReadFields(node, DesignField.Guide(strip));
+            result.StripLines.Add(strip);
+        }
         var nodes = root.Elements("Series").ToArray();
 
         if (source.Series.Count != 0 && nodes.Length != source.Series.Count)

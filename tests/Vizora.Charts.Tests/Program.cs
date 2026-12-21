@@ -10,7 +10,7 @@ using Forms = System.Windows.Forms;
 
 namespace Vizora.Charts.Tests;
 
-internal sealed class Probe : IPolygonCanvas, IHoverCanvas
+internal class Probe : IPolygonCanvas, IHoverCanvas
 {
     double IHoverCanvas.Opacity { set => LastAlpha = value; }
     public double LastAlpha;
@@ -32,7 +32,12 @@ internal sealed class Probe : IPolygonCanvas, IHoverCanvas
     public int Segments, Bars, Lines;
     public BarGeometry Last;
     public double Measure(string text, double size, bool bold) => size * text.Length / 2;
-    public void Text(string text, double x, double y, double size, int color, bool bold) => Labels.Add(text);
+    public readonly List<(string Text, int Color)> LabelColors = new();
+    public void Text(string text, double x, double y, double size, int color, bool bold)
+    {
+        Labels.Add(text);
+        LabelColors.Add((text, color));
+    }
     public void Line(double x1, double y1, double x2, double y2, int color, double width)
     {
         Lines++;
@@ -62,6 +67,167 @@ internal static partial class Program
     {
         if (!pass) throw new Exception(name);
         Console.WriteLine("PASS " + name);
+    }
+
+    private sealed class GaugeLabelProbe : Probe, IRotatedTextCanvas
+    {
+        public void RotatedText(string text, double x, double y, double angle, double size, int color, bool bold)
+        {
+            Text(text, x, y, size, color, bold);
+        }
+    }
+
+    private static void TestSeriesLabelStyle()
+    {
+        const int ink = 0x123456;
+        const int fill = 0xabcdef;
+        var model = new ChartModel { Title = "Header" };
+        var heat = new HeatMapSeries
+        {
+            ShowValues = true,
+            Items = new[] { ChartPoint.Cell("A", "Row", -10), ChartPoint.Cell("B", "Row", 20) }
+        };
+        model.Series.Add(heat);
+        var renderer = new ChartRenderer();
+        Probe Draw()
+        {
+            var canvas = new Probe();
+            renderer.Draw(canvas, model, 800, 440);
+            return canvas;
+        }
+
+        var original = Draw();
+        var xml = ChartXml.Serialize(model);
+        var calls = 0;
+        heat.LabelStyleProvider = label =>
+        {
+            calls++;
+            if (label.Point.Y < 0)
+            {
+                return new SeriesLabelStyle(textColor: ink, backgroundColor: fill);
+            }
+
+            return null;
+        };
+        var styled = Draw();
+        Check(calls == 2 && styled.LabelColors.Contains(("-10", ink)) &&
+            styled.Shapes.Count(shape => shape.Color == fill) == 1, "Conditional label colors");
+        Check(styled.LabelColors.Where(item => item.Text != "-10").SequenceEqual(
+            original.LabelColors.Where(item => item.Text != "-10")), "Other labels and axes unchanged");
+        Check(xml == ChartXml.Serialize(model) &&
+            new ChartDesign(model).Preview.Series[0].LabelStyleProvider == heat.LabelStyleProvider,
+            "Runtime label provider preserved in preview and omitted from XML");
+
+        heat.LabelStyleProvider = _ => new SeriesLabelStyle(backgroundColor: fill);
+        var scene = new MotionScene(renderer, new Probe(), model, 800, 440);
+        var frame = new Probe();
+        scene.Paint(frame, 1);
+        Check(frame.Shapes.Count(shape => shape.Color == fill) == 2 &&
+            frame.LabelColors.SequenceEqual(original.LabelColors), "Background only in animated scene");
+        heat.ShowValues = false;
+        Check(Draw().Shapes.All(shape => shape.Color != fill), "No background for hidden labels");
+
+        model.Series.Clear();
+        var pie = new PieSeries
+        {
+            Items = new[] { new ChartPoint("A", 10), new ChartPoint("B", 30) },
+            ShowLabels = true,
+            LabelStyleProvider = label => label.Point.Category == "A"
+                ? new SeriesLabelStyle(textColor: ink) : null
+        };
+        model.Series.Add(pie);
+        Check(Draw().LabelColors.Contains(("25%", ink)), "Inside pie label color");
+        pie.LabelPosition = PieLabelPosition.Outside;
+        Check(Draw().LabelColors.Contains(("25%", ink)), "Outside pie label color");
+
+        Gallery.Update(model, Gallery.GaugeMode, 0);
+        model.Series[0].LabelStyleProvider = _ => new SeriesLabelStyle(ink, fill);
+        var rotated = new GaugeLabelProbe();
+        var gaugeScene = new MotionScene(renderer, rotated, model, 800, 440);
+        gaugeScene.Paint(rotated, 1);
+        Check(rotated.LabelColors.Count(item => item.Color == ink) == 3 &&
+            rotated.Polygons.Count(poly => poly.Length == 4 && poly[0].Y > poly[1].Y) == 3,
+            "Rotated gauge labels and backgrounds share the same angle");
+
+        Gallery.Update(model, Gallery.WaterfallMode, 0);
+        var waterfall = Draw();
+        Check(waterfall.LabelColors.Contains(("+95", 0x065F46)) &&
+            waterfall.LabelColors.Contains(("-65", 0x9F1239)), "Waterfall demo colors by sign");
+    }
+
+    private static void TestYAxisMinimum()
+    {
+        var model = new ChartModel
+        {
+            NumericScaleUnit = BravoNumericScaleUnitEnum.Million,
+            SecondaryNumericScaleUnit = BravoNumericScaleUnitEnum.None,
+            ValueFormatter = v => $"L{v}",
+            SecondaryValueFormatter = v => $"R{v}"
+        };
+        var left = new ColumnSeries { Items = new[] { new ChartPoint("A", 80_000_000) } };
+        var right = new ColumnSeries
+        {
+            Axis = ValueAxis.Secondary,
+            Items = new[] { new ChartPoint("A", -60) }
+        };
+        model.Series.Add(left);
+        model.Series.Add(right);
+        var sides = new List<YAxisSide>();
+        model.YAxisMinimumProvider = (side, automatic) =>
+        {
+            sides.Add(side);
+            if (side == YAxisSide.Left)
+            {
+                Check(automatic == 0, "Automatic column minimum");
+                return 23_000_000;
+            }
+
+            Check(automatic <= -60, "Right automatic minimum");
+            return -97;
+        };
+        var renderer = new ChartRenderer();
+        var probe = new Probe();
+        renderer.Draw(probe, model, 900, 450);
+        Check(sides.SequenceEqual(new[] { YAxisSide.Left, YAxisSide.Right }) &&
+            probe.Labels.Contains("L23") && probe.Labels.Contains("R-97"), "Independent minimum ticks");
+        Check(new ChartDesign(model).Preview.YAxisMinimumProvider == model.YAxisMinimumProvider,
+            "Y minimum retained in preview");
+
+        model.Series.Remove(right);
+        sides.Clear();
+        probe = new Probe();
+        renderer.Draw(probe, model, 900, 450);
+        Check(sides.SequenceEqual(new[] { YAxisSide.Left }), "Skip missing right axis");
+        var bar = probe.Last;
+        var x = bar.X + bar.Width / 2;
+        Check(renderer.HitTest(x, bar.Y + 2) != null &&
+            renderer.HitTest(x, bar.Y + bar.Height - 2) == null, "Clipped column rejects hits below Min");
+
+        ValueScale Scale()
+        {
+            return ValueScale.Create(model, new BarLayout(model.RenderSeries), ValueAxis.Primary, 6)!;
+        }
+
+        model.YAxisMinimumProvider = null;
+        var original = Scale().Ticks;
+        foreach (var limit in new double?[] { null, double.NaN, double.NegativeInfinity, original.Last() })
+        {
+            model.YAxisMinimumProvider = (_, _) => limit;
+            Check(Scale().Ticks.SequenceEqual(original), "Invalid or missing Min keeps automatic ticks");
+        }
+
+        model.YAxisMinimumProvider = (_, _) => 17_000_000;
+        model.YAxisMaximumProvider = (_, _) => 71_000_000;
+        var scale = Scale();
+        Check(scale.ClipsMinimum && scale.ClipsMaximum && scale.Ratio(17_000_000) == 0 &&
+            scale.Ratio(71_000_000) == 1 && left.Items[0].Y == 80_000_000, "Exact pair and raw values");
+        model.YAxisMaximumProvider = (_, _) => 10_000_000;
+        Check(Scale().Ticks.SequenceEqual(original), "Conflicting bounds restore automatic range");
+        model.YAxisMaximumProvider = null;
+        model.YAxisMinimumProvider = (_, automatic) => automatic - 15;
+        left.Stacking = StackMode.Percent;
+        scale = Scale();
+        Check(scale.TickText(scale.Ticks.First()) == "-15%", "Percentage axis minimum");
     }
 
     private static void TestYAxisMaximum()
@@ -185,6 +351,9 @@ internal static partial class Program
             TestPalettes();
             TestNumericScale();
             TestXAxisLabelLength();
+            TestSeriesLabelStyle();
+            TestReports();
+            TestYAxisMinimum();
             TestYAxisMaximum();
             TestBinding();
             TestPivot();

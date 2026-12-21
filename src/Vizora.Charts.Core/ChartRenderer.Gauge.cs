@@ -33,7 +33,7 @@ public sealed partial class ChartRenderer
                 AxisKind.DateTime => point.Date.ToShortDateString(),
                 _ => point.X.ToString("G6")
             };
-            var info = new SliceInfo(i, point, label, percent, series.GetSliceColor(i, point),
+            var info = new SliceInfo(i, point, label, percent, series.GetPointColor(point, series.GetSliceColor(i, point)),
                 model.FormatValue(value, format: "G6"),
                 series.PercentageFormatter?.Invoke(percent) ?? $"{percent:0.#}%");
             entries.Add(info);
@@ -108,14 +108,15 @@ public sealed partial class ChartRenderer
                     bounds.Height / Math.Sqrt(2) + distance) - gap * 2;
                 var text = $"{info.ValueText} {info.Label}";
 
-                if (canvas is IRotatedTextCanvas rotated)
+                if (canvas is IRotatedTextCanvas)
                 {
                     text = Fit(canvas, text, Math.Max(size, space), size, strong);
-                    rotated.RotatedText(text, anchor.X + gap, anchor.Y - gap, -45, size, Ink, strong);
+                    series.DrawLabel(canvas, info.Point, text, anchor.X + gap, anchor.Y - gap,
+                        size, Ink, strong, angle: -45);
                 }
                 else
                 {
-                    canvas.Text(Fit(canvas, text, space, size, strong),
+                    series.DrawLabel(canvas, info.Point, Fit(canvas, text, space, size, strong),
                         anchor.X + gap, anchor.Y - size, size, Ink, strong);
                 }
             }

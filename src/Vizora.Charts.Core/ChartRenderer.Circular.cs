@@ -57,6 +57,11 @@ public sealed partial class ChartRenderer
         plot = default;
         cachedModel = null;
         domainCache = null;
+        tablePage = 0;
+        TableNext = null;
+        upButton = null;
+        legendRows.Clear();
+        groups.Clear();
         CancelDrag();
         hits.Clear();
         slices.Clear();
@@ -115,7 +120,7 @@ public sealed partial class ChartRenderer
             var value = point.Y!.Value;
             var percent = value / total * 100;
             var pct = series.PercentageFormatter?.Invoke(percent) ?? (percent < .05 ? "<0.1%" : $"{percent:0.#}%");
-            var info = new SliceInfo(index, point, Label(point), percent, series.GetSliceColor(index, point), Value(value), pct);
+            var info = new SliceInfo(index, point, Label(point), percent, series.GetPointColor(point, series.GetSliceColor(index, point)), Value(value), pct);
             if (SelectedSlice?.Index == index)
             {
                 if (SelectedSlice.Tooltip == info.Tooltip && SelectedSlice.Color == info.Color &&
@@ -192,13 +197,13 @@ public sealed partial class ChartRenderer
 
             if (series.ShowLabels && !outside)
             {
-                DrawPercentage(canvas, g, item.Info);
+                DrawPercentage(canvas, series, g, item.Info);
             }
         }
 
         if (outside)
         {
-            DrawOutsideLabels(canvas, bounds, radius + explode, labelSize, series.ShowLeaderLines);
+            DrawOutsideLabels(canvas, series, bounds, radius + explode, labelSize, series.ShowLeaderLines);
         }
 
         if (hole > 34)
@@ -206,7 +211,8 @@ public sealed partial class ChartRenderer
             void Center(string text, double y, int size, bool bold, int color)
             {
                 text = Fit(canvas, text, hole * 1.7, size, bold);
-                canvas.Text(text, cx - canvas.Measure(text, size, bold) / 2, y, size, color, bold);
+                var point = SelectedSlice?.Point ?? new ChartPoint("Tổng cộng", total);
+                series.DrawLabel(canvas, point, text, cx - canvas.Measure(text, size, bold) / 2, y, size, color, bold);
             }
 
             Center(SelectedSlice?.Label ?? "Tổng cộng", cy - 23, 13, false, Muted);
@@ -234,7 +240,7 @@ public sealed partial class ChartRenderer
             });
     }
 
-    private static void DrawPercentage(IChartCanvas canvas, SliceGeometry g, SliceInfo slice)
+    private static void DrawPercentage(IChartCanvas canvas, CircularSeries series, SliceGeometry g, SliceInfo slice)
     {
         var text = slice.PercentageText;
         var r = g.InnerRadius > 0 ? (g.InnerRadius + g.OuterRadius) / 2 : g.OuterRadius * .66;
@@ -245,6 +251,6 @@ public sealed partial class ChartRenderer
         var center = g.At(g.StartAngle + g.SweepAngle / 2, r);
         var rgb = slice.Color;
         var brightness = .299 * ((rgb >> 16) & 255) + .587 * ((rgb >> 8) & 255) + .114 * (rgb & 255);
-        canvas.Text(text, center.X - width / 2, center.Y - 9, 13, brightness > 146 ? 0x172d47 : 0xffffff, true);
+        series.DrawLabel(canvas, slice.Point, text, center.X - width / 2, center.Y - 9, 13, brightness > 146 ? 0x172d47 : 0xffffff, true);
     }
 }

@@ -95,7 +95,7 @@ public class CandlestickSeries : SeriesBase
             var y2 = context.Y(close);
             var height = Math.Max(1.5, Math.Abs(y1 - y2));
             var body = new BarGeometry(x - width / 2, (y1 + y2 - height) / 2, width, height);
-            var color = close >= open ? RisingColor : FallingColor;
+            var color = GetPointColor(point, close >= open ? RisingColor : FallingColor);
             if (DisplayMode == CandleDisplayMode.OHLC)
             {
                 DrawOhlc(context.Canvas, point, body, top, bottom, y1, y2, color);

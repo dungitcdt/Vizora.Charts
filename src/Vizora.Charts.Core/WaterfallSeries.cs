@@ -125,7 +125,7 @@ public class WaterfallSeries : SeriesBase
             previousRight = bar.X + width;
             previousY = end;
 
-            DrawStep(canvas, step, bar, StepColor(point, context.Color));
+            DrawStep(canvas, step, bar, GetPointColor(point, StepColor(point, context.Color)));
             var change = point.WaterfallKind == WaterfallPointKind.Change;
             var amount = change ? point.Y!.Value : step.End;
             var label = context.FormatValue(amount);
@@ -152,7 +152,7 @@ public class WaterfallSeries : SeriesBase
                 }
                 if (length <= context.SlotWidth)
                 {
-                    canvas.Text(label, x - length / 2, y, fontSize, context.Theme.Foreground);
+                    DrawLabel(canvas, point, label, x - length / 2, y, fontSize, context.Theme.Foreground);
                 }
             }
         }
