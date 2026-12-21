@@ -46,6 +46,8 @@ public sealed partial class ChartRenderer
     private BarGeometry plot;
     private bool fixedPlot;
     private double margin;
+    private bool clipTop;
+    private double TopMargin => clipTop ? 0 : margin;
     private double offsetX, offsetY;
     private bool dragging, moved;
     private double pressX, pressY, previousX, previousY;
@@ -68,7 +70,7 @@ public sealed partial class ChartRenderer
     private bool InPlot(double x, double y) => plot.Width > 0
         && x >= plot.X - margin
         && x <= plot.X + plot.Width + margin
-        && y >= plot.Y - margin
+        && y >= plot.Y - TopMargin
         && y <= plot.Y + plot.Height + margin;
 
     private double ViewX(double x) => plot.X + (x - plot.X) * ZoomFactor - offsetX * plot.Width;

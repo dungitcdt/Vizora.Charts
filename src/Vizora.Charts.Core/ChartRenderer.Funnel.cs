@@ -45,7 +45,7 @@ public sealed partial class ChartRenderer
         var area = Header(canvas, model, width, height, entries);
         var size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
         var bold = (canvas as IChartTextDefaults)?.Bold ?? false;
-        var values = points.Select(p => model.ValueFormatter?.Invoke(p.Y!.Value) ?? p.Y!.Value.ToString("G6")).ToArray();
+        var values = points.Select(p => model.FormatValue(p.Y!.Value, format: "G6")).ToArray();
         var rates = new string[points.Count];
         for (var i = 0; i < points.Count; i++)
         {

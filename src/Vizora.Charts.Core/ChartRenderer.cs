@@ -93,6 +93,7 @@ public sealed partial class ChartRenderer
         fixedPlot = false;
         treeBack = null;
         plot = default;
+        clipTop = false;
         hits.Clear();
         slices.Clear();
         currentSeries = null;
@@ -263,7 +264,7 @@ public sealed partial class ChartRenderer
         var showPrimary = series.Any(s => s.Axis == ValueAxis.Primary);
         var left = area.X + 26
             + (horizontal
-                ? Math.Min(area.Width * .33, domain.Labels.Max(p => canvas.Measure(domain.Format(p), size, bold)))
+                ? Math.Min(area.Width * .33, domain.Labels.Max(p => canvas.Measure(model.LimitXAxisLabel(domain.Format(p)), size, bold)))
                 : showPrimary
                     ? AxisWidth(primary)
                     : 0);
@@ -273,6 +274,7 @@ public sealed partial class ChartRenderer
 
         plot = new BarGeometry(left, top, right - left, bottom - top);
         margin = Math.Max(8, padding);
+        clipTop = primary.ClipsMaximum || other?.ClipsMaximum == true;
 
         if (showPrimary) DrawScale(primary, false, true);
         if (other != null) DrawScale(other, true, !showPrimary);
@@ -285,7 +287,7 @@ public sealed partial class ChartRenderer
             if (horizontal)
             {
                 if (pos < nextLabel) continue;
-                var text = Fit(canvas, domain.Format(point), left - area.X - 26, size, bold);
+                var text = Fit(canvas, model.LimitXAxisLabel(domain.Format(point)), left - area.X - 26, size, bold);
                 canvas.Text(text, left - 12 - canvas.Measure(text, size, bold), pos - lineHeight / 2, size, Muted, bold);
                 nextLabel = pos + lineHeight;
             }
@@ -294,7 +296,7 @@ public sealed partial class ChartRenderer
                 if (domain.ContinuousTicks) canvas.Line(pos, top, pos, bottom, theme.Grid, 1);
                 if (pos < nextLabel || pos - lastMeasurement < 6) continue;
                 lastMeasurement = pos;
-                var text = Fit(canvas, domain.Format(point), Math.Max(35, (right - left) / 3), size, bold);
+                var text = Fit(canvas, model.LimitXAxisLabel(domain.Format(point)), Math.Max(35, (right - left) / 3), size, bold);
                 var length = canvas.Measure(text, size, bold);
                 var x = Math.Min(right + 16 - length, Math.Max(left - 12, pos - length / 2));
                 if (x < nextLabel) continue;
@@ -305,7 +307,7 @@ public sealed partial class ChartRenderer
 
         var slotWidth = Math.Min(70, domain.Band * ZoomFactor * .74 / Math.Max(1, bars.SlotCount));
         var clip = canvas as IClipCanvas;
-        clip?.PushClip(left - margin, top - margin, right - left + 2 * margin, bottom - top + 2 * margin);
+        clip?.PushClip(left - margin, top - TopMargin, right - left + 2 * margin, bottom - top + margin + TopMargin);
         try
         {
             var lowerAreas = new Dictionary<ValueAxis, AreaSeries>();

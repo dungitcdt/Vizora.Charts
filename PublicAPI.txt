@@ -27,6 +27,19 @@ Vizora.Charts.BarSegment public Vizora.Charts.ChartPoint get_Point()
 Vizora.Charts.BarSeries : Vizora.Charts.ColumnSeries System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.BarSeries public Void .ctor()
 Vizora.Charts.BarSeries public virtual Boolean get_IsHorizontal()
+Vizora.Charts.BravoNumericScaleUnitEnum : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.BravoNumericScaleUnitEnum public Byte value__
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum Billion = 7
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum HundredBillion = 9
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum HundredMillion = 6
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum HundredThousand = 3
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum Million = 4
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum None = 0
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum TenBillion = 8
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum TenMillion = 5
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum TenThousand = 2
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum Thousand = 1
+Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum Trillion = 10
 Vizora.Charts.BubbleSeries : Vizora.Charts.ScatterSeries System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.BubbleSeries public System.Func`2[System.Double,System.String] get_SizeFormatter()
 Vizora.Charts.BubbleSeries public Void .ctor()
@@ -91,15 +104,20 @@ Vizora.Charts.ChartLegend public Void set_Position(Vizora.Charts.LegendPosition)
 Vizora.Charts.ChartLegend public Void set_TextColor(System.Nullable`1[System.Int32])
 Vizora.Charts.ChartLegend public Void set_Visible(Boolean)
 Vizora.Charts.ChartModel : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
+Vizora.Charts.ChartModel public Int32 get_XAxisLabelMaxLength()
 Vizora.Charts.ChartModel public System.Collections.Generic.IReadOnlyList`1[Vizora.Charts.SeriesBase] get_DisplaySeries()
 Vizora.Charts.ChartModel public System.Collections.ObjectModel.ObservableCollection`1[Vizora.Charts.SeriesBase] get_Series()
 Vizora.Charts.ChartModel public System.Func`2[System.Double,System.String] get_SecondaryValueFormatter()
 Vizora.Charts.ChartModel public System.Func`2[System.Double,System.String] get_ValueFormatter()
 Vizora.Charts.ChartModel public System.Func`2[Vizora.Charts.ChartPoint,System.String] get_LabelFormatter()
+Vizora.Charts.ChartModel public System.Func`3[Vizora.Charts.YAxisSide,System.Double,System.Nullable`1[System.Double]] get_YAxisMaximumProvider()
 Vizora.Charts.ChartModel public System.Nullable`1[System.Double] get_RadarMaximum()
+Vizora.Charts.ChartModel public System.Nullable`1[Vizora.Charts.BravoNumericScaleUnitEnum] get_SecondaryNumericScaleUnit()
 Vizora.Charts.ChartModel public System.Object get_DataSource()
+Vizora.Charts.ChartModel public System.String FormatValue(Double, Vizora.Charts.ValueAxis, System.String)
 Vizora.Charts.ChartModel public System.String get_DataBindingError()
 Vizora.Charts.ChartModel public System.String get_Title()
+Vizora.Charts.ChartModel public Vizora.Charts.BravoNumericScaleUnitEnum get_NumericScaleUnit()
 Vizora.Charts.ChartModel public Vizora.Charts.ChartLegend get_Legend()
 Vizora.Charts.ChartModel public Vizora.Charts.ChartTheme get_Theme()
 Vizora.Charts.ChartModel public Void .ctor()
@@ -112,11 +130,15 @@ Vizora.Charts.ChartModel public Void remove_Changed(System.EventHandler)
 Vizora.Charts.ChartModel public Void set_DataSource(System.Object)
 Vizora.Charts.ChartModel public Void set_LabelFormatter(System.Func`2[Vizora.Charts.ChartPoint,System.String])
 Vizora.Charts.ChartModel public Void set_Legend(Vizora.Charts.ChartLegend)
+Vizora.Charts.ChartModel public Void set_NumericScaleUnit(Vizora.Charts.BravoNumericScaleUnitEnum)
 Vizora.Charts.ChartModel public Void set_RadarMaximum(System.Nullable`1[System.Double])
+Vizora.Charts.ChartModel public Void set_SecondaryNumericScaleUnit(System.Nullable`1[Vizora.Charts.BravoNumericScaleUnitEnum])
 Vizora.Charts.ChartModel public Void set_SecondaryValueFormatter(System.Func`2[System.Double,System.String])
 Vizora.Charts.ChartModel public Void set_Theme(Vizora.Charts.ChartTheme)
 Vizora.Charts.ChartModel public Void set_Title(System.String)
 Vizora.Charts.ChartModel public Void set_ValueFormatter(System.Func`2[System.Double,System.String])
+Vizora.Charts.ChartModel public Void set_XAxisLabelMaxLength(Int32)
+Vizora.Charts.ChartModel public Void set_YAxisMaximumProvider(System.Func`3[Vizora.Charts.YAxisSide,System.Double,System.Nullable`1[System.Double]])
 Vizora.Charts.ChartPalette : System.Object
 Vizora.Charts.ChartPalette public System.Collections.Generic.IReadOnlyList`1[System.Int32] get_Colors()
 Vizora.Charts.ChartPalette public System.String get_Name()
@@ -393,6 +415,8 @@ Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Diamond = 2
 Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Plus = 5
 Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Square = 1
 Vizora.Charts.MarkerType public static Vizora.Charts.MarkerType Triangle = 3
+Vizora.Charts.NumericScale : System.Object
+Vizora.Charts.NumericScale public static Double GetDivisor(Vizora.Charts.BravoNumericScaleUnitEnum)
 Vizora.Charts.ObservableObject : System.Object System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ObservableObject protected Void .ctor()
 Vizora.Charts.ObservableObject protected Void Set[T](T ByRef, T, System.String)
@@ -590,6 +614,10 @@ Vizora.Charts.WaterfallSeries public Void set_WidthRatio(Double)
 Vizora.Charts.WaterfallSeries public virtual Boolean get_RequiresZero()
 Vizora.Charts.WaterfallSeries public virtual Boolean get_UsesColumnSlot()
 Vizora.Charts.WaterfallSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
+Vizora.Charts.YAxisSide : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.YAxisSide public Int32 value__
+Vizora.Charts.YAxisSide public static Vizora.Charts.YAxisSide Left = 0
+Vizora.Charts.YAxisSide public static Vizora.Charts.YAxisSide Right = 1
 Vizora.Charts.WinForms.ChartControl : System.Windows.Forms.Control System.ComponentModel.IComponent,System.ComponentModel.ISynchronizeInvoke,System.IDisposable,System.Windows.Forms.IBindableComponent,System.Windows.Forms.IDropTarget,System.Windows.Forms.IKeyboardToolTip,System.Windows.Forms.ISupportOleDropSource,System.Windows.Forms.IWin32Window,System.Windows.Forms.Layout.IArrangedElement,System.Windows.Forms.UnsafeNativeMethods+IOleControl,System.Windows.Forms.UnsafeNativeMethods+IOleInPlaceActiveObject,System.Windows.Forms.UnsafeNativeMethods+IOleInPlaceObject,System.Windows.Forms.UnsafeNativeMethods+IOleObject,System.Windows.Forms.UnsafeNativeMethods+IOleWindow,System.Windows.Forms.UnsafeNativeMethods+IPersist,System.Windows.Forms.UnsafeNativeMethods+IPersistPropertyBag,System.Windows.Forms.UnsafeNativeMethods+IPersistStorage,System.Windows.Forms.UnsafeNativeMethods+IPersistStreamInit,System.Windows.Forms.UnsafeNativeMethods+IQuickActivate,System.Windows.Forms.UnsafeNativeMethods+IViewObject,System.Windows.Forms.UnsafeNativeMethods+IViewObject2
 Vizora.Charts.WinForms.ChartControl protected virtual Boolean IsInputKey(System.Windows.Forms.Keys)
 Vizora.Charts.WinForms.ChartControl protected virtual Void Dispose(Boolean)

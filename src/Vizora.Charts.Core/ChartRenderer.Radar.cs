@@ -198,7 +198,7 @@ public sealed partial class ChartRenderer
         (double X, double Y) At(int index, double fraction)
             => (cx + directions[index].X * radius * fraction, cy + directions[index].Y * radius * fraction);
 
-        string Format(double value) => model.ValueFormatter?.Invoke(value) ?? value.ToString("G5");
+        string Format(double value) => model.FormatValue(value, format: "G5");
     }
 
     private static double AutomaticMaximum(double peak)

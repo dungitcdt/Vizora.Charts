@@ -91,6 +91,20 @@ internal sealed class DesignField
     internal static IEnumerable<DesignField> General(ChartModel model)
     {
         yield return new DesignField("Title", "Tiêu đề", () => model.Title, v => model.Title = v);
+        yield return new DesignField(nameof(model.XAxisLabelMaxLength), "Ký tự trục X (0 = tự động)",
+            () => XmlConvert.ToString(model.XAxisLabelMaxLength),
+            v => model.XAxisLabelMaxLength = XmlConvert.ToInt32(v));
+        var units = Enum.GetValues(typeof(BravoNumericScaleUnitEnum)).Cast<BravoNumericScaleUnitEnum>();
+        var captions = units.Select(unit => unit == BravoNumericScaleUnitEnum.None
+            ? "Giữ nguyên" : "Chia cho " + unit.GetDivisor().ToString("N0")).ToArray();
+        yield return Choice(nameof(model.NumericScaleUnit), "Đơn vị hiển thị",
+            () => model.NumericScaleUnit, v => model.NumericScaleUnit = v, captions);
+        yield return new DesignField(nameof(model.SecondaryNumericScaleUnit), "Đơn vị trục phụ",
+            () => model.SecondaryNumericScaleUnit?.ToString() ?? "",
+            v => model.SecondaryNumericScaleUnit = v == "" ? null
+                : (BravoNumericScaleUnitEnum)Enum.Parse(typeof(BravoNumericScaleUnitEnum), v),
+            new[] { "" }.Concat(units.Select(unit => unit.ToString())).ToArray(),
+            new[] { "Theo biểu đồ" }.Concat(captions).ToArray());
         if (model.Series.Any(s => s is RadarSeries))
         {
             yield return new DesignField("RadarMaximum", "Giới hạn Radar",

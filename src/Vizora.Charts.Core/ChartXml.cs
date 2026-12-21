@@ -61,6 +61,9 @@ public static class ChartXml
             target.Title = draft.Title;
             target.Theme = draft.Theme;
             target.RadarMaximum = draft.RadarMaximum;
+            target.NumericScaleUnit = draft.NumericScaleUnit;
+            target.XAxisLabelMaxLength = draft.XAxisLabelMaxLength;
+            target.SecondaryNumericScaleUnit = draft.SecondaryNumericScaleUnit;
             Transfer(DesignField.Legend(draft.Legend), DesignField.Legend(target.Legend));
 
             if (target.Series.Count == 0)
@@ -128,6 +131,7 @@ public static class ChartXml
             Theme = ReadTheme(root.Element("Theme")!),
             LabelFormatter = source.LabelFormatter,
             ValueFormatter = source.ValueFormatter,
+            YAxisMaximumProvider = source.YAxisMaximumProvider,
             SecondaryValueFormatter = source.SecondaryValueFormatter
         };
         var nodes = root.Elements("Series").ToArray();

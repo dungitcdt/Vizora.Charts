@@ -22,7 +22,7 @@ public sealed partial class ChartRenderer
 
             if (value < 0 || value > series.Maximum)
             {
-                empty($"Giá trị Gauge phải nằm trong khoảng 0 đến {series.Maximum:G6}");
+                empty($"Giá trị Gauge phải nằm trong khoảng 0 đến {model.FormatValue(series.Maximum, format: "G6")}");
                 return;
             }
 
@@ -34,7 +34,7 @@ public sealed partial class ChartRenderer
                 _ => point.X.ToString("G6")
             };
             var info = new SliceInfo(i, point, label, percent, series.GetSliceColor(i, point),
-                model.ValueFormatter?.Invoke(value) ?? value.ToString("G6"),
+                model.FormatValue(value, format: "G6"),
                 series.PercentageFormatter?.Invoke(percent) ?? $"{percent:0.#}%");
             entries.Add(info);
 

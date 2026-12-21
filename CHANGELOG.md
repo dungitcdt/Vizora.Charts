@@ -1,5 +1,13 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.19.0
+
+- Thêm YAxisMaximumProvider để tùy chỉnh Max của từng trục Y trái và phải.
+
+- Thêm XAxisLabelMaxLength để giới hạn ký tự nhãn trục X và giữ nguyên tên trong tooltip.
+
+- Thêm NumericScaleUnit và SecondaryNumericScaleUnit trên ChartModel, hỗ trợ định dạng giá trị, Designer và XML trong WinForms và WPF.
+
 ## 1.18.0
 
 - Thêm Aurora, Lagoon, Terra, Sorbet, Nordic và Neon cho Designer WinForms và WPF. Dùng ChartPalette.All để liệt kê và ApplyTo để áp dụng màu bằng C#.

@@ -8,6 +8,12 @@ namespace Vizora.Charts;
 
 public enum AxisKind { Category, Linear, DateTime }
 public enum ValueAxis { Primary, Secondary }
+
+public enum YAxisSide
+{
+    Left,
+    Right
+}
 public enum StackMode { None, Stacked, Percent }
 
 public enum WaterfallPointKind
@@ -273,6 +279,18 @@ public sealed partial class ChartModel : ObservableObject
         set => Set(ref title, value);
     }
 
+    private Func<YAxisSide, double, double?>? yAxisMaximumProvider;
+
+    /// <summary>
+    /// Receives the visible Y-axis side and automatic maximum before display scaling.
+    /// Return a finite maximum above the automatic minimum, or null to keep automatic ticks.
+    /// </summary>
+    public Func<YAxisSide, double, double?>? YAxisMaximumProvider
+    {
+        get => yAxisMaximumProvider;
+        set => Set(ref yAxisMaximumProvider, value);
+    }
+
     public Func<double, string>? ValueFormatter
     {
         get => format;
@@ -283,6 +301,46 @@ public sealed partial class ChartModel : ObservableObject
     {
         get => secondaryFormat;
         set => Set(ref secondaryFormat, value);
+    }
+
+    private int xAxisLabelMaxLength;
+
+    /// <summary>Maximum text elements before "...". Zero disables the character limit.</summary>
+    public int XAxisLabelMaxLength
+    {
+        get => xAxisLabelMaxLength;
+        set
+        {
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
+            Set(ref xAxisLabelMaxLength, value);
+        }
+    }
+
+    internal string LimitXAxisLabel(string text)
+    {
+        if (XAxisLabelMaxLength == 0 || text.Length <= XAxisLabelMaxLength)
+        {
+            return text;
+        }
+
+        // Count text elements so Vietnamese combining marks stay with their letters.
+        var elements = System.Globalization.StringInfo.GetTextElementEnumerator(text);
+        var count = 0;
+        while (elements.MoveNext())
+        {
+            if (count == XAxisLabelMaxLength)
+            {
+                return text.Substring(0, elements.ElementIndex) + "...";
+            }
+
+            count++;
+        }
+
+        return text;
     }
 
     public Func<ChartPoint, string>? LabelFormatter

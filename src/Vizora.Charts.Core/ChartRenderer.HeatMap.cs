@@ -64,7 +64,7 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        string Format(double value) => model.ValueFormatter?.Invoke(value) ?? value.ToString("G5");
+        string Format(double value) => model.FormatValue(value, format: "G5");
         var scale = new List<LegendItem>();
         int steps = min == max ? 1 : 5;
         for (int i = 0; i < steps; i++)
@@ -100,7 +100,7 @@ public sealed partial class ChartRenderer
             }
 
             var span = w * Math.Min(columnStep, columns.Count - column.Value);
-            var label = Fit(canvas, column.Key, span - 3, size, bold);
+            var label = Fit(canvas, model.LimitXAxisLabel(column.Key), span - 3, size, bold);
             var x = left + column.Value * w + Math.Max(0, (w - canvas.Measure(label, size, bold)) / 2);
             canvas.Text(label, x, area.Y + 1, size, Muted, bold);
         }

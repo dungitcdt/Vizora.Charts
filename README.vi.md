@@ -1,4 +1,4 @@
-# Vizora.Charts 1.18.0
+# Vizora.Charts 1.19.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
@@ -30,6 +30,40 @@ ChartModel restored = ChartXml.Deserialize(snapshot);
 ~~~
 
 XML lưu cấu hình của model và có thể kèm dữ liệu. Mã vẽ tùy chỉnh, hàm định dạng và thuộc tính của control như font chữ do ứng dụng cung cấp. Với chuỗi kế thừa như RoundedColumnSeries trong demo, dùng `Apply` trên model đã có đúng kiểu chuỗi.
+
+## Giới hạn trên của trục Y
+
+Đặt Max trục trái bằng 150 triệu và giữ trục phải tự động.
+
+```csharp
+model.YAxisMaximumProvider = (side, autoMax) =>
+{
+    if (side == YAxisSide.Left)
+    {
+        return 150_000_000;
+    }
+
+    return null;
+};
+```
+
+Hàm chạy khi tính bố cục cho từng trục giá trị dọc đang hiển thị. `YAxisSide.Left` là trục chính, `YAxisSide.Right` là trục phụ. `autoMax` là vạch cao nhất tự động trước khi chia theo đơn vị hiển thị. Trả về số cùng đơn vị hoặc `null` để giữ tự động. Với biểu đồ xếp chồng 100%, dùng 100 cho 100%. Phần vượt Max bị cắt khi vẽ. Nếu Max không hữu hạn hoặc nhỏ hơn hay bằng Min tự động, chart giữ giới hạn tự động. Gán lại hàm bằng code khi tạo model mới từ XML.
+
+## Độ dài nhãn trục X
+
+Đặt `model.XAxisLabelMaxLength = 9;` để hiển thị “Nông thủy sản Đồng Tháp” thành “Nông thủy...”. Giới hạn áp dụng sau khi định dạng nhãn và không tính ba dấu chấm. Tooltip giữ tên đầy đủ. Giá trị mặc định 0 chỉ tự co nhãn theo khoảng trống.
+
+## Đơn vị hiển thị số
+
+Trong WinForms và WPF, mở **Thiết kế... → Tổng quan → Đơn vị hiển thị** hoặc đặt trên model. Ví dụ sau hiển thị 2.500.000 thành 2,5 triệu theo định dạng tiếng Việt và giữ nguyên giá trị trục phụ.
+
+```csharp
+model.NumericScaleUnit = BravoNumericScaleUnitEnum.Million;
+model.SecondaryNumericScaleUnit = BravoNumericScaleUnitEnum.None;
+model.ValueFormatter = value => value.ToString("0.##") + " triệu";
+```
+
+Mặc định là `None`. Khi `SecondaryNumericScaleUnit` bằng `null`, trục phụ dùng đơn vị của biểu đồ. Trục giá trị, nhãn và tooltip chia số trước khi gọi formatter. Nếu formatter cũ đã chia số, hãy bỏ phép chia đó. Dữ liệu, tọa độ X, kích thước bong bóng và tỷ lệ phần trăm tính sẵn giữ nguyên. Khi tự vẽ, dùng `model.FormatValue(rawValue)`. Designer và XML lưu đơn vị. Hàm định dạng được gán bằng code.
 
 ## Bảng màu
 
@@ -93,10 +127,10 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.18.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.19.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.18.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.19.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.

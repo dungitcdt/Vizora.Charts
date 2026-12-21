@@ -122,7 +122,7 @@ public sealed partial class ChartRenderer
     {
         if (!HasHighlight) return;
         var clip = plot.Width > 0;
-        if (clip) canvas.PushClip(plot.X - margin, plot.Y - margin, plot.Width + 2 * margin, plot.Height + 2 * margin);
+        if (clip) canvas.PushClip(plot.X - margin, plot.Y - TopMargin, plot.Width + 2 * margin, plot.Height + margin + TopMargin);
         try
         {
             if (outgoing?.Strength > .001) outgoing.Paint(canvas, outgoing.Strength);

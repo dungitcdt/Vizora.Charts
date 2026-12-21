@@ -63,6 +63,107 @@ internal static partial class Program
         if (!pass) throw new Exception(name);
         Console.WriteLine("PASS " + name);
     }
+
+    private static void TestYAxisMaximum()
+    {
+        var model = new ChartModel
+        {
+            NumericScaleUnit = BravoNumericScaleUnitEnum.Million,
+            SecondaryNumericScaleUnit = BravoNumericScaleUnitEnum.None,
+            ValueFormatter = v => $"L{v}",
+            SecondaryValueFormatter = v => $"R{v}"
+        };
+        var left = new ColumnSeries { Items = new[] { new ChartPoint("A", 50_000_000) } };
+        var right = new ColumnSeries
+        {
+            Axis = ValueAxis.Secondary,
+            Items = new[] { new ChartPoint("A", 80) }
+        };
+        model.Series.Add(left);
+        model.Series.Add(right);
+        var renderer = new ChartRenderer();
+        var sides = new List<YAxisSide>();
+        model.YAxisMaximumProvider = (side, automatic) =>
+        {
+            sides.Add(side);
+            if (side == YAxisSide.Left)
+            {
+                Check(automatic >= 50_000_000, "Left automatic maximum in raw units");
+                return 137_000_000;
+            }
+
+            Check(automatic >= 80 && automatic < 137, "Right independent automatic maximum");
+            return 137;
+        };
+
+        var probe = new Probe();
+        renderer.Draw(probe, model, 900, 450);
+        Check(sides.SequenceEqual(new[] { YAxisSide.Left, YAxisSide.Right })
+            && probe.Labels.Contains("L137") && probe.Labels.Contains("R137"), "Two exact Y maximum ticks");
+        Check(new ChartDesign(model).Preview.YAxisMaximumProvider == model.YAxisMaximumProvider,
+            "Y maximum callback retained in preview");
+
+        model.Series.Remove(left);
+        sides.Clear();
+        renderer.Draw(new Probe(), model, 900, 450);
+        Check(sides.SequenceEqual(new[] { YAxisSide.Right }), "Only visible Y axis invokes callback");
+
+        ValueScale Scale()
+        {
+            return ValueScale.Create(model, new BarLayout(model.RenderSeries), ValueAxis.Secondary, 6)!;
+        }
+
+        model.YAxisMaximumProvider = null;
+        var original = Scale().Ticks;
+        foreach (var limit in new double?[] { null, 0, -10, double.NaN, double.PositiveInfinity })
+        {
+            model.YAxisMaximumProvider = (_, _) => limit;
+            Check(Scale().Ticks.SequenceEqual(original), "Automatic fallback for missing or invalid max");
+        }
+
+        model.YAxisMaximumProvider = (_, _) => 63;
+        var limited = Scale();
+        Check(limited.ClipsMaximum && limited.Ticks.Last() == 63 && limited.Ratio(63) == 1
+            && limited.Ratio(80) > 1 && right.Items[0].Y == 80, "Lower max clips without altering data");
+        right.Stacking = StackMode.Percent;
+        model.YAxisMaximumProvider = (_, automatic) => automatic + 15;
+        var percent = Scale();
+        Check(percent.TickText(percent.Ticks.Last()) == "115%", "Percentage axis maximum");
+    }
+
+    private static void TestXAxisLabelLength()
+    {
+        const string name = "Nông thủy sản Đồng Tháp";
+        var model = new ChartModel();
+        model.Series.Add(new ColumnSeries { Items = new[] { new ChartPoint(name, 10) } });
+        var renderer = new ChartRenderer();
+
+        Probe DrawLabels()
+        {
+            var canvas = new Probe();
+            renderer.Draw(canvas, model, 900, 450);
+            return canvas;
+        }
+
+        Check(DrawLabels().Labels.Contains(name), "Default X label");
+        model.XAxisLabelMaxLength = 9;
+        var probe = DrawLabels();
+        Check(probe.Labels.Contains("Nông thủy..."), "X label length excludes suffix");
+        var bar = probe.Last;
+        Check(renderer.HitTest(bar.X + bar.Width / 2, bar.Y + 1)?.Contains(name) == true,
+            "X label tooltip retains full name");
+        model.LabelFormatter = _ => "Nông thủy";
+        Check(DrawLabels().Labels.Contains("Nông thủy"), "Exact length after formatting");
+        model.XAxisLabelMaxLength = 1;
+        model.LabelFormatter = _ => "a\u0301b";
+        Check(DrawLabels().Labels.Contains("a\u0301..."), "Combining accent stays with letter");
+        var design = new ChartDesign(model);
+        design.Preview.XAxisLabelMaxLength = 9;
+        design.Apply();
+        Check(ChartXml.Deserialize(ChartXml.Serialize(model)).XAxisLabelMaxLength == 9,
+            "X label length Designer and XML");
+    }
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -82,6 +183,9 @@ internal static partial class Program
 
             TestChartXml();
             TestPalettes();
+            TestNumericScale();
+            TestXAxisLabelLength();
+            TestYAxisMaximum();
             TestBinding();
             TestPivot();
             TestRadar();

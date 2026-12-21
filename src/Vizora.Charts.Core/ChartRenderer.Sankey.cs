@@ -34,7 +34,7 @@ public sealed partial class ChartRenderer
         var size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
         var bold = (canvas as IChartTextDefaults)?.Bold ?? false;
         var last = graph.Nodes.Max(n => n.Level);
-        string Format(double value) => model.ValueFormatter?.Invoke(value) ?? value.ToString("G6");
+        string Format(double value) => model.FormatValue(value, format: "G6");
         string Label(SankeyLayout.Node node)
         {
             var name = series.ShowLabels ? node.Name : "";

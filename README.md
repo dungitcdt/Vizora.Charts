@@ -73,6 +73,40 @@ ChartModel restored = ChartXml.Deserialize(snapshot);
 
 Check **Kèm dữ liệu** before opening the XML editor to include points. Applying that XML replaces the points. XML stores model settings and optional data. Custom drawing code, delegates and control properties such as the host font are supplied by the application. For custom series such as the demo's RoundedColumnSeries, use `Apply` with existing instances.
 
+## Y-axis maximum
+
+Set the left maximum to 150 million and leave the right axis automatic.
+
+```csharp
+model.YAxisMaximumProvider = (side, autoMax) =>
+{
+    if (side == YAxisSide.Left)
+    {
+        return 150_000_000;
+    }
+
+    return null;
+};
+```
+
+The callback runs for each visible vertical value axis during layout. `YAxisSide.Left` is primary and `YAxisSide.Right` is secondary. `autoMax` is the automatic upper tick before display scaling. Return a maximum in the same units, including 100 for 100% stacks. Values above the limit are clipped. A null, non-finite or at-or-below-minimum result keeps automatic ticks. Assign the callback in code after XML deserialization.
+
+## X-axis label length
+
+Set `model.XAxisLabelMaxLength = 9;` to show “Nông thủy sản Đồng Tháp” as “Nông thủy...”. The limit applies after label formatting and excludes the three dots. Tooltips keep the full label. The default of 0 only fits labels to available space.
+
+## Numeric display units
+
+Set the unit on the shared chart model in WinForms or WPF. For example, display 2,500,000 as 2.5 million while keeping the secondary axis in its original units.
+
+```csharp
+model.NumericScaleUnit = BravoNumericScaleUnitEnum.Million;
+model.SecondaryNumericScaleUnit = BravoNumericScaleUnitEnum.None;
+model.ValueFormatter = value => value.ToString("0.##") + " M";
+```
+
+The default is `None`. A null secondary unit inherits the chart unit. Axis ticks, value labels and tooltips use the scaled number before calling the formatter. Remove any manual division from existing formatters. Data, X coordinates, bubble sizes and calculated percentages keep their original values. Use `model.FormatValue(rawValue)` in custom drawing. Designer and XML preserve the units. Set formatter delegates in code.
+
 ## Color palettes
 
 Open **Thiết kế... → Tổng quan → Bảng màu chuỗi** in either demo. The six new palettes below join Classic, Ocean and Sunset. Try Neon on a dark background.
@@ -143,10 +177,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.18.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.19.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.18.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.19.0 --source $feed
 ```
 
 ## Create the model
