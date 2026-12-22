@@ -49,6 +49,20 @@ public sealed class SeriesInspector : UserControl
 
     private SeriesBase[] series = Array.Empty<SeriesBase>();
 
+    public void SetDark(bool dark)
+    {
+        BackColor = dark ? Color.FromArgb(20, 32, 51) : Color.White;
+        ForeColor = dark ? Color.WhiteSmoke : Color.FromArgb(23, 45, 71);
+        var surface = dark ? Color.FromArgb(34, 51, 79) : Color.FromArgb(241, 245, 250);
+        grid.ViewBackColor = grid.HelpBackColor = grid.CategorySplitterColor = BackColor;
+        grid.ViewForeColor = grid.HelpForeColor = grid.CategoryForeColor = ForeColor;
+        grid.LineColor = grid.ViewBorderColor = grid.HelpBorderColor = surface;
+        selector.BackColor = rows.BackgroundColor = rows.DefaultCellStyle.BackColor = BackColor;
+        selector.ForeColor = rows.DefaultCellStyle.ForeColor = ForeColor;
+        editData.BackColor = surface;
+        editData.ForeColor = ForeColor;
+    }
+
     public SeriesInspector()
     {
         AutoScaleMode = AutoScaleMode.None;
@@ -199,7 +213,7 @@ public sealed class SeriesInspector : UserControl
 
         public override PropertyDescriptorCollection GetProperties(Attribute[]? attributes)
         {
-            var ranges = item is ColumnSeries && item.Items.Any(p => p.IsRange);
+            var ranges = item is IRangeSeries && item.Items.Any(p => p.IsRange);
             var properties = TypeDescriptor.GetProperties(item, attributes).Cast<PropertyDescriptor>()
                 .Where(p => p.IsBrowsable && (!p.IsReadOnly || (p.Name == "DataLabel" &&
                     item is ColumnSeries or LineSeries or ScatterSeries && !ranges)) && p.Name is not ("Items" or "Colors" or "PercentageFormatter"))

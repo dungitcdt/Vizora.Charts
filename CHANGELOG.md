@@ -1,5 +1,11 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.22.0
+
+- Bổ sung Range Area, Histogram, Pareto và Bullet trên các loại chuỗi hiện có.
+- Xuất SVG và PDF vector, liên kết lựa chọn giữa biểu đồ và lọc khoảng theo chỉ số.
+- Hai demo có 64 mẫu, tìm kiếm không dấu và cây danh mục theo loại biểu đồ hoặc tính năng.
+
 ## 1.21.0
 
 - Nhãn dữ liệu cho Line, Area, Column, Bar và Scatter. Đổi màu điểm bằng ngưỡng hoặc PointColorProvider.

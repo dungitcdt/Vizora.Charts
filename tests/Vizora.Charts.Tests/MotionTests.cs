@@ -126,7 +126,7 @@ internal static partial class Program
         };
         using var form = new Samples.WinForms.DemoForm { ShowInTaskbar = false, Opacity = 0 };
         var window = new Samples.Wpf.MainWindow { ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
-        var forms = Descendants(form).OfType<WinForms.ChartControl>().Single();
+        var forms = Descendants(form).OfType<WinForms.ChartControl>().Single(c => c.Name == "Plot");
         var wpf = (Wpf.ChartControl)window.FindName("Plot");
 
         forms.InitialAnimationDuration = wpf.InitialAnimationDuration = 1200;
@@ -137,9 +137,20 @@ internal static partial class Program
             {
                 Descendants(form).OfType<Forms.CheckBox>().Single(b => b.Text == "Chuyển động").Checked = false;
                 form.Size = form.MinimumSize;
-                var selector = Descendants(form).OfType<Forms.ComboBox>().Single(c => c.Name == "Mode");
-                Check(Gallery.Modes.All(text => Forms.TextRenderer.MeasureText(text, selector.Font).Width +
-                    Forms.SystemInformation.VerticalScrollBarWidth <= selector.Width), "WinForms mode names fit");
+                var selector = form.Navigator;
+                var tree = Descendants(selector).OfType<Forms.TreeView>().Single();
+                Check(tree.Nodes.Count > 0 && tree.SelectedNode.Tag is int, "Tree opens on active example");
+                Check(tree.SelectedNode.IsVisible, "Active sample visible on startup");
+                var query = Descendants(selector).OfType<Forms.TextBox>().Single(c => c.Name == "SearchSamples");
+                query.Text = "duong dong";
+                var match = tree.Nodes.Cast<Forms.TreeNode>().SelectMany(n => n.Nodes.Cast<Forms.TreeNode>()).Single();
+                Check(Equals(match.Tag, Gallery.ExploreMode), "Accent-free search across tabs");
+                tree.SelectedNode = match;
+                query.Clear();
+                Check(selector.SelectedIndex == Gallery.ExploreMode && tree.Nodes.Count == 4, "Search retains feature selection");
+                Descendants(selector).OfType<Forms.Button>().Single(b => b.Name == "CatalogTab0").PerformClick();
+                Check(tree.Nodes.Count == 13, "Return to chart groups");
+                selector.SelectedIndex = Gallery.DefaultMode;
                 CheckToolbar();
                 selector.SelectedIndex = 20;
                 var outside = Descendants(form).OfType<Forms.CheckBox>().Single(c => c.Text == "Nhãn ngoài");
@@ -147,6 +158,18 @@ internal static partial class Program
                 outside.Checked = true;
                 Check(outside.Visible && lines.Visible && lines.Enabled, "Pie label options available");
                 CheckToolbar();
+                selector.SelectedIndex = Gallery.ExportMode;
+                CheckToolbar();
+                selector.SelectedIndex = Gallery.LinkedMode;
+                Pump(120);
+                var detail = Descendants(form).OfType<WinForms.ChartControl>().Single(c => c.Name == "Detail");
+                Check(detail.Visible && forms.Execute(ChartCommand.Next) && detail.Model!.Title.Contains("Q1"),
+                    "WinForms linked detail follows selection");
+                forms.ClearSelection();
+                Check(detail.Model!.Title.Contains("Cả năm"), "WinForms linked detail resets");
+                selector.SelectedIndex = Gallery.SelectorMode;
+                Pump(100);
+                CheckRange(Descendants(form).OfType<RangePanel>().Single(), forms.Model!, "WinForms");
                 selector.SelectedIndex = Gallery.GroupedColumnsMode;
                 CheckGroupedColumns(forms.Model!, "WinForms");
                 selector.SelectedIndex = Gallery.DataSourceMode;
@@ -169,19 +192,43 @@ internal static partial class Program
             () =>
             {
                 ((System.Windows.Controls.CheckBox)window.FindName("Motion")).IsChecked = false;
-                ((System.Windows.Controls.ComboBox)window.FindName("Mode")).SelectedIndex = Gallery.GroupedColumnsMode;
+                var wpfTree = Descendants(window.Navigator).OfType<Forms.TreeView>().Single();
+                Check(wpfTree.SelectedNode.IsVisible, "WPF active sample visible on startup");
+                window.Navigator.SelectedIndex = Gallery.LinkedMode;
+                Pump(120);
+                var detail = (Wpf.ChartControl)window.FindName("Detail");
+                Check(detail.IsVisible && wpf.Execute(ChartCommand.Next) && detail.Model!.Title.Contains("Q1"),
+                    "WPF linked detail follows selection");
+                wpf.ClearSelection();
+                Check(detail.Model!.Title.Contains("Cả năm"), "WPF linked detail resets");
+                window.Navigator.SelectedIndex = Gallery.SelectorMode;
+                Pump(100);
+                var rangeHost = (System.Windows.Forms.Integration.WindowsFormsHost)window.FindName("RangeHost");
+                CheckRange((RangePanel)rangeHost.Child, window.Chart, "WPF");
+                window.Navigator.SelectedIndex = Gallery.GroupedColumnsMode;
                 window.UpdateLayout();
                 CheckGroupedColumns(window.Chart, "WPF");
-                ((System.Windows.Controls.ComboBox)window.FindName("Mode")).SelectedIndex = Gallery.DataSourceMode;
+                window.Navigator.SelectedIndex = Gallery.DataSourceMode;
                 window.UpdateLayout();
                 var host = (System.Windows.Forms.Integration.WindowsFormsHost)window.FindName("InspectorHost");
                 CheckTable(host.Child, window.Chart, "WPF");
-                ((System.Windows.Controls.ComboBox)window.FindName("Mode")).SelectedIndex = Gallery.PivotMode;
+                window.Navigator.SelectedIndex = Gallery.PivotMode;
                 window.UpdateLayout();
                 CheckPivotTable(host.Child, window.Chart, "WPF");
             },
             window.Close);
         return;
+
+        void CheckRange(RangePanel panel, ChartModel model, string name)
+        {
+            var sliders = panel.Controls.OfType<Forms.TrackBar>().ToArray();
+            Check(panel.Visible && sliders.All(s => s.Width > 30 && s.Height > 10), name + " range selector visible");
+            sliders[0].Value = 3;
+            sliders[1].Value = 9;
+            Check(model.Series[0].Items.Count == 7, name + " range selector endpoints inclusive");
+            panel.Controls.OfType<Forms.Button>().Single().PerformClick();
+            Check(model.Series[0].Items.Count == 36, name + " range selector reset");
+        }
 
         void CheckGroupedColumns(ChartModel model, string name)
         {

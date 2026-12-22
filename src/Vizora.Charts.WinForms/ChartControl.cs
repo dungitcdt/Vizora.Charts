@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Vizora.Charts.WinForms;
 
-public partial class ChartControl : Control
+public partial class ChartControl : Control, IChartSelectionSource
 {
     private readonly ChartRenderer renderer = new();
     private readonly ToolTip tip = new();

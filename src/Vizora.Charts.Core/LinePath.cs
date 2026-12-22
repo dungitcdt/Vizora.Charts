@@ -143,16 +143,16 @@ internal sealed class LinePath
         {
             return;
         }
-        var stacked = area!.Stacking != StackMode.None;
-        var polygon = new (double X, double Y)[path.Count + (stacked ? baseline.Count : 2)];
-        if (stacked)
+        var variableFloor = area!.Stacking != StackMode.None || path.Exists(v => v.Base != path[0].Base);
+        var polygon = new (double X, double Y)[path.Count + (variableFloor ? baseline.Count : 2)];
+        if (variableFloor)
         {
             for (var i = 0; i < baseline.Count; i++)
             {
                 polygon[polygon.Length - i - 1] = (baseline[i].X, baseline[i].Base);
             }
         }
-        if (!stacked)
+        if (!variableFloor)
         {
             polygon[path.Count] = (path[path.Count - 1].X, path[0].Base);
             polygon[path.Count + 1] = (path[0].X, path[0].Base);

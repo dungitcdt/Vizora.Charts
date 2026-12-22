@@ -163,13 +163,13 @@ public sealed partial class ChartRenderer
         }
         foreach (var item in series)
         {
-            if (item is ColumnSeries { Stacking: StackMode.None })
+            if (item is IRangeSeries { Stacking: StackMode.None })
             {
                 continue;
             }
             if (item.Items.Any(p => p.IsRange))
             {
-                Message("Dữ liệu khoảng cần Column hoặc Bar không xếp chồng");
+                Message("Dữ liệu khoảng cần Area, Column hoặc Bar không xếp chồng");
                 return;
             }
         }
@@ -457,7 +457,9 @@ public sealed partial class ChartRenderer
             }
         }
 
-        var slotWidth = Math.Min(70, domain.Band * ZoomFactor * .74 / Math.Max(1, bars.SlotCount));
+        var slotWidth = bars.SlotCount == 1 && series.Any(s => s is ColumnSeries { FillCategoryBand: true })
+            ? domain.Band * ZoomFactor
+            : Math.Min(70, domain.Band * ZoomFactor * .74 / Math.Max(1, bars.SlotCount));
         var clip = canvas as IClipCanvas;
         clip?.PushClip(left - margin, top - TopMargin, right - left + 2 * margin, bottom - top + BottomMargin + TopMargin);
         try

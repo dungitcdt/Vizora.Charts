@@ -35,7 +35,9 @@ dotnet build Vizora.Charts.sln -c Release
 .\samples\Vizora.Charts.Samples.Wpf\bin\Release\net48\Vizora.Charts.Samples.Wpf.exe
 ```
 
-Both demos open with **Column + Line**. Use the dropdown to explore 57 examples, including a forecast band, a second Y axis, and a line with 100,000 points. The demo controls and some built-in chart labels are in Vietnamese.
+Both demos open with **Column + Line**. Browse 64 samples in the sidebar. **Biểu đồ** groups 53 examples by chart type. **Tính năng** groups 11 examples by feature, including data binding and interactions. Press **Ctrl+F** to search both tabs, even without Vietnamese accents. Press **Enter** to open the first match or **Esc** to clear the search.
+
+Use **Xem trước** for the full preview, **Thuộc tính** to edit series properties, **Chú thích** for the legend, and **Hiệu ứng** for animation. The demo controls and some built-in chart labels are in Vietnamese.
 
 | Demo control | Action |
 | --- | --- |
@@ -46,6 +48,36 @@ Both demos open with **Column + Line**. Use the dropdown to explore 57 examples,
 | **Tối** | Switch between light and dark themes |
 
 ![Columns growing, a target line drawing from left to right, and doughnut slices sweeping into view](Motion.gif)
+
+## Analysis and export (1.22)
+
+Find **Range Area** under Area, **Histogram** under Column, **Pareto** under Kết hợp, and **Bullet** under Bar. Use separate charts for each example. Range Area accepts `ChartPoint.Range` or bound `LowMember` and `YMember` fields without stacking. Histogram uses equal-width bins and includes the maximum in the last bin. Pareto groups repeated categories before sorting. Bullet uses one target per unstacked bar series. Add `StripLines` for performance bands.
+
+```csharp
+var area = new AreaSeries
+{
+    Items = new[] { ChartPoint.Range("Mon", 18, 26), ChartPoint.Range("Tue", 21, 28) }
+};
+var histogram = ChartAnalysis.Histogram(new[] { 1d, 2, 2, 3, 4, 5 }, bins: 4);
+var bullet = new BarSeries
+{
+    BulletTarget = 100, WidthRatio = .4,
+    Items = new[] { new ChartPoint("North", 95), new ChartPoint("South", 106) }
+};
+
+var chart = new ChartModel();
+var pareto = ChartAnalysis.Pareto(new[] { new ChartPoint("A", 20), new ChartPoint("B", 80) });
+chart.Series.Add(pareto.Bars);
+chart.Series.Add(pareto.Cumulative);
+chart.AxisY2.Minimum = 0;
+chart.AxisY2.Maximum = 100;
+System.IO.File.WriteAllText("report.svg", ChartExport.Svg(chart));
+System.IO.File.WriteAllBytes("report.pdf", ChartExport.Pdf(chart));
+```
+
+In **Tính năng → Tương tác**, choose **Biểu đồ liên kết** and select a quarter, or **Chọn khoảng thời gian** and move both sliders. Keep a `ChartLink` alive for the lifetime of its source control and dispose it on close. Its callback receives the detail model and the selected point, or null when cleared. `ChartRangeSelector.Select(start, end)` applies an inclusive zero-based window to aligned, unbound Items. Use `Reset()` to restore the snapshot and recreate the selector after replacing data.
+
+Right-click the main chart to export its current model at 1200 × 720 DIP by default. Both formats outline text to preserve glyph shapes. Text is not searchable. Zoom, hover and adjacent controls are excluded. Run the test executable with `--vector-preview` to generate all 64 pairs under `artifacts/vector`.
 
 ## Runtime chart designer
 
@@ -75,7 +107,7 @@ Check **Kèm dữ liệu** before opening the XML editor to include points. Appl
 
 ## Reporting and exploration
 
-The last four entries in both demo selectors cover the new options. Choose **Nhãn · tô màu theo số** for signed labels, **Tooltip · đường dóng** to compare channels, **Trục Y · chỉ tiêu** for targets, or **Drilldown · doanh thu** for an annual report.
+Open **Tính năng** in either demo. Choose **Nhãn · tô màu theo số** for signed labels, **Tooltip · đường dóng** to compare channels, **Trục Y · chỉ tiêu** for targets, or **Drilldown · doanh thu** for an annual report.
 
 ```csharp
 var model = new ChartModel { SharedTooltip = true, Crosshair = true, ShowDataTable = true };
@@ -261,10 +293,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.21.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.22.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.21.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.22.0 --source $feed
 ```
 
 ## Create the model

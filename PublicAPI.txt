@@ -1,12 +1,14 @@
-Vizora.Charts.AreaSeries : Vizora.Charts.LineSeries System.ComponentModel.INotifyPropertyChanged
+Vizora.Charts.AreaSeries : Vizora.Charts.LineSeries System.ComponentModel.INotifyPropertyChanged,Vizora.Charts.IRangeSeries
 Vizora.Charts.AreaSeries public Byte get_FillOpacity()
-Vizora.Charts.AreaSeries public Vizora.Charts.StackMode get_Stacking()
 Vizora.Charts.AreaSeries public Void .ctor()
 Vizora.Charts.AreaSeries public Void set_FillOpacity(Byte)
 Vizora.Charts.AreaSeries public Void set_Stacking(Vizora.Charts.StackMode)
 Vizora.Charts.AreaSeries public virtual Boolean get_RequiresZero()
 Vizora.Charts.AreaSeries public virtual Int32 get_DrawOrder()
+Vizora.Charts.AreaSeries public virtual System.String get_LowMember()
+Vizora.Charts.AreaSeries public virtual Vizora.Charts.StackMode get_Stacking()
 Vizora.Charts.AreaSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
+Vizora.Charts.AreaSeries public virtual Void set_LowMember(System.String)
 Vizora.Charts.AxisGuide : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.AxisGuide protected Void .ctor()
 Vizora.Charts.AxisGuide public Int32 get_Color()
@@ -32,9 +34,12 @@ Vizora.Charts.BarSegment : System.ValueType
 Vizora.Charts.BarSegment public Double get_End()
 Vizora.Charts.BarSegment public Double get_Start()
 Vizora.Charts.BarSegment public Vizora.Charts.ChartPoint get_Point()
-Vizora.Charts.BarSeries : Vizora.Charts.ColumnSeries System.ComponentModel.INotifyPropertyChanged
+Vizora.Charts.BarSeries : Vizora.Charts.ColumnSeries System.ComponentModel.INotifyPropertyChanged,Vizora.Charts.IRangeSeries
+Vizora.Charts.BarSeries public System.Nullable`1[System.Double] get_BulletTarget()
 Vizora.Charts.BarSeries public Void .ctor()
+Vizora.Charts.BarSeries public Void set_BulletTarget(System.Nullable`1[System.Double])
 Vizora.Charts.BarSeries public virtual Boolean get_IsHorizontal()
+Vizora.Charts.BarSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
 Vizora.Charts.BravoNumericScaleUnitEnum : System.Enum System.IComparable,System.IConvertible,System.IFormattable
 Vizora.Charts.BravoNumericScaleUnitEnum public Byte value__
 Vizora.Charts.BravoNumericScaleUnitEnum public static Vizora.Charts.BravoNumericScaleUnitEnum Billion = 7
@@ -83,6 +88,9 @@ Vizora.Charts.CategoryAxis public Void set_LabelAngle(Double)
 Vizora.Charts.CategoryAxis public Void set_LabelInterval(Int32)
 Vizora.Charts.CategoryAxis public Void set_LabelMaxLength(Int32)
 Vizora.Charts.CategoryAxis public Void set_WrapLabels(Boolean)
+Vizora.Charts.ChartAnalysis : System.Object
+Vizora.Charts.ChartAnalysis public static System.ValueTuple`2[Vizora.Charts.ColumnSeries,Vizora.Charts.LineSeries] Pareto(System.Collections.Generic.IEnumerable`1[Vizora.Charts.ChartPoint])
+Vizora.Charts.ChartAnalysis public static Vizora.Charts.ColumnSeries Histogram(System.Collections.Generic.IEnumerable`1[System.Double], Int32)
 Vizora.Charts.ChartAxis : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ChartAxis protected Void .ctor()
 Vizora.Charts.ChartAxis public Boolean get_Reversed()
@@ -122,6 +130,9 @@ Vizora.Charts.ChartData : System.Object
 Vizora.Charts.ChartData public static Vizora.Charts.ChartPoint[] Map[T](System.Collections.Generic.IEnumerable`1[T], System.Func`2[T,System.DateTime], System.Func`2[T,System.Nullable`1[System.Double]])
 Vizora.Charts.ChartData public static Vizora.Charts.ChartPoint[] Map[T](System.Collections.Generic.IEnumerable`1[T], System.Func`2[T,System.Double], System.Func`2[T,System.Nullable`1[System.Double]])
 Vizora.Charts.ChartData public static Vizora.Charts.ChartPoint[] Map[T](System.Collections.Generic.IEnumerable`1[T], System.Func`2[T,System.String], System.Func`2[T,System.Nullable`1[System.Double]])
+Vizora.Charts.ChartExport : System.Object
+Vizora.Charts.ChartExport public static Byte[] Pdf(Vizora.Charts.ChartModel, Int32, Int32)
+Vizora.Charts.ChartExport public static System.String Svg(Vizora.Charts.ChartModel, Int32, Int32)
 Vizora.Charts.ChartLegend : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ChartLegend protected Boolean EffectiveBold(Vizora.Charts.IChartCanvas)
 Vizora.Charts.ChartLegend protected Double EffectiveFontSize(Vizora.Charts.IChartCanvas)
@@ -145,6 +156,10 @@ Vizora.Charts.ChartLegend public Void set_Italic(Boolean)
 Vizora.Charts.ChartLegend public Void set_Position(Vizora.Charts.LegendPosition)
 Vizora.Charts.ChartLegend public Void set_TextColor(System.Nullable`1[System.Int32])
 Vizora.Charts.ChartLegend public Void set_Visible(Boolean)
+Vizora.Charts.ChartLink : System.Object System.IDisposable
+Vizora.Charts.ChartLink public Void .ctor(Vizora.Charts.IChartSelectionSource, Vizora.Charts.ChartModel, System.Action`2[Vizora.Charts.ChartModel,Vizora.Charts.PointInfo])
+Vizora.Charts.ChartLink public Void Refresh()
+Vizora.Charts.ChartLink public virtual Void Dispose()
 Vizora.Charts.ChartModel : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ChartModel public Boolean DrillDown(Vizora.Charts.PointInfo)
 Vizora.Charts.ChartModel public Boolean DrillUp()
@@ -255,6 +270,13 @@ Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint Tile(System.Stri
 Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint WaterfallStart(System.String, Double)
 Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint WaterfallSubtotal(System.String)
 Vizora.Charts.ChartPoint public static Vizora.Charts.ChartPoint WaterfallTotal(System.String)
+Vizora.Charts.ChartRangeSelector : System.Object
+Vizora.Charts.ChartRangeSelector public Int32 get_Count()
+Vizora.Charts.ChartRangeSelector public Int32 get_End()
+Vizora.Charts.ChartRangeSelector public Int32 get_Start()
+Vizora.Charts.ChartRangeSelector public Void .ctor(Vizora.Charts.ChartModel)
+Vizora.Charts.ChartRangeSelector public Void Reset()
+Vizora.Charts.ChartRangeSelector public Void Select(Int32, Int32)
 Vizora.Charts.ChartRenderer : System.Object
 Vizora.Charts.ChartRenderer public Boolean ActivateAt(Double, Double)
 Vizora.Charts.ChartRenderer public Boolean BeginDrag(Double, Double)
@@ -326,29 +348,31 @@ Vizora.Charts.CircularSeries public virtual Double get_InnerRadiusRatio()
 Vizora.Charts.CircularSeries public virtual Int32 GetSliceColor(Int32, Vizora.Charts.ChartPoint)
 Vizora.Charts.CircularSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
 Vizora.Charts.CircularSeries public virtual Void DrawSlice(Vizora.Charts.ICircularCanvas, Vizora.Charts.SliceGeometry, Vizora.Charts.SliceInfo, Boolean)
-Vizora.Charts.ColumnSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged
+Vizora.Charts.ColumnSeries : Vizora.Charts.SeriesBase System.ComponentModel.INotifyPropertyChanged,Vizora.Charts.IRangeSeries
 Vizora.Charts.ColumnSeries protected virtual Vizora.Charts.BarGeometry CreateBarGeometry(Vizora.Charts.BarGeometry)
 Vizora.Charts.ColumnSeries protected virtual Void DrawRangeLabels(Vizora.Charts.SeriesContext, Vizora.Charts.BarGeometry, System.String, System.String, System.String)
+Vizora.Charts.ColumnSeries public Boolean get_FillCategoryBand()
 Vizora.Charts.ColumnSeries public Double get_BorderWidth()
 Vizora.Charts.ColumnSeries public Double get_CornerRadius()
 Vizora.Charts.ColumnSeries public Double get_WidthRatio()
 Vizora.Charts.ColumnSeries public System.Nullable`1[System.Int32] get_BorderColor()
-Vizora.Charts.ColumnSeries public System.String get_LowMember()
 Vizora.Charts.ColumnSeries public System.String get_StackGroup()
 Vizora.Charts.ColumnSeries public Vizora.Charts.RangeLabelMode get_RangeLabels()
-Vizora.Charts.ColumnSeries public Vizora.Charts.StackMode get_Stacking()
 Vizora.Charts.ColumnSeries public Void .ctor()
 Vizora.Charts.ColumnSeries public Void set_BorderColor(System.Nullable`1[System.Int32])
 Vizora.Charts.ColumnSeries public Void set_BorderWidth(Double)
 Vizora.Charts.ColumnSeries public Void set_CornerRadius(Double)
-Vizora.Charts.ColumnSeries public Void set_LowMember(System.String)
+Vizora.Charts.ColumnSeries public Void set_FillCategoryBand(Boolean)
 Vizora.Charts.ColumnSeries public Void set_RangeLabels(Vizora.Charts.RangeLabelMode)
 Vizora.Charts.ColumnSeries public Void set_StackGroup(System.String)
 Vizora.Charts.ColumnSeries public Void set_Stacking(Vizora.Charts.StackMode)
 Vizora.Charts.ColumnSeries public Void set_WidthRatio(Double)
 Vizora.Charts.ColumnSeries public virtual Boolean get_RequiresZero()
 Vizora.Charts.ColumnSeries public virtual Boolean get_UsesColumnSlot()
+Vizora.Charts.ColumnSeries public virtual System.String get_LowMember()
+Vizora.Charts.ColumnSeries public virtual Vizora.Charts.StackMode get_Stacking()
 Vizora.Charts.ColumnSeries public virtual Void Draw(Vizora.Charts.SeriesContext)
+Vizora.Charts.ColumnSeries public virtual Void set_LowMember(System.String)
 Vizora.Charts.ConstantLine : Vizora.Charts.AxisGuide System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ConstantLine public Double get_Value()
 Vizora.Charts.ConstantLine public Double get_Width()
@@ -463,6 +487,10 @@ Vizora.Charts.IChartFontCanvas public abstract Boolean get_Italic()
 Vizora.Charts.IChartFontCanvas public abstract System.String get_FontFamily()
 Vizora.Charts.IChartFontCanvas public abstract Void set_FontFamily(System.String)
 Vizora.Charts.IChartFontCanvas public abstract Void set_Italic(Boolean)
+Vizora.Charts.IChartSelectionSource :
+Vizora.Charts.IChartSelectionSource public abstract Vizora.Charts.PointInfo get_SelectedPoint()
+Vizora.Charts.IChartSelectionSource public abstract Void add_SelectionChanged(System.EventHandler)
+Vizora.Charts.IChartSelectionSource public abstract Void remove_SelectionChanged(System.EventHandler)
 Vizora.Charts.ICircularCanvas :  Vizora.Charts.IChartCanvas
 Vizora.Charts.ICircularCanvas public abstract Void FillSector(Vizora.Charts.SliceGeometry, Int32)
 Vizora.Charts.IClipCanvas :  Vizora.Charts.IChartCanvas
@@ -470,6 +498,10 @@ Vizora.Charts.IClipCanvas public abstract Void PopClip()
 Vizora.Charts.IClipCanvas public abstract Void PushClip(Double, Double, Double, Double)
 Vizora.Charts.IPolygonCanvas :  Vizora.Charts.IChartCanvas
 Vizora.Charts.IPolygonCanvas public abstract Void FillPolygon(System.Collections.Generic.IReadOnlyList`1[System.ValueTuple`2[System.Double,System.Double]], Int32, Byte)
+Vizora.Charts.IRangeSeries :
+Vizora.Charts.IRangeSeries public abstract System.String get_LowMember()
+Vizora.Charts.IRangeSeries public abstract Vizora.Charts.StackMode get_Stacking()
+Vizora.Charts.IRangeSeries public abstract Void set_LowMember(System.String)
 Vizora.Charts.IRotatedTextCanvas :  Vizora.Charts.IChartCanvas
 Vizora.Charts.IRotatedTextCanvas public abstract Void RotatedText(System.String, Double, Double, Double, Double, Int32, Boolean)
 Vizora.Charts.LabelPosition : System.Enum System.IComparable,System.IConvertible,System.IFormattable
@@ -786,7 +818,7 @@ Vizora.Charts.YAxisSide : System.Enum System.IComparable,System.IConvertible,Sys
 Vizora.Charts.YAxisSide public Int32 value__
 Vizora.Charts.YAxisSide public static Vizora.Charts.YAxisSide Left = 0
 Vizora.Charts.YAxisSide public static Vizora.Charts.YAxisSide Right = 1
-Vizora.Charts.WinForms.ChartControl : System.Windows.Forms.Control System.ComponentModel.IComponent,System.ComponentModel.ISynchronizeInvoke,System.IDisposable,System.Windows.Forms.IBindableComponent,System.Windows.Forms.IDropTarget,System.Windows.Forms.IKeyboardToolTip,System.Windows.Forms.ISupportOleDropSource,System.Windows.Forms.IWin32Window,System.Windows.Forms.Layout.IArrangedElement,System.Windows.Forms.UnsafeNativeMethods+IOleControl,System.Windows.Forms.UnsafeNativeMethods+IOleInPlaceActiveObject,System.Windows.Forms.UnsafeNativeMethods+IOleInPlaceObject,System.Windows.Forms.UnsafeNativeMethods+IOleObject,System.Windows.Forms.UnsafeNativeMethods+IOleWindow,System.Windows.Forms.UnsafeNativeMethods+IPersist,System.Windows.Forms.UnsafeNativeMethods+IPersistPropertyBag,System.Windows.Forms.UnsafeNativeMethods+IPersistStorage,System.Windows.Forms.UnsafeNativeMethods+IPersistStreamInit,System.Windows.Forms.UnsafeNativeMethods+IQuickActivate,System.Windows.Forms.UnsafeNativeMethods+IViewObject,System.Windows.Forms.UnsafeNativeMethods+IViewObject2
+Vizora.Charts.WinForms.ChartControl : System.Windows.Forms.Control System.ComponentModel.IComponent,System.ComponentModel.ISynchronizeInvoke,System.IDisposable,System.Windows.Forms.IBindableComponent,System.Windows.Forms.IDropTarget,System.Windows.Forms.IKeyboardToolTip,System.Windows.Forms.ISupportOleDropSource,System.Windows.Forms.IWin32Window,System.Windows.Forms.Layout.IArrangedElement,System.Windows.Forms.UnsafeNativeMethods+IOleControl,System.Windows.Forms.UnsafeNativeMethods+IOleInPlaceActiveObject,System.Windows.Forms.UnsafeNativeMethods+IOleInPlaceObject,System.Windows.Forms.UnsafeNativeMethods+IOleObject,System.Windows.Forms.UnsafeNativeMethods+IOleWindow,System.Windows.Forms.UnsafeNativeMethods+IPersist,System.Windows.Forms.UnsafeNativeMethods+IPersistPropertyBag,System.Windows.Forms.UnsafeNativeMethods+IPersistStorage,System.Windows.Forms.UnsafeNativeMethods+IPersistStreamInit,System.Windows.Forms.UnsafeNativeMethods+IQuickActivate,System.Windows.Forms.UnsafeNativeMethods+IViewObject,System.Windows.Forms.UnsafeNativeMethods+IViewObject2,Vizora.Charts.IChartSelectionSource
 Vizora.Charts.WinForms.ChartControl protected virtual Boolean IsInputKey(System.Windows.Forms.Keys)
 Vizora.Charts.WinForms.ChartControl protected virtual Void Dispose(Boolean)
 Vizora.Charts.WinForms.ChartControl protected virtual Void OnBackColorChanged(System.EventArgs)
@@ -821,15 +853,12 @@ Vizora.Charts.WinForms.ChartControl public System.Object get_DataSource()
 Vizora.Charts.WinForms.ChartControl public System.String ShowDesigner()
 Vizora.Charts.WinForms.ChartControl public System.String get_TreeMapPath()
 Vizora.Charts.WinForms.ChartControl public Vizora.Charts.ChartModel get_Model()
-Vizora.Charts.WinForms.ChartControl public Vizora.Charts.PointInfo get_SelectedPoint()
 Vizora.Charts.WinForms.ChartControl public Vizora.Charts.SliceInfo get_SelectedSlice()
 Vizora.Charts.WinForms.ChartControl public Void .ctor()
 Vizora.Charts.WinForms.ChartControl public Void ClearSelection()
 Vizora.Charts.WinForms.ChartControl public Void RefreshData()
 Vizora.Charts.WinForms.ChartControl public Void ReplayAnimation()
-Vizora.Charts.WinForms.ChartControl public Void add_SelectionChanged(System.EventHandler)
 Vizora.Charts.WinForms.ChartControl public Void add_ViewChanged(System.EventHandler)
-Vizora.Charts.WinForms.ChartControl public Void remove_SelectionChanged(System.EventHandler)
 Vizora.Charts.WinForms.ChartControl public Void remove_ViewChanged(System.EventHandler)
 Vizora.Charts.WinForms.ChartControl public Void set_AnimationEnabled(Boolean)
 Vizora.Charts.WinForms.ChartControl public Void set_DataSource(System.Object)
@@ -838,7 +867,10 @@ Vizora.Charts.WinForms.ChartControl public Void set_HoverDuration(Int32)
 Vizora.Charts.WinForms.ChartControl public Void set_InitialAnimationDuration(Int32)
 Vizora.Charts.WinForms.ChartControl public Void set_Model(Vizora.Charts.ChartModel)
 Vizora.Charts.WinForms.ChartControl public Void set_UpdateAnimationDuration(Int32)
-Vizora.Charts.Wpf.ChartControl : System.Windows.FrameworkElement System.ComponentModel.ISupportInitialize,System.Windows.IFrameworkInputElement,System.Windows.IInputElement,System.Windows.Markup.IHaveResources,System.Windows.Markup.IQueryAmbient,System.Windows.Media.Animation.IAnimatable,System.Windows.Media.Composition.DUCE+IResource
+Vizora.Charts.WinForms.ChartControl public virtual Vizora.Charts.PointInfo get_SelectedPoint()
+Vizora.Charts.WinForms.ChartControl public virtual Void add_SelectionChanged(System.EventHandler)
+Vizora.Charts.WinForms.ChartControl public virtual Void remove_SelectionChanged(System.EventHandler)
+Vizora.Charts.Wpf.ChartControl : System.Windows.FrameworkElement System.ComponentModel.ISupportInitialize,System.Windows.IFrameworkInputElement,System.Windows.IInputElement,System.Windows.Markup.IHaveResources,System.Windows.Markup.IQueryAmbient,System.Windows.Media.Animation.IAnimatable,System.Windows.Media.Composition.DUCE+IResource,Vizora.Charts.IChartSelectionSource
 Vizora.Charts.Wpf.ChartControl protected virtual Void OnKeyDown(System.Windows.Input.KeyEventArgs)
 Vizora.Charts.Wpf.ChartControl protected virtual Void OnLostMouseCapture(System.Windows.Input.MouseEventArgs)
 Vizora.Charts.Wpf.ChartControl protected virtual Void OnMouseLeave(System.Windows.Input.MouseEventArgs)
@@ -870,15 +902,12 @@ Vizora.Charts.Wpf.ChartControl public System.Windows.FontStyle get_FontStyle()
 Vizora.Charts.Wpf.ChartControl public System.Windows.FontWeight get_FontWeight()
 Vizora.Charts.Wpf.ChartControl public System.Windows.Media.FontFamily get_FontFamily()
 Vizora.Charts.Wpf.ChartControl public Vizora.Charts.ChartModel get_Model()
-Vizora.Charts.Wpf.ChartControl public Vizora.Charts.PointInfo get_SelectedPoint()
 Vizora.Charts.Wpf.ChartControl public Vizora.Charts.SliceInfo get_SelectedSlice()
 Vizora.Charts.Wpf.ChartControl public Void .ctor()
 Vizora.Charts.Wpf.ChartControl public Void ClearSelection()
 Vizora.Charts.Wpf.ChartControl public Void RefreshData()
 Vizora.Charts.Wpf.ChartControl public Void ReplayAnimation()
-Vizora.Charts.Wpf.ChartControl public Void add_SelectionChanged(System.EventHandler)
 Vizora.Charts.Wpf.ChartControl public Void add_ViewChanged(System.EventHandler)
-Vizora.Charts.Wpf.ChartControl public Void remove_SelectionChanged(System.EventHandler)
 Vizora.Charts.Wpf.ChartControl public Void remove_ViewChanged(System.EventHandler)
 Vizora.Charts.Wpf.ChartControl public Void set_AnimationEnabled(Boolean)
 Vizora.Charts.Wpf.ChartControl public Void set_DataSource(System.Object)
@@ -904,3 +933,6 @@ Vizora.Charts.Wpf.ChartControl public static System.Windows.DependencyProperty M
 Vizora.Charts.Wpf.ChartControl public static System.Windows.DependencyProperty SelectedPointProperty
 Vizora.Charts.Wpf.ChartControl public static System.Windows.DependencyProperty SelectedSliceProperty
 Vizora.Charts.Wpf.ChartControl public static System.Windows.DependencyProperty UpdateAnimationDurationProperty
+Vizora.Charts.Wpf.ChartControl public virtual Vizora.Charts.PointInfo get_SelectedPoint()
+Vizora.Charts.Wpf.ChartControl public virtual Void add_SelectionChanged(System.EventHandler)
+Vizora.Charts.Wpf.ChartControl public virtual Void remove_SelectionChanged(System.EventHandler)

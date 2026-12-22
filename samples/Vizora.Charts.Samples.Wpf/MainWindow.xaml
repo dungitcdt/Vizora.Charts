@@ -3,80 +3,157 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vc="clr-namespace:Vizora.Charts.Wpf;assembly=Vizora.Charts.Wpf"
     xmlns:host="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
-    Title="Vizora.Charts  /  WPF" Width="1196" Height="710" MinWidth="700" MinHeight="510"
-    Background="#F1F5FA" Foreground="#172D47" FontFamily="Segoe UI" FontSize="12"
-    SnapsToDevicePixels="True" UseLayoutRounding="True"
+    Title="Vizora.Charts  /  WPF" Width="1256" Height="770" MinWidth="900" MinHeight="555"
+    Background="#F1F5FA" Foreground="#182943" FontFamily="Segoe UI" FontSize="13"
+    SnapsToDevicePixels="True" UseLayoutRounding="True" PreviewKeyDown="Shortcut"
     WindowStartupLocation="CenterScreen">
-    <DockPanel Margin="22,18,22,12">
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Height="48" VerticalAlignment="Top">
-            <TextBlock FontWeight="Bold" FontSize="19" Width="136" Text="Vizora.Charts"/>
-            <ComboBox x:Name="Mode" Width="218" Height="30" VerticalAlignment="Top" Margin="0,3,11,0"
-                      VerticalContentAlignment="Center" SelectionChanged="ChangeMode"/>
-            <Button Width="106" Height="34" VerticalAlignment="Top" Background="#2E57C3"
-                    BorderThickness="0" Foreground="White" Content="Đổi dữ liệu" Click="UpdateData"/>
-            <CheckBox x:Name="Dark" Content="Tối" Margin="14,8,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}" Click="ToggleTheme"/>
-            <CheckBox x:Name="Animation" Content="Rê chuột" IsChecked="True" Margin="14,8,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Height="30" Margin="0,0,0,14">
-            <StackPanel.Resources>
-                <Style TargetType="Button">
-                    <Setter Property="Background" Value="White"/>
-                    <Setter Property="BorderBrush" Value="#BECCDE"/>
-                    <Setter Property="Padding" Value="6,2"/>
-                </Style>
-            </StackPanel.Resources>
-            <Button x:Name="Minus" Content="−" Width="44" Click="ZoomOut"/>
-            <TextBlock x:Name="ZoomLevel" Width="76" TextAlignment="Center" VerticalAlignment="Center"/>
-            <Button x:Name="Plus" Content="+" Width="44" Click="ZoomIn"/>
-            <Button x:Name="Reset" Content="Đặt lại" Width="85" Margin="12,0,10,0" Click="ResetView"/>
-            <Button Content="Bỏ chọn" Width="88" Click="ClearSelection"/>
-            <Button Content="Phát lại" Width="96" Margin="16,0,14,0" Click="Replay" IsEnabled="{Binding IsChecked, ElementName=Motion}"/>
-            <CheckBox x:Name="Motion" Content="Chuyển động" IsChecked="True" VerticalAlignment="Center"
-                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
-        </StackPanel>
-        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-            <WrapPanel.Resources>
-                <Style TargetType="CheckBox">
-                    <Setter Property="VerticalAlignment" Value="Center"/>
-                    <Setter Property="Margin" Value="0,0,14,8"/>
-                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                </Style>
-                <Style TargetType="ComboBox">
-                    <Setter Property="Margin" Value="0,0,10,8"/>
-                    <Setter Property="Padding" Value="6,4"/>
-                    <Setter Property="IsEnabled" Value="{Binding Chart.Legend.Visible}"/>
-                </Style>
-            </WrapPanel.Resources>
-            <CheckBox x:Name="Properties" Content="Thuộc tính" IsChecked="True"/>
-            <CheckBox Content="Chú thích" IsChecked="{Binding Chart.Legend.Visible}"/>
-            <ComboBox x:Name="LegendSide" AutomationProperties.Name="Vị trí" MinWidth="96"/>
-            <ComboBox x:Name="LegendFont" AutomationProperties.Name="Phông chữ" MinWidth="116"/>
-            <ComboBox x:Name="LegendSize" AutomationProperties.Name="Cỡ chữ" MinWidth="88"/>
-            <CheckBox Content="Đậm" IsChecked="{Binding Chart.Legend.Bold}" IsEnabled="{Binding Chart.Legend.Visible}"/>
-            <CheckBox Content="Nghiêng" IsChecked="{Binding Chart.Legend.Italic}" IsEnabled="{Binding Chart.Legend.Visible}"/>
-            <CheckBox Content="Mẫu riêng" IsChecked="{Binding Chart.Legend.Custom}" IsEnabled="{Binding Chart.Legend.Visible}"/>
-        </WrapPanel>
-        <StackPanel x:Name="PieOptions" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10"
-                    Visibility="Collapsed">
-            <CheckBox x:Name="Outside" Content="Nhãn ngoài" Click="ChangeLabels" Margin="0,0,14,0"
-                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
-            <CheckBox x:Name="Lines" Content="Đường nối" IsChecked="True" Click="ChangeLabels"
-                      IsEnabled="{Binding IsChecked, ElementName=Outside}"
-                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
-        </StackPanel>
-        <TextBlock DockPanel.Dock="Bottom" x:Name="Hint" Margin="0,12,0,8" Foreground="#536981" TextWrapping="Wrap"/>
-        <host:WindowsFormsHost x:Name="InspectorHost" DockPanel.Dock="Right" Margin="10,0,0,0" Width="284">
-            <host:WindowsFormsHost.Style>
-                <Style TargetType="host:WindowsFormsHost">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsChecked, ElementName=Properties}" Value="False">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </host:WindowsFormsHost.Style>
-        </host:WindowsFormsHost>
-        <vc:ChartControl x:Name="Plot" Model="{Binding Chart}" HoverAnimationEnabled="{Binding IsChecked, ElementName=Animation}"
-                         AnimationEnabled="{Binding IsChecked, ElementName=Motion}"/>
+    <Window.Resources>
+        <SolidColorBrush x:Key="PanelBrush" Color="White"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2956CD"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#182943"/>
+        <SolidColorBrush x:Key="SoftBrush" Color="#536984"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#EAF1FF"/>
+        <Style TargetType="CheckBox">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,6,16,6"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="#BCCBDE"/>
+            <Setter Property="Padding" Value="13,7"/>
+            <Setter Property="Margin" Value="0,3,8,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonFace" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                CornerRadius="5" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonFace" Property="BorderBrush" Value="#6092EE"/>
+                                <Setter TargetName="ButtonFace" Property="Opacity" Value=".8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonFace" Property="Opacity" Value=".55"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonFace" Property="Opacity" Value=".46"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ToolTab" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="Tools"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource SoftBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Tab" Padding="15,12" BorderThickness="0,0,0,3" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <BooleanToVisibilityConverter x:Key="VisibleIf"/>
+    </Window.Resources>
+    <DockPanel>
+        <host:WindowsFormsHost DockPanel.Dock="Left" x:Name="NavigatorHost" Width="272"/>
+        <DockPanel Margin="20,16,20,10">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="Dark" Content="Tối" Click="ToggleTheme"/>
+                    <Button Content="Thiết kế..." Click="DesignClicked"/>
+                    <Button Background="#2956CD" BorderBrush="#2956CD" Margin="0,3" Foreground="White"
+                            Content="Đổi dữ liệu" Click="UpdateData"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,10,0">
+                    <TextBlock x:Name="Route" TextWrapping="Wrap" Foreground="{DynamicResource SoftBrush}"/>
+                    <TextBlock x:Name="SampleTitle" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextBrush}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" x:Name="Hint" Margin="0,11,0,5"
+                       Foreground="{DynamicResource SoftBrush}" TextWrapping="Wrap"/>
+            <Border CornerRadius="9" Background="{DynamicResource PanelBrush}" Padding="8,2,8,7">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,4">
+                        <RadioButton x:Name="PreviewTab" Style="{StaticResource ToolTab}" Content="Xem trước" IsChecked="True"/>
+                        <RadioButton x:Name="Properties" Style="{StaticResource ToolTab}" Content="Thuộc tính"/>
+                        <RadioButton x:Name="LegendTab" Style="{StaticResource ToolTab}" Content="Chú thích"/>
+                        <RadioButton x:Name="EffectsTab" Style="{StaticResource ToolTab}" Content="Hiệu ứng"/>
+                    </StackPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="10,6"
+                               Visibility="{Binding IsChecked, ElementName=LegendTab, Converter={StaticResource VisibleIf}}">
+                        <WrapPanel.Resources>
+                            <Style TargetType="ComboBox">
+                                <Setter Property="Margin" Value="0,2,10,2"/>
+                                <Setter Property="Padding" Value="6,4"/>
+                                <Setter Property="IsEnabled" Value="{Binding Chart.Legend.Visible}"/>
+                            </Style>
+                        </WrapPanel.Resources>
+                        <CheckBox Content="Chú thích" IsChecked="{Binding Chart.Legend.Visible}"/>
+                        <ComboBox x:Name="LegendSide" AutomationProperties.Name="Vị trí" MinWidth="96"/>
+                        <ComboBox x:Name="LegendFont" AutomationProperties.Name="Phông chữ" MinWidth="116"/>
+                        <ComboBox x:Name="LegendSize" AutomationProperties.Name="Cỡ chữ" MinWidth="88"/>
+                        <CheckBox Content="Đậm" IsChecked="{Binding Chart.Legend.Bold}" IsEnabled="{Binding Chart.Legend.Visible}"/>
+                        <CheckBox Content="Nghiêng" IsChecked="{Binding Chart.Legend.Italic}" IsEnabled="{Binding Chart.Legend.Visible}"/>
+                        <CheckBox Content="Mẫu riêng" IsChecked="{Binding Chart.Legend.Custom}" IsEnabled="{Binding Chart.Legend.Visible}"/>
+                    </WrapPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="10,6"
+                               Visibility="{Binding IsChecked, ElementName=EffectsTab, Converter={StaticResource VisibleIf}}">
+                        <CheckBox x:Name="Motion" Content="Chuyển động" IsChecked="True"/>
+                        <CheckBox x:Name="Animation" Content="Rê chuột" IsChecked="True"/>
+                    </WrapPanel>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="8,6,0,0">
+                        <Button Content="Phát lại" Click="Replay" IsEnabled="{Binding IsChecked, ElementName=Motion}"/>
+                        <Button Content="Bỏ chọn" Click="ClearSelection"/>
+                        <Button x:Name="Minus" Content="−" AutomationProperties.Name="Thu nhỏ" Click="ZoomOut"/>
+                        <TextBlock x:Name="ZoomLevel" Margin="4,0,12,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SoftBrush}"/>
+                        <Button x:Name="Plus" Content="+" AutomationProperties.Name="Phóng to" Click="ZoomIn"/>
+                        <Button x:Name="Reset" Content="Đặt lại" Click="ResetView"/>
+                        <Button x:Name="SvgButton" Content="Xuất SVG" Click="SaveSvg" Visibility="Collapsed"/>
+                        <Button x:Name="PdfButton" Content="Xuất PDF" Click="SavePdf" Visibility="Collapsed"/>
+                        <StackPanel x:Name="PieOptions" Orientation="Horizontal" Visibility="Collapsed">
+                            <CheckBox x:Name="Outside" Content="Nhãn ngoài" Click="ChangeLabels"/>
+                            <CheckBox x:Name="Lines" Content="Đường nối" IsChecked="True" Click="ChangeLabels"
+                                      IsEnabled="{Binding IsChecked, ElementName=Outside}"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <host:WindowsFormsHost x:Name="RangeHost" DockPanel.Dock="Bottom" Height="42" Visibility="Collapsed"/>
+                    <host:WindowsFormsHost x:Name="InspectorHost" DockPanel.Dock="Right" Margin="10,0,0,0" Width="282"
+                        Visibility="{Binding IsChecked, ElementName=Properties, Converter={StaticResource VisibleIf}}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition x:Name="DetailColumn" Width="0"/>
+                        </Grid.ColumnDefinitions>
+                        <vc:ChartControl x:Name="Detail" Grid.Column="1" Visibility="Collapsed"
+                            AnimationEnabled="{Binding IsChecked, ElementName=Motion}"
+                            HoverAnimationEnabled="{Binding IsChecked, ElementName=Animation}"/>
+                        <vc:ChartControl x:Name="Plot" Model="{Binding Chart}" HoverAnimationEnabled="{Binding IsChecked, ElementName=Animation}"
+                                     AnimationEnabled="{Binding IsChecked, ElementName=Motion}"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </DockPanel>
     </DockPanel>
 </Window>

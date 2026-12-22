@@ -43,7 +43,7 @@ internal static class PivotTable
 
     internal static ChartPoint[] Build(SeriesBase series, object[] rows, BindingReader reader)
     {
-        if (!Supports(series) || series.PointSelector != null || series is ColumnSeries { LowMember.Length: > 0 })
+        if (!Supports(series) || series.PointSelector != null || series is IRangeSeries { LowMember.Length: > 0 })
         {
             throw new FormatException("Pivot cần chuỗi có một trường giá trị, không dùng LowMember hoặc PointSelector.");
         }

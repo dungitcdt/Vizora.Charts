@@ -9,7 +9,7 @@ using System.Windows.Media;
 
 namespace Vizora.Charts.Wpf;
 
-public partial class ChartControl : FrameworkElement
+public partial class ChartControl : FrameworkElement, IChartSelectionSource
 {
     private static DependencyProperty InheritFont(DependencyProperty property)
         => property.AddOwner(typeof(ChartControl), new FrameworkPropertyMetadata(

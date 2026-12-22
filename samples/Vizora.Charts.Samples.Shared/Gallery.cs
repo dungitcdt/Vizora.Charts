@@ -46,6 +46,7 @@ public static partial class Gallery
     public static bool SupportsZoom(int mode) => mode is CandleMode or WaterfallMode or OhlcMode
         or RangeBarMode or RangeColumnMode or DataSourceMode or PivotMode or GroupedColumnsMode
         or LabelsMode or ExploreMode or GuidesMode or DrillMode
+        or RangeAreaMode or HistogramMode or ParetoMode or BulletMode or LinkedMode or SelectorMode or ExportMode
         or >= SplineMode and <= StyledBarMode ||
         mode < FirstCircularMode ||
         (mode >= FirstInteractiveMode && mode < RadarMode);
@@ -82,11 +83,20 @@ public static partial class Gallery
         "Pie · tách lát", "Doughnut · 180°", "OHLC · thanh giá", "Radar · lưới tròn",
         "Range Bar · lương", "Range Column · nhiệt độ", "DataSource · bảng dữ liệu",
         "Pivot · doanh thu vùng", "Column · 4 chuỗi, Y trái",
-        "Nhãn · tô màu theo số", "Tooltip · đường dóng", "Trục Y · chỉ tiêu", "Drilldown · doanh thu"
+        "Nhãn · tô màu theo số", "Tooltip · đường dóng", "Trục Y · chỉ tiêu", "Drilldown · doanh thu",
+        "Range Area · nhiệt độ", "Histogram · phân bố", "Pareto · nguyên nhân",
+        "Bullet · mục tiêu", "Xuất SVG và PDF", "Biểu đồ liên kết", "Chọn khoảng thời gian"
     };
     public const string Hint = "Di chuột lên dải, điểm hoặc cột để xem giá trị. Chọn Đổi dữ liệu để cập nhật biểu đồ.";
     public static string GetHint(int mode) => mode switch
     {
+        RangeAreaMode => "Rê chuột trên dải để xem nhiệt độ thấp nhất và cao nhất từng ngày.",
+        HistogramMode => "Các cột đếm số đơn hàng theo khoảng thời gian xử lý. Khoảng cuối bao gồm cận trên.",
+        ParetoMode => "Cột thể hiện số lỗi giảm dần. Đường tích lũy dùng trục phần trăm bên phải.",
+        BulletMode => "Vạch đậm là chỉ tiêu. Chọn Thuộc tính để chỉnh BulletTarget.",
+        ExportMode => "Bấm chuột phải vào biểu đồ và chọn Xuất SVG hoặc Xuất PDF.",
+        LinkedMode => "Chọn một cột để xem doanh thu từng kênh. Bỏ chọn để xem tổng hợp.",
+        SelectorMode => "Kéo hai thanh để chọn tháng bắt đầu và kết thúc. Chọn Toàn bộ để khôi phục.",
         LabelsMode => "Khoản lỗ màu đỏ, lãi màu xanh. Mở DataLabel trong bảng thuộc tính để chỉnh nhãn.",
         ExploreMode => "Bấm chú thích để ẩn hoặc hiện chuỗi. Rê chuột để so sánh ba kênh theo tháng.",
         GuidesMode => "Đường đứt là kế hoạch, dải xanh là vùng mục tiêu. Mở Thiết kế để đổi giới hạn và mốc.",
@@ -188,6 +198,11 @@ public static partial class Gallery
             chart.RadarMaximum = null;
 
             ResetReport(chart);
+            if (mode >= RangeAreaMode && mode <= SelectorMode)
+            {
+                Analysis(chart, mode, revision);
+                return;
+            }
             if (mode is LabelsMode or ExploreMode or GuidesMode or DrillMode)
             {
                 Report(chart, mode, revision);

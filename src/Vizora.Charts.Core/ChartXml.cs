@@ -246,9 +246,9 @@ public static class ChartXml
                 }
             }
 
-            if (series is not ColumnSeries { Stacking: StackMode.None } && series.Items.Any(p => p.IsRange))
+            if (series is not IRangeSeries { Stacking: StackMode.None } && series.Items.Any(p => p.IsRange))
             {
-                throw new FormatException("Dữ liệu khoảng cần Column hoặc Bar không xếp chồng.");
+                throw new FormatException("Dữ liệu khoảng cần Area, Column hoặc Bar không xếp chồng.");
             }
             result.Series.Add(series);
         }

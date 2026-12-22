@@ -199,7 +199,13 @@ public enum RangeLabelMode
     Span
 }
 
-public class ColumnSeries : SeriesBase
+public interface IRangeSeries
+{
+    string LowMember { get; set; }
+    StackMode Stacking { get; }
+}
+
+public class ColumnSeries : SeriesBase, IRangeSeries
 {
     private string lowMember = "";
 
@@ -222,6 +228,16 @@ public class ColumnSeries : SeriesBase
     }
 
     private double cornerRadius;
+    private bool fillCategoryBand;
+
+    [System.ComponentModel.Category("Cột và thanh")]
+    [System.ComponentModel.Description("Dùng toàn bộ bề rộng nhóm khi chỉ có một vị trí cột.")]
+    public bool FillCategoryBand
+    {
+        get => fillCategoryBand;
+        set => Set(ref fillCategoryBand, value);
+    }
+
     private double widthRatio = .88;
     private int? borderColor;
     private double borderWidth;
@@ -410,4 +426,38 @@ public class ColumnSeries : SeriesBase
 public class BarSeries : ColumnSeries
 {
     public override bool IsHorizontal => true;
+
+    private double? bulletTarget;
+
+    [System.ComponentModel.Category("Bullet")]
+    [System.ComponentModel.Description("Mốc mục tiêu của thanh. Để trống để ẩn.")]
+    public double? BulletTarget
+    {
+        get => bulletTarget;
+        set
+        {
+            if (value is double target && (double.IsNaN(target) || double.IsInfinity(target)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+            Set(ref bulletTarget, value);
+        }
+    }
+
+    public override void Draw(SeriesContext context)
+    {
+        base.Draw(context);
+        if (BulletTarget is not double target || Stacking != StackMode.None)
+        {
+            return;
+        }
+
+        var x = context.Y(target);
+        var half = context.SlotWidth * Math.Min(.46, WidthRatio * .75);
+        foreach (var segment in context.Bars)
+        {
+            var y = context.X(segment.Point) + context.Offset;
+            context.Canvas.Line(x, y - half, x, y + half, context.Theme.Foreground, 3);
+        }
+    }
 }

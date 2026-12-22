@@ -335,6 +335,11 @@ internal static partial class Program
     {
         try
         {
+            if (args.Contains("--vector-preview"))
+            {
+                VectorPreview();
+                return 0;
+            }
             if (args.Contains("--benchmark")) { Benchmark(); return 0; }
             if (args.Contains("--api")) { PublicApi(args); return 0; }
             if (args.Contains("--dpi")) { TestDpi(); return 0; }
@@ -353,6 +358,7 @@ internal static partial class Program
             TestXAxisLabelLength();
             TestSeriesLabelStyle();
             TestReports();
+            TestAnalysis();
             TestYAxisMinimum();
             TestYAxisMaximum();
             TestBinding();
@@ -497,15 +503,17 @@ internal static partial class Program
             Check(changes == before + 1 && chart.Series[0].Items[0].Y != original, "update existing model");
             using var demo = new Samples.WinForms.DemoForm();
             var window = new Samples.Wpf.MainWindow();
-            Check(Descendants(demo).OfType<WinForms.ChartControl>().Single().Model?.Series.First() is ColumnSeries &&
+            Check(Descendants(demo).OfType<WinForms.ChartControl>().Single(c => c.Name == "Plot").Model?.Series.First() is ColumnSeries &&
                 window.Chart.Series.Last() is LineSeries, "both demos open with column and line");
-            var selector = Descendants(demo).OfType<Forms.ComboBox>().Single(c => c.Name == "Mode");
-            var wpfSelector = (System.Windows.Controls.ComboBox)window.FindName("Mode");
+            var selector = demo.Navigator;
+            var wpfSelector = window.Navigator;
+            Check(SampleNavigator.Catalog.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, Gallery.Modes.Length)),
+                "Every sample has one catalog entry");
             foreach (var index in Enumerable.Range(0, Gallery.Modes.Length))
             {
                 selector.SelectedIndex = index;
                 wpfSelector.SelectedIndex = index;
-                var formsModel = Descendants(demo).OfType<WinForms.ChartControl>().Single().Model!;
+                var formsModel = Descendants(demo).OfType<WinForms.ChartControl>().Single(c => c.Name == "Plot").Model!;
                 if (index == Gallery.StackedAreaMode)
                 {
                     var inspector = Descendants(demo).OfType<SeriesInspector>().Single();

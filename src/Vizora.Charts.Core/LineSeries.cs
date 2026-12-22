@@ -121,13 +121,18 @@ public class LineSeries : SeriesBase
                 continue;
             }
 
-            var step = stacked ? context.Bars[index++] : new BarSegment(point, 0, value);
+            var step = stacked ? context.Bars[index++] : new BarSegment(point, point.Low ?? 0, value);
             var x = context.X(point);
             var y = context.Y(step.End);
             string? label = null;
             if (area != null)
             {
                 label = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   {context.FormatValue(value)}";
+                if (point.IsRange)
+                {
+                    label = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   " +
+                        $"{context.FormatValue(point.Low!.Value)} – {context.FormatValue(value)}";
+                }
                 if (area.Stacking == StackMode.Percent)
                 {
                     label += $" ({step.End - step.Start:0.##}%)";

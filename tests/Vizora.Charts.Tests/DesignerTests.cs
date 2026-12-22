@@ -80,7 +80,7 @@ internal static partial class Program
         Forms.Application.SetUnhandledExceptionMode(Forms.UnhandledExceptionMode.ThrowException);
         using var form = new Samples.WinForms.DemoForm { ShowInTaskbar = false, Opacity = 0 };
         form.Show();
-        var chart = Descendants(form).OfType<WinForms.ChartControl>().Single();
+        var chart = Descendants(form).OfType<WinForms.ChartControl>().Single(c => c.Name == "Plot");
         var item = chart.ContextMenuStrip.Items[0];
         Check(item.Text == "Thiết kế...", "WinForms context menu");
         var title = chart.Model!.Title;

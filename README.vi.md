@@ -1,10 +1,40 @@
-# Vizora.Charts 1.21.0
+# Vizora.Charts 1.22.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
 Thư viện biểu đồ Cartesian, Radar, Pie, Doughnut và Gauge cho WinForms và WPF trên .NET Framework 4.8. Hai nền tảng dùng chung Core, không cần package đồ họa ngoài.
 
 ![Hiệu ứng hiển thị và đổi dữ liệu của Vizora.Charts](Motion.gif)
+
+## Phân tích và xuất biểu đồ (1.22)
+
+Trong tab **Biểu đồ**, tìm **Range Area** ở nhóm Vùng, **Histogram** ở Cột, **Pareto** ở Kết hợp và **Bullet** ở Thanh. Các mẫu dùng biểu đồ riêng. Range Area nhận `ChartPoint.Range` hoặc cặp trường `LowMember` và `YMember` khi không xếp chồng. Histogram chia khoảng đều và tính giá trị lớn nhất vào khoảng cuối. Pareto cộng gộp nhóm trùng tên trước khi sắp xếp. Bullet dùng một mục tiêu cho mỗi chuỗi thanh không xếp chồng. Có thể thêm `StripLines` để tô các vùng đánh giá.
+
+```csharp
+var area = new AreaSeries
+{
+    Items = new[] { ChartPoint.Range("Mon", 18, 26), ChartPoint.Range("Tue", 21, 28) }
+};
+var histogram = ChartAnalysis.Histogram(new[] { 1d, 2, 2, 3, 4, 5 }, bins: 4);
+var bullet = new BarSeries
+{
+    BulletTarget = 100, WidthRatio = .4,
+    Items = new[] { new ChartPoint("North", 95), new ChartPoint("South", 106) }
+};
+
+var chart = new ChartModel();
+var pareto = ChartAnalysis.Pareto(new[] { new ChartPoint("A", 20), new ChartPoint("B", 80) });
+chart.Series.Add(pareto.Bars);
+chart.Series.Add(pareto.Cumulative);
+chart.AxisY2.Minimum = 0;
+chart.AxisY2.Maximum = 100;
+System.IO.File.WriteAllText("report.svg", ChartExport.Svg(chart));
+System.IO.File.WriteAllBytes("report.pdf", ChartExport.Pdf(chart));
+```
+
+Trong **Tính năng → Tương tác**, chọn **Biểu đồ liên kết** rồi bấm một cột quý, hoặc chọn **Chọn khoảng thời gian** và kéo hai thanh trượt. Giữ `ChartLink` khi cửa sổ mở và gọi `Dispose()` khi đóng. Hàm cập nhật nhận model chi tiết và điểm được chọn hoặc null khi bỏ chọn. `ChartRangeSelector.Select(start, end)` dùng chỉ số từ 0, bao gồm cả hai đầu, dành cho các chuỗi Items có cùng khóa X theo thứ tự và không gắn DataSource. Gọi `Reset()` để khôi phục và tạo lại selector sau khi thay dữ liệu.
+
+Bấm chuột phải vào biểu đồ chính để xuất model hiện tại, mặc định 1200 × 720 DIP. SVG và PDF chuyển chữ thành đường nét vector nên giữ hình dáng chữ nhưng không tìm kiếm được văn bản. Tệp không bao gồm mức zoom, trạng thái rê chuột hoặc biểu đồ chi tiết bên cạnh. Chạy chương trình kiểm thử với `--vector-preview` để xuất cả 64 cặp tệp vào `artifacts/vector`.
 
 ## Thiết kế biểu đồ khi chạy
 
@@ -33,7 +63,7 @@ XML lưu cấu hình của model và có thể kèm dữ liệu. Mã vẽ tùy c
 
 ## Báo cáo và tương tác
 
-Bốn mẫu cuối trong cả hai demo gồm **Nhãn · tô màu theo số**, **Tooltip · đường dóng**, **Trục Y · chỉ tiêu** và **Drilldown · doanh thu**.
+Trong tab **Tính năng**, chọn một trong các mẫu **Nhãn · tô màu theo số**, **Tooltip · đường dóng**, **Trục Y · chỉ tiêu** và **Drilldown · doanh thu**.
 
 ```csharp
 var model = new ChartModel { SharedTooltip = true, Crosshair = true, ShowDataTable = true };
@@ -207,10 +237,10 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.21.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.22.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.21.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.22.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -227,7 +257,9 @@ dotnet build Vizora.Charts.sln -c Release
 
 Hai demo dùng chung Gallery.cs và cùng dữ liệu giả lập. Chọn chế độ ở đầu cửa sổ. Di chuột lên điểm hoặc cột, thay đổi kích thước và thử Đổi dữ liệu. Số lần bấm giống nhau cho cùng bộ số trên hai ứng dụng. Mẫu Line theo ngày để trống ngày 06/01 nhằm kiểm tra việc ngắt đường.
 
-Hai demo có 57 chế độ. Mặc định mở **Column + Line**. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
+Cả hai demo mở sẵn **Column + Line**. Cây danh mục bên trái chia 64 mẫu thành hai tab. **Biểu đồ** có 53 mẫu theo loại biểu đồ. **Tính năng** có 11 mẫu về nguồn dữ liệu, định dạng, tương tác và hiệu năng. Nhấn **Ctrl+F** để tìm trên cả hai tab, có thể gõ không dấu. Nhấn **Enter** để mở kết quả đầu tiên hoặc **Esc** để xóa từ khóa.
+
+Chọn **Xem trước** để xem biểu đồ toàn chiều rộng, **Thuộc tính** để chỉnh series, **Chú thích** để chỉnh legend hoặc **Hiệu ứng** để chỉnh chuyển động. Chọn **Line · 100.000 điểm** để thử dữ liệu lớn. Bấm vào biểu đồ để đặt tiêu điểm bàn phím. Nút Tối đổi bảng màu mà vẫn giữ mức zoom và lựa chọn.
 
 ### Hiệu ứng hiển thị và cập nhật dữ liệu
 
@@ -797,7 +829,7 @@ chartControl.Model = forecast;
 
 Chạy sau khi build Release, trên Windows có môi trường desktop. Kiểm thử trả mã 1 khi lỗi, ghi lại WinForms.png, Wpf.png, RangeBand-*.png, Cartesian-*.png và Circular-*.png trong thư mục hiện hành. Ảnh dùng cùng kích thước logic, số pixel có thể khác theo DPI.
 
-Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 57 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
+Dùng --motion-hosts để kiểm tra hai cửa sổ demo trong suốt trên desktop. Dùng --motion-preview để xuất khung hình PNG vào artifacts/motion. Mẫu tương tác ghi Interactive-*.png. Chạy thêm với --dpi để kiểm tra ảnh kết xuất 64 chế độ tại bốn mức DPI và hai culture. Dùng --benchmark để đo Line. Mỗi lần chạy đo một lượt sau khi làm nóng, không phải thời gian cam kết. File artifacts/benchmark.csv do release.ps1 tạo dùng dấu chấm thập phân.
 
 Với chuỗi Line dày hơn bốn điểm trên một DIP chiều rộng vùng vẽ, Core giữ điểm đầu, cuối, thấp nhất và cao nhất của từng nhóm cùng cột hiển thị theo thứ tự dữ liệu. Điểm null ngắt đường. Tooltip và bàn phím làm việc trên điểm gốc được giữ. Zoom để xem chi tiết hơn. Phần tô Area vẫn dùng đầy đủ đỉnh. Bản này hỗ trợ một vùng vẽ cho biểu đồ tròn hoặc Cartesian, một trục X và tối đa hai trục Y.
 

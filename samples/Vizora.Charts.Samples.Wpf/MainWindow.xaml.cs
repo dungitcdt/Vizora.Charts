@@ -8,6 +8,10 @@ namespace Vizora.Charts.Samples.Wpf;
 public partial class MainWindow : Window
 {
     private int revision;
+    private readonly RangePanel range = new();
+    private readonly ChartModel detail = new();
+    private ChartLink? link;
+    public SampleNavigator Navigator { get; } = new("WPF");
     private readonly SeriesInspector inspector = new();
     public ChartModel Chart { get; } = new() { Legend = new DemoLegend() };
     [STAThread]
@@ -15,8 +19,17 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        RangeHost.Child = range;
+        Detail.Model = detail;
         InspectorHost.Child = inspector;
-        Closed += (_, _) => InspectorHost.Dispose();
+        NavigatorHost.Child = Navigator;
+        Closed += (_, _) =>
+        {
+            link?.Dispose();
+            RangeHost.Dispose();
+            NavigatorHost.Dispose();
+            InspectorHost.Dispose();
+        };
         LegendSide.ItemsSource = DemoLegend.Positions;
         LegendSide.SelectedIndex = 0;
         LegendSide.SelectionChanged += (_, _) => Chart.Legend.Position = (LegendPosition)LegendSide.SelectedIndex;
@@ -38,19 +51,38 @@ public partial class MainWindow : Window
         design.Click += (_, _) => OpenDesigner();
         Plot.ContextMenu = new ContextMenu();
         Plot.ContextMenu.Items.Add(design);
-        Mode.ItemsSource = Gallery.Modes;
+        var svg = new MenuItem { Header = "Xuất SVG..." };
+        var pdf = new MenuItem { Header = "Xuất PDF..." };
+        svg.Click += SaveSvg;
+        pdf.Click += SavePdf;
+        Plot.ContextMenu.Items.Add(svg);
+        Plot.ContextMenu.Items.Add(pdf);
+        Navigator.SampleChanged += (_, _) => ChangeMode();
         Chart.DrillThrough += info =>
         {
-            if (Mode.SelectedIndex == Gallery.DrillMode)
+            if (Navigator.SelectedIndex == Gallery.DrillMode)
             {
                 System.Windows.MessageBox.Show(this, Gallery.Detail(info), "Chi tiết doanh thu mẫu");
             }
         };
-        Plot.SelectionChanged += (_, _) => Hint.Text = Plot.SelectedPoint?.Tooltip ?? Plot.SelectedSlice?.Tooltip ?? Gallery.GetHint(Mode.SelectedIndex);
+        Plot.SelectionChanged += (_, _) => Hint.Text = Plot.SelectedPoint?.Tooltip ?? Plot.SelectedSlice?.Tooltip ?? Gallery.GetHint(Navigator.SelectedIndex);
         Plot.ViewChanged += (_, _) => RefreshZoom();
-        Mode.SelectedIndex = Gallery.DefaultMode;
+        Navigator.SelectedIndex = Gallery.DefaultMode;
         Loaded += (_, _) => Plot.Focus();
+        ContentRendered += (_, _) => Navigator.RevealSelection();
     }
+    private void DesignClicked(object sender, RoutedEventArgs e) => OpenDesigner();
+
+    private void Shortcut(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.F &&
+            System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+        {
+            Navigator.FindSample();
+            e.Handled = true;
+        }
+    }
+
     private void OpenDesigner()
     {
         if (Plot.ShowDesigner() == null)
@@ -76,41 +108,106 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ChangeMode(object sender, SelectionChangedEventArgs e)
+    private void SaveSvg(object sender, RoutedEventArgs e) => ExportDialog.Save(Chart, false);
+    private void SavePdf(object sender, RoutedEventArgs e) => ExportDialog.Save(Chart, true);
+
+    private void RefreshAnalysis()
     {
-        Hint.Text = Gallery.GetHint(Mode.SelectedIndex);
-        Gallery.Update(Chart, Mode.SelectedIndex, revision);
+        link?.Dispose();
+        link = null;
+        var mode = Navigator.SelectedIndex;
+        var linked = mode == Gallery.LinkedMode;
+        Detail.Visibility = linked ? Visibility.Visible : Visibility.Collapsed;
+        DetailColumn.Width = linked ? new GridLength(0.82, GridUnitType.Star) : new GridLength(0);
+        if (linked)
+        {
+            link = new ChartLink(Plot, detail, (target, point) => Gallery.Detail(Chart, target, point));
+        }
+        RangeHost.Visibility = mode == Gallery.SelectorMode ? Visibility.Visible : Visibility.Collapsed;
+        range.Bind(mode == Gallery.SelectorMode ? Chart : null);
+        SvgButton.Visibility = PdfButton.Visibility = mode == Gallery.ExportMode ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ChangeMode()
+    {
+        Route.Text = Navigator.SectionTitle + "   /   " + Navigator.GroupTitle;
+        SampleTitle.Text = Gallery.Modes[Navigator.SelectedIndex];
+        if (Navigator.SelectedIndex is Gallery.DataSourceMode or Gallery.PivotMode)
+        {
+            Properties.IsChecked = true;
+        }
+        else
+        {
+            PreviewTab.IsChecked = true;
+        }
+        Hint.Text = Gallery.GetHint(Navigator.SelectedIndex);
+        link?.Dispose();
+        Gallery.Update(Chart, Navigator.SelectedIndex, revision);
+        RefreshAnalysis();
         inspector.Bind(Chart);
         RefreshLabels();
         Plot.ReplayAnimation();
         RefreshZoom();
     }
-    private void Replay(object sender, RoutedEventArgs e) { Plot.ReplayAnimation(); Plot.Focus(); }
+    private void Replay(object sender, RoutedEventArgs e)
+    {
+        Plot.ReplayAnimation();
+        Plot.Focus();
+    }
+
     private void RefreshZoom()
     {
-        var axes = Gallery.SupportsZoom(Mode.SelectedIndex);
+        var axes = Gallery.SupportsZoom(Navigator.SelectedIndex);
         ZoomLevel.Text = axes ? $"{Plot.ZoomFactor * 100:0}%" : "—";
         Minus.IsEnabled = Reset.IsEnabled = axes && Plot.ZoomFactor > 1;
         Plus.IsEnabled = axes && Plot.ZoomFactor < 32;
     }
-    private void ZoomIn(object sender, RoutedEventArgs e) { Plot.Zoom(1.25); Plot.Focus(); }
-    private void ZoomOut(object sender, RoutedEventArgs e) { Plot.Zoom(.8); Plot.Focus(); }
-    private void ResetView(object sender, RoutedEventArgs e) { Plot.ResetView(); Plot.Focus(); }
-    private void ClearSelection(object sender, RoutedEventArgs e) { Plot.ClearSelection(); Plot.Focus(); }
+    private void ZoomIn(object sender, RoutedEventArgs e)
+    {
+        Plot.Zoom(1.25);
+        Plot.Focus();
+    }
+
+    private void ZoomOut(object sender, RoutedEventArgs e)
+    {
+        Plot.Zoom(.8);
+        Plot.Focus();
+    }
+
+    private void ResetView(object sender, RoutedEventArgs e)
+    {
+        Plot.ResetView();
+        Plot.Focus();
+    }
+
+    private void ClearSelection(object sender, RoutedEventArgs e)
+    {
+        Plot.ClearSelection();
+        Plot.Focus();
+    }
+
     private void ToggleTheme(object sender, RoutedEventArgs e) => RefreshTheme();
 
     private void RefreshTheme()
     {
         var dark = Dark.IsChecked == true;
-        Chart.Theme = dark ? ChartTheme.Dark : ChartTheme.Light;
+        range.BackColor = dark ? System.Drawing.Color.FromArgb(20, 32, 51) : System.Drawing.Color.White;
+        range.ForeColor = dark ? System.Drawing.Color.White : System.Drawing.Color.FromArgb(23, 45, 71);
+        detail.Theme = Chart.Theme = dark ? ChartTheme.Dark : ChartTheme.Light;
         Background = new SolidColorBrush(dark ? Color.FromRgb(11, 20, 35) : Color.FromRgb(241, 245, 250));
         Foreground = dark ? Brushes.WhiteSmoke : new SolidColorBrush(Color.FromRgb(23, 45, 71));
-        Hint.Foreground = dark ? Brushes.LightSteelBlue : new SolidColorBrush(Color.FromRgb(83, 105, 129));
+        Resources["PanelBrush"] = dark ? new SolidColorBrush(Color.FromRgb(20, 32, 51)) : Brushes.White;
+        Resources["TextBrush"] = Foreground;
+        Resources["AccentBrush"] = dark ? Brushes.LightSkyBlue : new SolidColorBrush(Color.FromRgb(41, 86, 205));
+        Resources["HoverBrush"] = dark ? new SolidColorBrush(Color.FromRgb(38, 55, 79)) : new SolidColorBrush(Color.FromRgb(234, 241, 255));
+        Resources["SoftBrush"] = dark ? Brushes.LightSteelBlue : new SolidColorBrush(Color.FromRgb(83, 105, 132));
+        inspector.SetDark(dark);
         Plot.Focus();
     }
     private void UpdateData(object sender, RoutedEventArgs e)
     {
-        Gallery.UpdateData(Chart, Mode.SelectedIndex, ++revision);
+        Gallery.UpdateData(Chart, Navigator.SelectedIndex, ++revision);
+        RefreshAnalysis();
         RefreshLabels();
     }
 

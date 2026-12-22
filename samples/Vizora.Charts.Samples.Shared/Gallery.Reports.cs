@@ -22,6 +22,8 @@ public static partial class Gallery
         chart.AxisX.AutoRotate = false;
         chart.AxisY.Title = "";
         chart.AxisY2.Title = "";
+        chart.AxisY2.Minimum = null;
+        chart.AxisY2.Maximum = null;
         chart.AxisY.Minimum = null;
         chart.AxisY.Maximum = null;
         chart.AxisY.Interval = null;

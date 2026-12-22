@@ -82,6 +82,10 @@ internal sealed class ValueScale
             }
             else if (s is ColumnSeries column)
             {
+                if (column is BarSeries { BulletTarget: double bullet, Stacking: StackMode.None })
+                {
+                    Include(bullet);
+                }
                 percent |= column.Stacking == StackMode.Percent;
                 foreach (var bar in bars.Segments[i])
                 {
@@ -92,7 +96,13 @@ internal sealed class ValueScale
             else
                 foreach (var p in s.Items)
                     if (p.Y.HasValue && (!s.UsesPointSize || p.Size > 0))
+                    {
+                        if (s is AreaSeries && p.IsRange)
+                        {
+                            Include(p.Low!.Value);
+                        }
                         Include(p.Y.Value);
+                    }
         }
 
         if (min > max)

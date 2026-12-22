@@ -81,6 +81,12 @@ internal static partial class Program
                 x = column.Bounds.X + column.Bounds.Width / 2;
                 y = column.Bounds.Y + column.Bounds.Height / 2;
             }
+            else if (mode == Gallery.BulletMode)
+            {
+                var bar = source.Shapes.First(s => s.Bounds.Width > 30 && s.Bounds.Height < 60);
+                x = bar.Bounds.X + bar.Bounds.Width / 2;
+                y = bar.Bounds.Y + bar.Bounds.Height / 2;
+            }
             else if (mode == 24)
             {
                 for (var row = 84; row < 380; row++)

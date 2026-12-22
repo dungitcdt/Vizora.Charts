@@ -36,7 +36,7 @@ internal sealed class BindingReader
             ? (Field(row, series.YMember) == null ? (double?)null : 1d)
             : Number(row, series.YMember);
         var low = default(double?);
-        if (series is ColumnSeries column && column.LowMember.Length > 0)
+        if (series is IRangeSeries column && column.LowMember.Length > 0)
         {
             low = Number(row, column.LowMember);
             if (!low.HasValue)

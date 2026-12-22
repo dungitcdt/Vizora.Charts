@@ -6,6 +6,7 @@
     <InternalsVisibleTo Include="Vizora.Charts.WinForms" />
     <InternalsVisibleTo Include="Vizora.Charts.Wpf" />
     <InternalsVisibleTo Include="Vizora.Charts.Tests" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
 </Project>

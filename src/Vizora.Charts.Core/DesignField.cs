@@ -160,7 +160,7 @@ internal sealed partial class DesignField
             yield return Toggle("PivotMissingAsZero", "Ô trống bằng 0", () => series.PivotMissingAsZero,
                 v => series.PivotMissingAsZero = v);
         }
-        if (series is ColumnSeries range)
+        if (series is IRangeSeries range)
         {
             yield return new DesignField("LowMember", "Trường cận dưới", () => range.LowMember, v => range.LowMember = v);
         }
@@ -249,10 +249,16 @@ internal sealed partial class DesignField
             yield return Choice("Axis", "Trục Y", () => series.Axis, v => series.Axis = v, "Chính", "Phụ", "Y3", "Y4");
         }
 
+        if (series is BarSeries bar)
+        {
+            yield return Optional("BulletTarget", "Mục tiêu Bullet", () => bar.BulletTarget, v => bar.BulletTarget = v);
+        }
         if (series is ColumnSeries column)
         {
             yield return Choice("RangeLabels", "Nhãn khoảng", () => column.RangeLabels, v => column.RangeLabels = v,
                 "Ẩn", "Hai đầu", "Độ chênh");
+            yield return Toggle("FillCategoryBand", "Lấp đầy nhóm", () => column.FillCategoryBand,
+                v => column.FillCategoryBand = v);
             yield return Number("WidthRatio", "Độ rộng (0–1)", () => column.WidthRatio, v => column.WidthRatio = v);
             yield return Number("CornerRadius", "Bo góc", () => column.CornerRadius, v => column.CornerRadius = v);
             yield return Color("BorderColor", "Màu viền", () => column.BorderColor, v => column.BorderColor = v);

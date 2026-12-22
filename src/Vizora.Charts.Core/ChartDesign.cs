@@ -139,7 +139,7 @@ internal sealed class ChartDesign
                 fields.RemoveAll(f => f.Key is "XMember" or "YMember" or "LowMember"
                     or "PivotMember" or "PivotAggregation" or "PivotMissingAsZero");
             }
-            if (series is ColumnSeries)
+            if (series is IRangeSeries)
             {
                 if (series.Items.Any(p => p.IsRange))
                 {
