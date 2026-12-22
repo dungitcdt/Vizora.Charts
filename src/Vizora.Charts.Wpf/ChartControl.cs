@@ -76,10 +76,37 @@ public partial class ChartControl : FrameworkElement, IChartSelectionSource
                 {
                     model.DataSource = control.DataSource;
                 }
+                if (model != null && control.pendingSnapping.HasValue)
+                {
+                    model.PixelSnapping = control.pendingSnapping.Value;
+                    control.pendingSnapping = null;
+                }
                 control.Observe(model);
             }));
 
     private readonly ChartRenderer renderer = new();
+    private PixelSnappingMode? pendingSnapping;
+
+    [System.ComponentModel.DefaultValue(PixelSnappingMode.Auto)]
+    public PixelSnappingMode PixelSnapping
+    {
+        get => Model?.PixelSnapping ?? pendingSnapping ?? PixelSnappingMode.Auto;
+        set
+        {
+            if (value is < PixelSnappingMode.None or > PixelSnappingMode.Always)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+            if (Model != null)
+            {
+                Model.PixelSnapping = value;
+            }
+            else
+            {
+                pendingSnapping = value;
+            }
+        }
+    }
     private ChartModel? observed;
 
     private static readonly DependencyPropertyKey SelectedSliceKey = DependencyProperty.RegisterReadOnly(
@@ -221,7 +248,7 @@ public partial class ChartControl : FrameworkElement, IChartSelectionSource
     }
 }
 
-internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
+internal sealed class WpfCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
 {
     public void PushClip(double x, double y, double width, double height)
         => dc.PushClip(new RectangleGeometry(new Rect(x, y, width, height)));
@@ -230,10 +257,37 @@ internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
     private readonly DrawingContext dc;
     private readonly double dpi;
 
+    public PixelSnapper Pixels { get; }
+
+    private static PixelSnapper DeviceGrid(ChartControl? chart, double dpi)
+    {
+        if (chart == null)
+        {
+            return new PixelSnapper(dpi, dpi);
+        }
+        var scale = VisualTreeHelper.GetDpi(chart);
+        if (PresentationSource.FromVisual(chart)?.RootVisual is not Visual root || root == chart)
+        {
+            return new PixelSnapper(scale.DpiScaleX, scale.DpiScaleY);
+        }
+        // Account for fractional layout offsets and axis-aligned parent transforms.
+        var transform = chart.TransformToAncestor(root);
+        var origin = transform.Transform(new Point());
+        var dx = transform.Transform(new Point(1, 0)) - origin;
+        var dy = transform.Transform(new Point(0, 1)) - origin;
+        if (dx.Y != 0 || dy.X != 0)
+        {
+            return new PixelSnapper(0, 0);
+        }
+        return new PixelSnapper(dx.X * scale.DpiScaleX, dy.Y * scale.DpiScaleY,
+            origin.X * scale.DpiScaleX, origin.Y * scale.DpiScaleY);
+    }
+
     public WpfCanvas(DrawingContext context, double pixelsPerDip, ChartControl? chart = null)
     {
         dc = context;
         dpi = pixelsPerDip;
+        Pixels = DeviceGrid(chart, pixelsPerDip);
         if (chart == null) return;
         FontFamily = chart.FontFamily.Source;
         FontSize = chart.FontSize;
@@ -268,7 +322,10 @@ internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
         => dc.DrawText(Format(text, size, bold, color), new Point(x, y));
 
     public void Line(double x1, double y1, double x2, double y2, int color, double width)
-        => dc.DrawLine(new Pen(Brush(color), width), new Point(x1, y1), new Point(x2, y2));
+    {
+        Pixels.Line(ref x1, ref y1, ref x2, ref y2, ref width);
+        dc.DrawLine(new Pen(Brush(color), width), new Point(x1, y1), new Point(x2, y2));
+    }
 
     public void RotatedText(string text, double x, double y, double angle, double size, int color, bool bold)
     {
@@ -330,5 +387,8 @@ internal sealed class WpfCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
     }
 
     public void Fill(double x, double y, double width, double height, double radius, int color)
-        => dc.DrawRoundedRectangle(Brush(color), null, new Rect(x, y, width, height), radius, radius);
+    {
+        Pixels.Rectangle(ref x, ref y, ref width, ref height, ref radius);
+        dc.DrawRoundedRectangle(Brush(color), null, new Rect(x, y, width, height), radius, radius);
+    }
 }

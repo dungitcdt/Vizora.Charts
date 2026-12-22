@@ -40,6 +40,33 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             double Mix(double a, double b) => a + (b - a) * t;
         }
 
+        public MovingEdges MovingFrom(Shape target)
+        {
+            if (Kind == Kind.Line)
+            {
+                return X == target.X && Y == target.Y && A == target.A && B == target.B
+                    ? MovingEdges.None : MovingEdges.All;
+            }
+            var moving = MovingEdges.None;
+            if (Math.Abs(X - target.X) > 1e-8)
+            {
+                moving |= MovingEdges.Left;
+            }
+            if (Math.Abs(Y - target.Y) > 1e-8)
+            {
+                moving |= MovingEdges.Top;
+            }
+            if (Math.Abs(X + A - (target.X + target.A)) > 1e-8)
+            {
+                moving |= MovingEdges.Right;
+            }
+            if (Math.Abs(Y + B - (target.Y + target.B)) > 1e-8)
+            {
+                moving |= MovingEdges.Bottom;
+            }
+            return moving;
+        }
+
         public void Draw(IHoverCanvas canvas)
         {
             switch (Kind)
@@ -202,6 +229,12 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
                     (plot.Width + 24) * (funnel ? 1 : fraction),
                     (plot.Height + 24) * (funnel ? fraction : 1));
             }
+            var pixels = (canvas as IPixelCanvas)?.Pixels;
+            var smooth = pixels?.SmoothLines ?? false;
+            if (pixels != null)
+            {
+                pixels.SmoothLines = smooth || typeof(LineSeries).IsAssignableFrom(type);
+            }
             try
             {
                 var next = 0;
@@ -225,12 +258,28 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
                     if (i < Target.Count)
                     {
-                        At(i, t).Draw(canvas);
+                        var shape = At(i, t);
+                        if (pixels != null && t < 1 && pixels.Mode == PixelSnappingMode.Auto &&
+                            shape.Kind is Kind.Box or Kind.Line)
+                        {
+                            pixels.Moving = shape.MovingFrom(Target[i]);
+                            shape.Draw(canvas);
+                            pixels.Moving = MovingEdges.None;
+                        }
+                        else
+                        {
+                            shape.Draw(canvas);
+                        }
                     }
                 }
             }
             finally
             {
+                if (pixels != null)
+                {
+                    pixels.Moving = MovingEdges.None;
+                    pixels.SmoothLines = smooth;
+                }
                 if (clip) canvas.PopClip();
             }
         }

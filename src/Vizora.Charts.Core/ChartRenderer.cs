@@ -146,6 +146,7 @@ public sealed partial class ChartRenderer
         cachedModel = model;
         revision = model.Revision;
         theme = model.Theme;
+        var pixels = PixelSnapper.Configure(canvas, model);
 
         if (theme.Background != 0xffffff) canvas.Fill(0, 0, width, height, 0, theme.Background);
 
@@ -484,9 +485,17 @@ public sealed partial class ChartRenderer
                     context.LowerArea = lower;
                     lowerAreas[s.Axis] = current;
                 }
+                if (pixels != null)
+                {
+                    pixels.SmoothLines = s is LineSeries;
+                }
                 s.Draw(context);
             }
 
+            if (pixels != null)
+            {
+                pixels.SmoothLines = false;
+            }
             (canvas as MotionScene)?.End();
             DrawGuides(canvas, model, scales, Project, key => ViewDomain(domain.PositionAt(key)), size, false);
             if (model.SharedTooltip)

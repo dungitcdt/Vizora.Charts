@@ -112,6 +112,13 @@ public sealed class DemoForm : Form
         var inspector = new SeriesInspector { Dock = DockStyle.Fill, Margin = new Padding(10, 0, 0, 0) };
         var options = LegendToolbar(legend, out var syncLegend);
         inspector.SetDark(false);
+        var snapping = new ChoiceBox
+        {
+            Name = "Snapping", AccessibleName = "Pixel Snapping",
+            DropDownStyle = ComboBoxStyle.DropDownList
+        };
+        snapping.Items.AddRange(Enum.GetNames(typeof(PixelSnappingMode)));
+        snapping.SelectedItem = model.PixelSnapping.ToString();
         var design = ActionButton("Thiết kế...", OpenDesigner);
         var commands = Toolbar(dark, design, update);
         commands.Dock = DockStyle.None;
@@ -144,7 +151,7 @@ public sealed class DemoForm : Form
             Margin = new Padding(0, 10, 0, 0), ForeColor = Color.FromArgb(83, 105, 129)
         };
 
-        var effects = Toolbar(motion, animation);
+        var effects = Toolbar(motion, animation, new Label { Text = "Pixel Snapping", AutoSize = true }, snapping);
         foreach (var panel in new[] { options, effects })
         {
             panel.Visible = false;
@@ -174,6 +181,7 @@ public sealed class DemoForm : Form
             }
 
             syncLegend();
+            snapping.SelectedItem = model.PixelSnapping.ToString();
             inspector.Bind(model, true);
             if (model.Theme == ChartTheme.Light || model.Theme == ChartTheme.Dark)
             {
@@ -197,6 +205,13 @@ public sealed class DemoForm : Form
         preview.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         chart.Name = "Plot";
         var detail = new ChartModel();
+        snapping.SelectedIndexChanged += (_, _) =>
+        {
+            if (snapping.SelectedItem is string choice)
+            {
+                detail.PixelSnapping = model.PixelSnapping = (PixelSnappingMode)Enum.Parse(typeof(PixelSnappingMode), choice);
+            }
+        };
         var secondary = new ChartControl { Name = "Detail", Dock = DockStyle.Fill, Model = detail, Visible = false };
         var range = new RangePanel { Dock = DockStyle.Fill, Visible = false };
         var plots = new TableLayoutPanel

@@ -335,6 +335,11 @@ internal static partial class Program
     {
         try
         {
+            if (args.Contains("--pixels"))
+            {
+                TestPixelSnapping();
+                return 0;
+            }
             if (args.Contains("--vector-preview"))
             {
                 VectorPreview();
@@ -359,6 +364,7 @@ internal static partial class Program
             TestSeriesLabelStyle();
             TestReports();
             TestAnalysis();
+            TestPixelSnapping();
             TestYAxisMinimum();
             TestYAxisMaximum();
             TestBinding();

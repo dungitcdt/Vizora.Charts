@@ -83,6 +83,7 @@ public static class ChartXml
 
         try
         {
+            target.PixelSnapping = draft.PixelSnapping;
             target.SharedTooltip = draft.SharedTooltip;
             target.Crosshair = draft.Crosshair;
             target.ShowDataTable = draft.ShowDataTable;

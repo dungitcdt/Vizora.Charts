@@ -121,6 +121,9 @@
                                Visibility="{Binding IsChecked, ElementName=EffectsTab, Converter={StaticResource VisibleIf}}">
                         <CheckBox x:Name="Motion" Content="Chuyển động" IsChecked="True"/>
                         <CheckBox x:Name="Animation" Content="Rê chuột" IsChecked="True"/>
+                        <TextBlock Text="Pixel Snapping" VerticalAlignment="Center" Margin="4,0,8,0"/>
+                        <ComboBox x:Name="Snapping" MinWidth="104" AutomationProperties.Name="Pixel Snapping"
+                                  SelectedItem="{Binding Chart.PixelSnapping, Mode=TwoWay}"/>
                     </WrapPanel>
                     <WrapPanel DockPanel.Dock="Bottom" Margin="8,6,0,0">
                         <Button Content="Phát lại" Click="Replay" IsEnabled="{Binding IsChecked, ElementName=Motion}"/>

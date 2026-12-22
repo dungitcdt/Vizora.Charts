@@ -151,6 +151,14 @@ internal static partial class Program
                 Descendants(selector).OfType<Forms.Button>().Single(b => b.Name == "CatalogTab0").PerformClick();
                 Check(tree.Nodes.Count == 13, "Return to chart groups");
                 selector.SelectedIndex = Gallery.DefaultMode;
+                Click("Hiệu ứng");
+                var snapping = Descendants(form).OfType<Forms.ComboBox>().Single(c => c.Name == "Snapping");
+                foreach (var mode in new[] { PixelSnappingMode.None, PixelSnappingMode.Always, PixelSnappingMode.Auto })
+                {
+                    snapping.SelectedItem = mode.ToString();
+                    Check(snapping.Visible && forms.PixelSnapping == mode, "WinForms demo snapping " + mode);
+                }
+                Click("Xem trước");
                 CheckToolbar();
                 selector.SelectedIndex = 20;
                 var outside = Descendants(form).OfType<Forms.CheckBox>().Single(c => c.Text == "Nhãn ngoài");
@@ -194,6 +202,14 @@ internal static partial class Program
                 ((System.Windows.Controls.CheckBox)window.FindName("Motion")).IsChecked = false;
                 var wpfTree = Descendants(window.Navigator).OfType<Forms.TreeView>().Single();
                 Check(wpfTree.SelectedNode.IsVisible, "WPF active sample visible on startup");
+                ((System.Windows.Controls.RadioButton)window.FindName("EffectsTab")).IsChecked = true;
+                var snapping = (System.Windows.Controls.ComboBox)window.FindName("Snapping");
+                foreach (var mode in new[] { PixelSnappingMode.None, PixelSnappingMode.Always, PixelSnappingMode.Auto })
+                {
+                    snapping.SelectedItem = mode;
+                    window.UpdateLayout();
+                    Check(snapping.IsVisible && wpf.PixelSnapping == mode, "WPF demo snapping " + mode);
+                }
                 window.Navigator.SelectedIndex = Gallery.LinkedMode;
                 Pump(120);
                 var detail = (Wpf.ChartControl)window.FindName("Detail");

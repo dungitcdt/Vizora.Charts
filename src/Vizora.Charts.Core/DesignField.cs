@@ -94,6 +94,8 @@ internal sealed partial class DesignField
         yield return new DesignField(nameof(model.XAxisLabelMaxLength), "Ký tự trục X (0 = tự động)",
             () => XmlConvert.ToString(model.XAxisLabelMaxLength),
             v => model.XAxisLabelMaxLength = XmlConvert.ToInt32(v));
+        yield return Choice(nameof(model.PixelSnapping), "Căn theo pixel", () => model.PixelSnapping,
+            v => model.PixelSnapping = v, "Tắt", "Tự động", "Luôn bật");
         yield return Toggle("SharedTooltip", "Tooltip chung", () => model.SharedTooltip, v => model.SharedTooltip = v);
         yield return Toggle("Crosshair", "Đường dóng", () => model.Crosshair, v => model.Crosshair = v);
         yield return Toggle("ShowDataTable", "Bảng dữ liệu", () => model.ShowDataTable, v => model.ShowDataTable = v);

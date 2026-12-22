@@ -41,6 +41,7 @@ internal sealed class ChartMotion
             return;
         }
 
+        PixelSnapper.Configure(canvas, next);
         var now = time ?? ChartRenderer.Now;
         var resize = width != w || height != h;
         var dataChanged = next != model || next.DataRevision != dataRevision;

@@ -195,6 +195,7 @@ Vizora.Charts.ChartModel public Vizora.Charts.NumericAxis get_AxisY()
 Vizora.Charts.ChartModel public Vizora.Charts.NumericAxis get_AxisY2()
 Vizora.Charts.ChartModel public Vizora.Charts.NumericAxis get_AxisY3()
 Vizora.Charts.ChartModel public Vizora.Charts.NumericAxis get_AxisY4()
+Vizora.Charts.ChartModel public Vizora.Charts.PixelSnappingMode get_PixelSnapping()
 Vizora.Charts.ChartModel public Void .ctor()
 Vizora.Charts.ChartModel public Void BeginUpdate()
 Vizora.Charts.ChartModel public Void EndUpdate()
@@ -210,6 +211,7 @@ Vizora.Charts.ChartModel public Void set_DrillDownProvider(System.Func`2[Vizora.
 Vizora.Charts.ChartModel public Void set_LabelFormatter(System.Func`2[Vizora.Charts.ChartPoint,System.String])
 Vizora.Charts.ChartModel public Void set_Legend(Vizora.Charts.ChartLegend)
 Vizora.Charts.ChartModel public Void set_NumericScaleUnit(Vizora.Charts.BravoNumericScaleUnitEnum)
+Vizora.Charts.ChartModel public Void set_PixelSnapping(Vizora.Charts.PixelSnappingMode)
 Vizora.Charts.ChartModel public Void set_RadarMaximum(System.Nullable`1[System.Double])
 Vizora.Charts.ChartModel public Void set_SecondaryNumericScaleUnit(System.Nullable`1[Vizora.Charts.BravoNumericScaleUnitEnum])
 Vizora.Charts.ChartModel public Void set_SecondaryValueFormatter(System.Func`2[System.Double,System.String])
@@ -600,6 +602,11 @@ Vizora.Charts.PivotAggregation public static Vizora.Charts.PivotAggregation Coun
 Vizora.Charts.PivotAggregation public static Vizora.Charts.PivotAggregation Max = 3
 Vizora.Charts.PivotAggregation public static Vizora.Charts.PivotAggregation Min = 2
 Vizora.Charts.PivotAggregation public static Vizora.Charts.PivotAggregation Sum = 0
+Vizora.Charts.PixelSnappingMode : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.PixelSnappingMode public Int32 value__
+Vizora.Charts.PixelSnappingMode public static Vizora.Charts.PixelSnappingMode Always = 2
+Vizora.Charts.PixelSnappingMode public static Vizora.Charts.PixelSnappingMode Auto = 1
+Vizora.Charts.PixelSnappingMode public static Vizora.Charts.PixelSnappingMode None = 0
 Vizora.Charts.PointInfo : System.Object
 Vizora.Charts.PointInfo public System.String get_Tooltip()
 Vizora.Charts.PointInfo public Vizora.Charts.ChartPoint get_Point()
@@ -853,6 +860,7 @@ Vizora.Charts.WinForms.ChartControl public System.Object get_DataSource()
 Vizora.Charts.WinForms.ChartControl public System.String ShowDesigner()
 Vizora.Charts.WinForms.ChartControl public System.String get_TreeMapPath()
 Vizora.Charts.WinForms.ChartControl public Vizora.Charts.ChartModel get_Model()
+Vizora.Charts.WinForms.ChartControl public Vizora.Charts.PixelSnappingMode get_PixelSnapping()
 Vizora.Charts.WinForms.ChartControl public Vizora.Charts.SliceInfo get_SelectedSlice()
 Vizora.Charts.WinForms.ChartControl public Void .ctor()
 Vizora.Charts.WinForms.ChartControl public Void ClearSelection()
@@ -866,6 +874,7 @@ Vizora.Charts.WinForms.ChartControl public Void set_HoverAnimationEnabled(Boolea
 Vizora.Charts.WinForms.ChartControl public Void set_HoverDuration(Int32)
 Vizora.Charts.WinForms.ChartControl public Void set_InitialAnimationDuration(Int32)
 Vizora.Charts.WinForms.ChartControl public Void set_Model(Vizora.Charts.ChartModel)
+Vizora.Charts.WinForms.ChartControl public Void set_PixelSnapping(Vizora.Charts.PixelSnappingMode)
 Vizora.Charts.WinForms.ChartControl public Void set_UpdateAnimationDuration(Int32)
 Vizora.Charts.WinForms.ChartControl public virtual Vizora.Charts.PointInfo get_SelectedPoint()
 Vizora.Charts.WinForms.ChartControl public virtual Void add_SelectionChanged(System.EventHandler)
@@ -902,6 +911,7 @@ Vizora.Charts.Wpf.ChartControl public System.Windows.FontStyle get_FontStyle()
 Vizora.Charts.Wpf.ChartControl public System.Windows.FontWeight get_FontWeight()
 Vizora.Charts.Wpf.ChartControl public System.Windows.Media.FontFamily get_FontFamily()
 Vizora.Charts.Wpf.ChartControl public Vizora.Charts.ChartModel get_Model()
+Vizora.Charts.Wpf.ChartControl public Vizora.Charts.PixelSnappingMode get_PixelSnapping()
 Vizora.Charts.Wpf.ChartControl public Vizora.Charts.SliceInfo get_SelectedSlice()
 Vizora.Charts.Wpf.ChartControl public Void .ctor()
 Vizora.Charts.Wpf.ChartControl public Void ClearSelection()
@@ -919,6 +929,7 @@ Vizora.Charts.Wpf.ChartControl public Void set_HoverAnimationEnabled(Boolean)
 Vizora.Charts.Wpf.ChartControl public Void set_HoverDuration(Int32)
 Vizora.Charts.Wpf.ChartControl public Void set_InitialAnimationDuration(Int32)
 Vizora.Charts.Wpf.ChartControl public Void set_Model(Vizora.Charts.ChartModel)
+Vizora.Charts.Wpf.ChartControl public Void set_PixelSnapping(Vizora.Charts.PixelSnappingMode)
 Vizora.Charts.Wpf.ChartControl public Void set_UpdateAnimationDuration(Int32)
 Vizora.Charts.Wpf.ChartControl public static System.Windows.DependencyProperty AnimationEnabledProperty
 Vizora.Charts.Wpf.ChartControl public static System.Windows.DependencyProperty DataSourceProperty

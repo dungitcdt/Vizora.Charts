@@ -49,6 +49,20 @@ Use **Xem trước** for the full preview, **Thuộc tính** to edit series prop
 
 ![Columns growing, a target line drawing from left to right, and doughnut slices sweeping into view](Motion.gif)
 
+## Pixel snapping (1.23)
+
+In either demo, open **Hiệu ứng → Pixel Snapping**. Try grouped columns at 125% scaling and compare the straight edges of bars and legend swatches. The runtime designer and XML store the setting on the model. Controls sharing that model also share the setting.
+
+```csharp
+chart.PixelSnapping = PixelSnappingMode.Auto;
+```
+
+- **Auto** (default) aligns stationary edges and axis-aligned strokes to physical pixels. Moving edges snap when animation ends.
+- **None** keeps the original rendering.
+- **Always** snaps eligible edges on every frame. Slow movement may advance in single-pixel steps.
+
+Text, curves, hit testing and vector export retain their original coordinates. Run the test executable with `--pixels` to check both raster backends at 100%, 125%, 150%, 175% and 200%.
+
 ## Analysis and export (1.22)
 
 [See all seven new examples in motion](#vizora-122)
@@ -313,10 +327,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.22.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.23.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.22.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.23.0 --source $feed
 ```
 
 ## Create the model
@@ -860,6 +874,6 @@ $tests = ".\tests\Vizora.Charts.Tests\bin\Release\net48\Vizora.Charts.Tests.exe"
 & $tests --motion-hosts
 ```
 
-The first command runs the main suite. The second checks both renderers at four DPI scales with English and Vietnamese cultures. The last opens transparent demo windows to check animation timing and shutdown.
+The first command runs the main suite. The second checks both renderers at five DPI scales with English and Vietnamese cultures. The last opens transparent demo windows to check animation timing and shutdown.
 
 [Release history](CHANGELOG.md) · [Performance notes](PERFORMANCE.md) · [MIT license](LICENSE)

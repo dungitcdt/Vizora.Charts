@@ -116,7 +116,7 @@ internal static partial class Program
     private static void TestDpi()
     {
         foreach (var culture in new[] { "vi-VN", "en-US" })
-        foreach (var scale in new[] { 1, 1.25, 1.5, 2 })
+        foreach (var scale in new[] { 1, 1.25, 1.5, 1.75, 2 })
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
             int width = (int)(720 * scale), height = (int)(400 * scale);

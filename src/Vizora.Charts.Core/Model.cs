@@ -409,7 +409,7 @@ public sealed partial class ChartModel : ObservableObject
             return;
         }
 
-        if (depth == 0 && (sender == legend || sender == this && e.PropertyName is nameof(Theme) or nameof(Legend)))
+        if (depth == 0 && (sender == legend || sender == this && e.PropertyName is nameof(Theme) or nameof(Legend) or nameof(PixelSnapping)))
             Changed?.Invoke(this, EventArgs.Empty);
         else Notify(sender is SeriesBase && e.PropertyName == nameof(SeriesBase.Items));
     }

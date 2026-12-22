@@ -131,6 +131,7 @@ public sealed partial class ChartRenderer
 
     internal void DrawHover(IHoverCanvas canvas)
     {
+        PixelSnapper.Configure(canvas, cachedModel);
         if (cursor is { } at)
         {
             canvas.Line(plot.X, at.Y, plot.X + plot.Width, at.Y, Muted, 1);
@@ -164,7 +165,16 @@ public sealed partial class ChartRenderer
         {
             var extra = 3 * t;
             canvas.Opacity = .23 * t;
+            var pixels = (canvas as IPixelCanvas)?.Pixels;
+            if (pixels != null && t < 1)
+            {
+                pixels.Moving = MovingEdges.All;
+            }
             canvas.Fill(b.X - extra, b.Y - extra, b.Width + 2 * extra, b.Height + 2 * extra, b.Radius + extra, color);
+            if (pixels != null)
+            {
+                pixels.Moving = MovingEdges.None;
+            }
             canvas.Opacity = .25 * t;
             canvas.Fill(b.X, b.Y, b.Width, b.Height, b.Radius, 0xffffff);
             return;

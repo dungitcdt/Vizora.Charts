@@ -1,5 +1,11 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.23.0
+
+- Căn theo pixel trên WinForms và WPF với ba chế độ None, Auto và Always. Mặc định dùng Auto.
+- Lưu cấu hình trong XML, hỗ trợ Designer và tab Hiệu ứng trên cả hai demo.
+- Kiểm thử màu tại cạnh cột, ô chú thích và đường trục trên năm mức DPI.
+
 ## 1.22.0
 
 - Bổ sung Range Area, Histogram, Pareto và Bullet trên các loại chuỗi hiện có.

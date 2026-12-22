@@ -10,6 +10,28 @@ namespace Vizora.Charts.WinForms;
 public partial class ChartControl : Control, IChartSelectionSource
 {
     private readonly ChartRenderer renderer = new();
+    private PixelSnappingMode? pendingSnapping;
+
+    [System.ComponentModel.DefaultValue(PixelSnappingMode.Auto)]
+    public PixelSnappingMode PixelSnapping
+    {
+        get => Model?.PixelSnapping ?? pendingSnapping ?? PixelSnappingMode.Auto;
+        set
+        {
+            if (value is < PixelSnappingMode.None or > PixelSnappingMode.Always)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+            if (Model != null)
+            {
+                Model.PixelSnapping = value;
+            }
+            else
+            {
+                pendingSnapping = value;
+            }
+        }
+    }
     private readonly ToolTip tip = new();
     private ChartModel? model;
     private object? controlSource;
@@ -72,6 +94,11 @@ public partial class ChartControl : Control, IChartSelectionSource
         {
             if (model != null) model.Changed -= RefreshChart;
             model = value;
+            if (model != null && pendingSnapping.HasValue)
+            {
+                model.PixelSnapping = pendingSnapping.Value;
+                pendingSnapping = null;
+            }
             if (model != null && controlSource != null)
             {
                 model.DataSource = controlSource;
@@ -194,7 +221,7 @@ public partial class ChartControl : Control, IChartSelectionSource
     }
 }
 
-internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
+internal sealed class GdiCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
 {
     private readonly Stack<GraphicsState> states = new();
 
@@ -206,9 +233,17 @@ internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
 
     public void PopClip() => g.Restore(states.Pop());
     private readonly Graphics g;
+    public PixelSnapper Pixels { get; }
+
     public GdiCanvas(Graphics graphics, Font? font = null)
     {
         g = graphics;
+        using var transform = g.Transform;
+        var matrix = transform.Elements;
+        Pixels = matrix[1] == 0 && matrix[2] == 0
+            ? new PixelSnapper(matrix[0], matrix[3], matrix[4], matrix[5],
+                g.PixelOffsetMode == PixelOffsetMode.Half ? 0 : -.5)
+            : new PixelSnapper(0, 0);
         if (font == null) return;
         FontFamily = font.FontFamily.Name;
         FontSize = font.SizeInPoints * 96.0 / 72;
@@ -242,6 +277,7 @@ internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
 
     public void Line(double x1, double y1, double x2, double y2, int color, double width)
     {
+        Pixels.Line(ref x1, ref y1, ref x2, ref y2, ref width);
         using var pen = new Pen(Rgb(color), (float)width);
         g.DrawLine(pen, (float)x1, (float)y1, (float)x2, (float)y2);
     }
@@ -299,6 +335,7 @@ internal sealed class GdiCanvas : IPolygonCanvas, IHoverCanvas, IChartFontCanvas
     {
         if (width <= 0 || height <= 0) return;
         using var brush = new SolidBrush(Rgb(color));
+        Pixels.Rectangle(ref x, ref y, ref width, ref height, ref radius);
         float l = (float)x, t = (float)y, w = (float)width, h = (float)height, d = (float)(radius * 2);
         // A growing bar can start below float precision at its screen coordinates.
         // GDI+ rejects AddArc when its bounding box collapses to zero.

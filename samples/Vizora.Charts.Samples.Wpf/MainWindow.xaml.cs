@@ -21,6 +21,14 @@ public partial class MainWindow : Window
         InitializeComponent();
         RangeHost.Child = range;
         Detail.Model = detail;
+        Snapping.ItemsSource = Enum.GetValues(typeof(PixelSnappingMode));
+        Snapping.SelectionChanged += (_, _) =>
+        {
+            if (Snapping.SelectedItem is PixelSnappingMode mode)
+            {
+                detail.PixelSnapping = mode;
+            }
+        };
         InspectorHost.Child = inspector;
         NavigatorHost.Child = Navigator;
         Closed += (_, _) =>
