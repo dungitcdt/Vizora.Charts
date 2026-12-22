@@ -59,6 +59,7 @@ public sealed class SeriesContext
     public Func<ChartPoint, string> FormatLabel { get; }
     public Func<double, string> FormatValue { get; }
 
+    internal string NumberFormat { get; set; } = "N1";
     public string SeriesName { get; }
 
     // A region returns null outside its shape. Later registrations have priority.
@@ -343,7 +344,12 @@ public class ColumnSeries : SeriesBase, IRangeSeries
                 var low = context.FormatValue(segment.Start);
                 var high = context.FormatValue(segment.End);
                 var span = context.FormatValue(segment.End - segment.Start);
-                var tooltip = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   {low} → {high}   (Δ {span})";
+                var bounds = ChartModel.JoinValues(low, " → ", high);
+                var tooltip = ChartModel.JoinValues($"{context.FormatLabel(point)}  ·  {context.SeriesName}", "   ", bounds);
+                if (span.Length > 0)
+                {
+                    tooltip += $"   (Δ {span})";
+                }
                 if (RangeLabels != RangeLabelMode.None)
                 {
                     context.RangePoint = point;
@@ -369,7 +375,12 @@ public class ColumnSeries : SeriesBase, IRangeSeries
 
             if (Stacking == StackMode.Percent)
             {
-                var text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   " + $"{context.FormatValue(point.Y!.Value)} ({segment.End - segment.Start:0.##}%)";
+                var amount = context.FormatValue(point.Y!.Value);
+                var text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}";
+                if (amount.Length > 0)
+                {
+                    text += $"   {amount} ({segment.End - segment.Start:0.##}%)";
+                }
                 context.RegisterPoint(point, bar, text);
             }
             else

@@ -50,11 +50,11 @@ internal static partial class Program
             var first = rendered.Shapes[0].Bounds;
             var second = rendered.Shapes[1].Bounds;
             var ratio = horizontal ? first.Width / second.Width : first.Height / second.Height;
-            Check(Math.Abs(ratio - .6) < 1e-8 && !series.RequiresZero && !rendered.Labels.Contains("0") &&
-                rendered.Labels.Contains("15"), "Range length and domain " + horizontal);
+            Check(Math.Abs(ratio - .6) < 1e-8 && !series.RequiresZero && !rendered.Labels.Contains(0d.ToString("N1")) &&
+                rendered.Labels.Contains(15d.ToString("N1")), "Range length and domain " + horizontal);
             var x = first.X + first.Width / 2;
             var y = first.Y + first.Height / 2;
-            Check(renderer.HitTest(x, y)?.Contains("110 → 125") == true &&
+            Check(renderer.HitTest(x, y)?.Contains($"{110:N1} → {125:N1}") == true &&
                 renderer.SelectPointAt(x, y) && renderer.SelectedPoint?.Point.Low == 110,
                 "Range hover and selection " + horizontal);
             renderer.ClearSelection();

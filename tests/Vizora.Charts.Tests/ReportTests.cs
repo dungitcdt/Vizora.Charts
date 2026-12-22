@@ -43,7 +43,7 @@ internal static partial class Program
         renderer.DrawHover(overlay);
         Check(chart.Series.All(s => tip.Contains(s.Name)) && tip.Contains("T1") && overlay.Lines >= 2,
             "Crosshair and shared tooltip at the same X");
-        Check(report.Labels.Contains("Series") && report.Labels.Contains("112"), "Table shows formatted values");
+        Check(report.Labels.Contains("Series") && report.Labels.Contains(112d.ToString("N1")), "Table shows formatted values");
         var legend = renderer.legendRows[2].Bounds;
         Check(renderer.ClickControl(legend.X + 2, legend.Y + 2) &&
             chart.RenderSeries.Count == 2 && chart.Series.Count == 3, "Legend hides only the projection");
@@ -62,7 +62,7 @@ internal static partial class Program
         chart.StripLines.Add(new StripLine { OnXAxis = true, Start = .5, End = 2.5, Text = "Campaign" });
         var guide = Draw();
         Check(guide.Labels.Contains("Campaign"), "X-axis strip label");
-        Check(guide.Labels.Contains("Kế hoạch 120 tấn") && guide.Labels.Contains("200") &&
+        Check(guide.Labels.Contains($"Kế hoạch {120:N1} tấn") && guide.Labels.Contains(200d.ToString("N1")) &&
             guide.Labels.Contains(chart.AxisY.Title), "Manual axis and constant line");
         chart.ConstantLines[0].Statistic = LineStatistic.Median;
         chart.AxisX.LabelAngle = -30;

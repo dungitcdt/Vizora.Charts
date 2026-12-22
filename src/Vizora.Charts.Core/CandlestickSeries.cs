@@ -107,8 +107,15 @@ public class CandlestickSeries : SeriesBase
 
             var hitWidth = Math.Max(width, 5);
             var hit = new BarGeometry(x - hitWidth / 2, top - 2, hitWidth, bottom - top + 4);
-            var text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}  " +
-                $"O {format(open)}   H {format(high)}   L {format(low)}   C {format(close)}";
+            string Price(string key, double value)
+            {
+                var amount = format(value);
+                return amount.Length == 0 ? "" : key + " " + amount;
+            }
+            var prices = ChartModel.JoinValues(Price("O", open), "   ", Price("H", high));
+            prices = ChartModel.JoinValues(prices, "   ", Price("L", low));
+            prices = ChartModel.JoinValues(prices, "   ", Price("C", close));
+            var text = ChartModel.JoinValues($"{context.FormatLabel(point)}  ·  {context.SeriesName}", "  ", prices);
             context.RegisterPoint(point, hit, text);
         }
     }

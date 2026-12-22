@@ -53,7 +53,7 @@ internal static partial class Program
         funnel.ShowLabels = false;
         funnel.ShowValues = false;
         var hidden = Render();
-        Check(!hidden.Labels.Contains("Sale") && !hidden.Labels.Contains("15") && !hidden.Labels.Contains("25%"),
+        Check(!hidden.Labels.Contains("Sale") && !hidden.Labels.Contains(15d.ToString("N1")) && !hidden.Labels.Contains("25%"),
             "Funnel optional labels");
         var xml = ChartXml.Serialize(model);
         var copy = ChartXml.Deserialize(xml);

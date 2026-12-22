@@ -110,10 +110,11 @@ internal static partial class Program
             return null;
         };
         var styled = Draw();
-        Check(calls == 2 && styled.LabelColors.Contains(("-10", ink)) &&
+        var negative = (-10d).ToString("N1");
+        Check(calls == 2 && styled.LabelColors.Contains((negative, ink)) &&
             styled.Shapes.Count(shape => shape.Color == fill) == 1, "Conditional label colors");
-        Check(styled.LabelColors.Where(item => item.Text != "-10").SequenceEqual(
-            original.LabelColors.Where(item => item.Text != "-10")), "Other labels and axes unchanged");
+        Check(styled.LabelColors.Where(item => item.Text != negative).SequenceEqual(
+            original.LabelColors.Where(item => item.Text != negative)), "Other labels and axes unchanged");
         Check(xml == ChartXml.Serialize(model) &&
             new ChartDesign(model).Preview.Series[0].LabelStyleProvider == heat.LabelStyleProvider,
             "Runtime label provider preserved in preview and omitted from XML");
@@ -151,8 +152,8 @@ internal static partial class Program
 
         Gallery.Update(model, Gallery.WaterfallMode, 0);
         var waterfall = Draw();
-        Check(waterfall.LabelColors.Contains(("+95", 0x065F46)) &&
-            waterfall.LabelColors.Contains(("-65", 0x9F1239)), "Waterfall demo colors by sign");
+        Check(waterfall.LabelColors.Contains(("+" + 95d.ToString("N1"), 0x065F46)) &&
+            waterfall.LabelColors.Contains(((-65d).ToString("N1"), 0x9F1239)), "Waterfall demo colors by sign");
     }
 
     private static void TestYAxisMinimum()
@@ -360,6 +361,7 @@ internal static partial class Program
             TestChartXml();
             TestPalettes();
             TestNumericScale();
+            TestDisplayFormats();
             TestXAxisLabelLength();
             TestSeriesLabelStyle();
             TestReports();

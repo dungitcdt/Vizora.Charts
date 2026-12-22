@@ -8,7 +8,7 @@ namespace Vizora.Charts;
 internal sealed class DomainScale
 {
     private readonly Dictionary<string, int> categories = new();
-    private readonly Func<ChartPoint, string>? formatter;
+    private readonly ChartModel model;
     private readonly double start, range, gap;
     public ChartPoint[] Labels { get; }
     public bool ContinuousTicks { get; }
@@ -17,7 +17,7 @@ internal sealed class DomainScale
 
     public DomainScale(ChartPoint[] points, ChartModel model, double width)
     {
-        formatter = model.LabelFormatter;
+        this.model = model;
 
         if (points[0].Kind == AxisKind.Category)
             foreach (var point in points)
@@ -35,7 +35,7 @@ internal sealed class DomainScale
         Labels = ordered ? points : points.GroupBy(Key).OrderBy(g => g.Key).Select(g => g.First()).ToArray();
 
         if (points[0].Kind == AxisKind.Linear
-            && formatter == null
+            && model.LabelFormatter == null
             && (model.RenderSeries.All(s => s is ScatterSeries) || (points.Length > 500 && model.RenderSeries.All(s => s is LineSeries))))
         {
             var ticks = ValueScale.NiceTicks(Labels[0].X, Labels[Labels.Length - 1].X, (int)(width / 90));
@@ -53,13 +53,7 @@ internal sealed class DomainScale
 
     private double Key(ChartPoint p) => p.Kind == AxisKind.Category ? categories[p.Category!] : p.X;
 
-    public string Format(ChartPoint p) => formatter?.Invoke(p)
-        ?? (p.Kind switch
-        {
-            AxisKind.Category => p.Category!,
-            AxisKind.DateTime => p.Date.ToString(range < 1 ? "HH:mm" : "dd/MM/yyyy"),
-            _ => p.X.ToString("G10")
-        });
+    public string Format(ChartPoint p) => model.FormatLabel(p);
 
     public bool Arrange(double from, double to, double padding)
     {

@@ -143,7 +143,7 @@ public sealed partial class ChartRenderer
 
             var label = model.LabelFormatter?.Invoke(point) ?? tile.Name;
             var amount = point.Y!.Value;
-            var value = model.FormatValue(amount, format: "G6");
+            var value = model.FormatSeriesValue(amount, series);
             var percent = (tile.Weight / level.Weight * 100).ToString("0.#") + "%";
             var path = point.GroupPath == null ? label : point.GroupPath.Replace("/", " › ") + " › " + label;
             var tooltip = $"{path}   ·   {value}   ·   {percent}";

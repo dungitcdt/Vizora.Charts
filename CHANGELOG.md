@@ -1,5 +1,11 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.24.0
+
+- Thêm NumberFormat, DateFormat, ScaledNumberFormat và ScaleColumns vào ChartModel, Designer và XML.
+- Cho phép chia số theo tên cột gốc khi binding và Pivot, hoặc tên chuỗi khi nhập dữ liệu trực tiếp.
+- Mặc định số thường dùng N1, ngày dùng d và số sau khi chia dùng N2. Mẫu theo giờ có thể đặt DateFormat thành HH:mm.
+
 ## 1.23.0
 
 - Căn theo pixel trên WinForms và WPF với ba chế độ None, Auto và Always. Mặc định dùng Auto.

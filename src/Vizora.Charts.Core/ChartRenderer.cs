@@ -476,9 +476,10 @@ public sealed partial class ChartRenderer
 
                 var originalIndex = model.CurrentSeries.IndexOfSeries(s);
                 var context = new SeriesContext(canvas, Color(s, originalIndex), Position, v => Project(axis, v),
-                    slotWidth, offset, Name(s, originalIndex), domain.Format, axis.Format,
+                    slotWidth, offset, Name(s, originalIndex), domain.Format, v => model.FormatSeriesValue(v, s),
                     read => hits.Add(new Hit(s, null, default, read)), bars.Segments[i], maximumSize, plot, theme,
                     (p, bounds, read) => hits.Add(new Hit(s, p, bounds, read)));
+                context.NumberFormat = model.NumberFormat;
                 if (s is AreaSeries { Stacking: not StackMode.None } current)
                 {
                     lowerAreas.TryGetValue(s.Axis, out var lower);

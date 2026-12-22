@@ -137,7 +137,11 @@ public class WaterfallSeries : SeriesBase
             var tooltip = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   {label}";
             if (change)
             {
-                tooltip += $"   ({context.FormatValue(step.Start)} → {context.FormatValue(step.End)})";
+                var balances = ChartModel.JoinValues(context.FormatValue(step.Start), " → ", context.FormatValue(step.End));
+                if (balances.Length > 0)
+                {
+                    tooltip += $"   ({balances})";
+                }
             }
             var hit = height >= 6 ? bar : new BarGeometry(bar.X, (start + end) / 2 - 3, width, 6);
             context.RegisterPoint(point, hit, tooltip);

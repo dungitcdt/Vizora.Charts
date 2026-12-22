@@ -165,8 +165,8 @@ public sealed partial class ChartRenderer
                 var text = "—";
                 if (values.TryGetValue(key, out var p) && p.Y is double value)
                 {
-                    var start = p.IsRange ? model.FormatValue(p.Low!.Value, series.Axis) + "–" : "";
-                    text = start + model.FormatValue(value, series.Axis);
+                    var start = p.IsRange ? model.FormatSeriesValue(p.Low!.Value, series) : "";
+                    text = ChartModel.JoinValues(start, "–", model.FormatSeriesValue(value, series));
                 }
                 canvas.Text(Fit(canvas, text, cell - 8, size), x + cell * i, y + 3, size, Ink);
             }

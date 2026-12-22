@@ -105,6 +105,11 @@ public static class ChartXml
             target.Title = draft.Title;
             target.Theme = draft.Theme;
             target.RadarMaximum = draft.RadarMaximum;
+            target.HideZeroValues = draft.HideZeroValues;
+            target.NumberFormat = draft.NumberFormat;
+            target.DateFormat = draft.DateFormat;
+            target.ScaledNumberFormat = draft.ScaledNumberFormat;
+            target.ScaleColumns = draft.ScaleColumns;
             target.NumericScaleUnit = draft.NumericScaleUnit;
             target.XAxisLabelMaxLength = draft.XAxisLabelMaxLength;
             target.SecondaryNumericScaleUnit = draft.SecondaryNumericScaleUnit;

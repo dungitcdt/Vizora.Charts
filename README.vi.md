@@ -1,4 +1,4 @@
-# Vizora.Charts 1.23.0
+# Vizora.Charts 1.24.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
@@ -181,6 +181,26 @@ Mỗi hàm nhận bên trục (`YAxisSide.Left` hoặc `YAxisSide.Right`) và gi
 
 ## Đơn vị hiển thị số
 
+### Định dạng số và ngày (1.24)
+
+Đặt bốn thuộc tính trên `ChartModel` hoặc chỉnh trong Designer tại **Tổng quan → Định dạng và đơn vị**. XML lưu cả bốn thuộc tính. Định dạng theo thiết lập vùng hiện tại của .NET.
+
+```csharp
+model.NumberFormat = "N1";
+model.DateFormat = "d";
+model.ScaledNumberFormat = "N2";
+model.ScaleColumns = "*";
+model.HideZeroValues = false;
+```
+
+Đặt `model.HideZeroValues = true` để ẩn giá trị dữ liệu bằng 0 trước khi chia và làm tròn. Mốc 0 trên trục và dữ liệu gốc được giữ nguyên.
+
+Ví dụ, đặt `model.NumericScaleUnit = BravoNumericScaleUnitEnum.Million` và `model.ScaleColumns = "Revenue,Profit"` để chỉ chia hai cột này cho một triệu khi hiển thị. Dùng tên `YMember` gốc kể cả khi Pivot. Chuỗi không có trường Y dùng `Name`. Danh sách không phân biệt chữ hoa, chữ thường và nhận dấu phẩy hoặc chấm phẩy. Để trống để tắt chia số.
+
+Khi một trục có cả cột được chia và cột giữ nguyên, vạch trục hiển thị số gốc. Nhãn dữ liệu, tooltip và bảng số liệu theo từng chuỗi. Khi tự vẽ, gọi `model.FormatSeriesValue(value, series)`. Hàm định dạng và định dạng riêng của nhãn được ưu tiên. Đặt `DateFormat` thành `HH:mm` nếu cần xem giờ phút trong ngày.
+
+### Đơn vị chia
+
 Trong WinForms và WPF, mở **Thiết kế... → Tổng quan → Đơn vị hiển thị** hoặc đặt trên model. Ví dụ sau hiển thị 2.500.000 thành 2,5 triệu theo định dạng tiếng Việt và giữ nguyên giá trị trục phụ.
 
 ```csharp
@@ -271,10 +291,10 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.23.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.24.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.23.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.24.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.

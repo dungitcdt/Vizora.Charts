@@ -127,13 +127,13 @@ public class LineSeries : SeriesBase
             string? label = null;
             if (area != null)
             {
-                label = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   {context.FormatValue(value)}";
+                var amount = context.FormatValue(value);
                 if (point.IsRange)
                 {
-                    label = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   " +
-                        $"{context.FormatValue(point.Low!.Value)} – {context.FormatValue(value)}";
+                    amount = ChartModel.JoinValues(context.FormatValue(point.Low!.Value), " – ", amount);
                 }
-                if (area.Stacking == StackMode.Percent)
+                label = ChartModel.JoinValues($"{context.FormatLabel(point)}  ·  {context.SeriesName}", "   ", amount);
+                if (area.Stacking == StackMode.Percent && amount.Length > 0)
                 {
                     label += $" ({step.End - step.Start:0.##}%)";
                 }

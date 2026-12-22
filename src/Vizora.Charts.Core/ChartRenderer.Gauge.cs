@@ -22,20 +22,15 @@ public sealed partial class ChartRenderer
 
             if (value < 0 || value > series.Maximum)
             {
-                empty($"Giá trị Gauge phải nằm trong khoảng 0 đến {model.FormatValue(series.Maximum, format: "G6")}");
+                empty($"Giá trị Gauge phải nằm trong khoảng 0 đến {model.FormatSeriesValue(series.Maximum, series)}");
                 return;
             }
 
             var percent = value / series.Maximum * 100;
-            var label = model.LabelFormatter?.Invoke(point) ?? point.Kind switch
-            {
-                AxisKind.Category => point.Category!,
-                AxisKind.DateTime => point.Date.ToShortDateString(),
-                _ => point.X.ToString("G6")
-            };
+            var label = model.FormatLabel(point);
             var info = new SliceInfo(i, point, label, percent, series.GetPointColor(point, series.GetSliceColor(i, point)),
-                model.FormatValue(value, format: "G6"),
-                series.PercentageFormatter?.Invoke(percent) ?? $"{percent:0.#}%");
+                model.FormatSeriesValue(value, series),
+                model.HideZeroValues && value == 0 ? "" : series.PercentageFormatter?.Invoke(percent) ?? $"{percent:0.#}%");
             entries.Add(info);
 
             if (SelectedSlice?.Index == i)
@@ -59,7 +54,7 @@ public sealed partial class ChartRenderer
         var layout = legend.Position == LegendPosition.Auto && inline
             ? new ChartLegend.Layout(area)
             : legend.Arrange(canvas, theme, area, entries.Select(info =>
-                new LegendItem($"{info.ValueText} {info.Label}", info.Color, info.Index, info == SelectedSlice)).ToArray());
+                new LegendItem(ChartModel.JoinValues(info.ValueText, " ", info.Label), info.Color, info.Index, info == SelectedSlice)).ToArray());
 
         var bounds = layout.Remaining;
         var radius = Math.Min(bounds.Width, bounds.Height) / 2 - 4;
@@ -106,7 +101,7 @@ public sealed partial class ChartRenderer
                 var strong = bold || info == SelectedSlice;
                 var space = Math.Min(bounds.Width / Math.Sqrt(2) - distance,
                     bounds.Height / Math.Sqrt(2) + distance) - gap * 2;
-                var text = $"{info.ValueText} {info.Label}";
+                var text = ChartModel.JoinValues(info.ValueText, " ", info.Label);
 
                 if (canvas is IRotatedTextCanvas)
                 {

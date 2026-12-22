@@ -9,13 +9,14 @@ internal static partial class Program
     private static void TestNumericScale()
     {
         var model = new ChartModel();
-        Check(model.NumericScaleUnit == Unit.None && model.FormatValue(1234) == "1234", "Default scale");
+        Check(model.NumericScaleUnit == Unit.None && model.FormatValue(1234) == 1234d.ToString("N1"), "Default scale");
         foreach (Unit unit in Enum.GetValues(typeof(Unit)))
         {
             model.NumericScaleUnit = unit;
             var factor = unit == Unit.None ? 1 : Math.Pow(10, (int)unit + 2);
-            Check(model.FormatValue(-2.5 * factor) == (-2.5).ToString("G10")
-                && model.FormatValue(0) == "0", "Scale " + unit);
+            var pattern = unit == Unit.None ? "N1" : "N2";
+            Check(model.FormatValue(-2.5 * factor) == (-2.5).ToString(pattern)
+                && model.FormatValue(0) == 0d.ToString(pattern), "Scale " + unit);
         }
 
         model.NumericScaleUnit = Unit.Million;

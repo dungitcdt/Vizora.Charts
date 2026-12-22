@@ -64,14 +64,14 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        string Format(double value) => model.FormatValue(value, format: "G5");
+        string Format(double value) => model.FormatSeriesValue(value, series);
         var scale = new List<LegendItem>();
         int steps = min == max ? 1 : 5;
         for (int i = 0; i < steps; i++)
         {
             double t = i / 4.0;
             var value = (1 - t) * min + t * max;
-            scale.Add(new LegendItem(Format(value), series.CellColor(value, min, max), i));
+            scale.Add(new LegendItem(model.FormatAxisValue(value), series.CellColor(value, min, max), i));
         }
 
         var area = Header(canvas, model, width, height, scale.ToArray());
@@ -133,10 +133,10 @@ public sealed partial class ChartRenderer
             var color = series.GetPointColor(point, series.CellColor(value, min, max));
             series.DrawCell(canvas, point, cell, color);
             var text = Format(value);
-            var tip = $"{point.Row}   ·   {point.Column}   ·   {text}";
+            var tip = ChartModel.JoinValues($"{point.Row}   ·   {point.Column}", "   ·   ", text);
             hits.Add(new Hit(series, point, cell, (px, py) => cell.Contains(px, py) ? tip : null));
 
-            if (series.ShowValues && cell.Height >= size * 1.6)
+            if (series.ShowValues && text.Length > 0 && cell.Height >= size * 1.6)
             {
                 var length = canvas.Measure(text, size, true);
                 if (length + 6 <= cell.Width)

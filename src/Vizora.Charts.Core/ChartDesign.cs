@@ -39,6 +39,7 @@ internal sealed class ChartDesign
         {
             "Title" => "Nội dung",
             "SharedTooltip" => "Tương tác",
+            "NumberFormat" => "Định dạng và đơn vị",
             "ColorThreshold" => "Màu theo điều kiện",
             "DataLabelVisible" => "Nhãn dữ liệu",
             "ShowGrid" => "Lưới",

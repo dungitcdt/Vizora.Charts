@@ -141,7 +141,8 @@ public sealed class SliceInfo
         get;
     }
 
-    public string Tooltip => $"{Label}  ·  {ValueText}  ({PercentageText})";
+    public string Tooltip => ValueText.Length == 0 && PercentageText.Length == 0
+        ? Label : $"{Label}  ·  {ValueText}  ({PercentageText})";
 
     internal SliceInfo(int index, ChartPoint point, string label, double percentage,
         int color, string valueText, string percentageText)

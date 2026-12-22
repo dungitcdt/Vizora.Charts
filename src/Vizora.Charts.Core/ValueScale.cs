@@ -111,7 +111,7 @@ internal sealed class ValueScale
             max = 1;
         }
 
-        string FormatValue(double value) => model.FormatValue(value, axis);
+        string FormatValue(double value) => model.FormatAxisValue(value, axis);
         double[]? ticks;
         if (options.Logarithmic)
         {

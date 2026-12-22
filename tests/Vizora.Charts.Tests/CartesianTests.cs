@@ -39,7 +39,7 @@ internal static partial class Program
               c.Segments[0].End == 100 && d.Segments[0].End == -100 &&
               a.Segments[1].End == 0 && probe.Labels.Contains("-100%") && probe.Labels.Contains("100%"),
               "independent 100% normalization and zero totals");
-        Check(Hit(probe.Shapes[3].Bounds)?.Contains("-8 (-80%)") == true, "raw value and negative percentage");
+        Check(Hit(probe.Shapes[3].Bounds)?.Contains($"{-8:N1} (-80%)") == true, "raw value and negative percentage");
         c.StackGroup = "other";
         probe = Draw();
         Check(c.Segments[0].Start == 0 && a.Segments[0].End == 100 &&
@@ -111,7 +111,7 @@ internal static partial class Program
         probe = Draw();
         var columnBounds = probe.Shapes[0].Bounds;
         var marker = probe.Shapes[12].Bounds;
-        Check(probe.Labels.Contains("250") && probe.Labels.Contains("30%") &&
+        Check(probe.Labels.Contains(250d.ToString("N1")) && probe.Labels.Contains("30%") &&
             Hit(marker)?.Contains("14%") == true && Hit(columnBounds)?.Contains("82") == true,
             "two axes format ticks and tooltips independently");
         model.Series[1].Items = new[] { new ChartPoint("T01", 60000) };

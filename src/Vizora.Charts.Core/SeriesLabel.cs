@@ -49,6 +49,10 @@ public abstract partial class SeriesBase
     protected internal void DrawLabel(IChartCanvas canvas, ChartPoint point, string text,
         double x, double y, double size, int color, bool bold = false, int? background = null, double angle = 0)
     {
+        if (string.IsNullOrEmpty(text))
+        {
+            return;
+        }
         var style = LabelStyleProvider?.Invoke(new SeriesLabelContext(this, point, text, color, background));
         var ink = style?.TextColor ?? color;
         if ((style?.BackgroundColor ?? background) is int fill && text.Length > 0)

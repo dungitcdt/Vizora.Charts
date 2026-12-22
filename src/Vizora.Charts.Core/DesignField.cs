@@ -99,6 +99,16 @@ internal sealed partial class DesignField
         yield return Toggle("SharedTooltip", "Tooltip chung", () => model.SharedTooltip, v => model.SharedTooltip = v);
         yield return Toggle("Crosshair", "Đường dóng", () => model.Crosshair, v => model.Crosshair = v);
         yield return Toggle("ShowDataTable", "Bảng dữ liệu", () => model.ShowDataTable, v => model.ShowDataTable = v);
+        yield return new DesignField(nameof(model.NumberFormat), "Định dạng số",
+            () => model.NumberFormat, v => model.NumberFormat = v);
+        yield return Toggle(nameof(model.HideZeroValues), "Ẩn giá trị bằng 0",
+            () => model.HideZeroValues, v => model.HideZeroValues = v);
+        yield return new DesignField(nameof(model.DateFormat), "Định dạng ngày",
+            () => model.DateFormat, v => model.DateFormat = v);
+        yield return new DesignField(nameof(model.ScaledNumberFormat), "Định dạng số sau khi chia",
+            () => model.ScaledNumberFormat, v => model.ScaledNumberFormat = v);
+        yield return new DesignField(nameof(model.ScaleColumns), "Cột được chia (* = tất cả)",
+            () => model.ScaleColumns, v => model.ScaleColumns = v);
         var units = Enum.GetValues(typeof(BravoNumericScaleUnitEnum)).Cast<BravoNumericScaleUnitEnum>();
         var captions = units.Select(unit => unit == BravoNumericScaleUnitEnum.None
             ? "Giữ nguyên" : "Chia cho " + unit.GetDivisor().ToString("N0")).ToArray();

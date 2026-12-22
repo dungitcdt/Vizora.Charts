@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
 
 namespace Vizora.Charts;
 
@@ -67,12 +70,173 @@ public sealed partial class ChartModel
         }
     }
 
-    public string FormatValue(double value, ValueAxis axis = ValueAxis.Primary, string format = "G10")
+    private bool hideZeroValues;
+
+    [Category("Định dạng"), DefaultValue(false)]
+    [Description("Ẩn giá trị dữ liệu bằng 0 trên nhãn, tooltip và bảng số liệu. Giữ nguyên mốc 0 trên trục.")]
+    public bool HideZeroValues
     {
-        var secondary = axis == ValueAxis.Secondary;
-        var unit = GetAxis(axis).NumericScaleUnit ?? NumericScaleUnit;
-        var formatter = secondary ? SecondaryValueFormatter : ValueFormatter;
-        var scaled = value / unit.GetDivisor();
-        return formatter?.Invoke(scaled) ?? scaled.ToString(format);
+        get => hideZeroValues;
+        set => Set(ref hideZeroValues, value);
     }
+
+    private string numberFormat = "N1";
+    private string dateFormat = "d";
+    private string scaledNumberFormat = "N2";
+    private string scaleColumns = "*";
+    private HashSet<string>? allowedColumns;
+
+    [Category("Định dạng"), DefaultValue("N1")]
+    public string NumberFormat
+    {
+        get => numberFormat;
+        set => Set(ref numberFormat, ValidateFormat(value, "N1", 1234.5));
+    }
+
+    [Category("Định dạng"), DefaultValue("d")]
+    public string DateFormat
+    {
+        get => dateFormat;
+        set => Set(ref dateFormat, ValidateFormat(value, "d", DateTime.Today));
+    }
+
+    [Category("Định dạng"), DefaultValue("N2")]
+    public string ScaledNumberFormat
+    {
+        get => scaledNumberFormat;
+        set => Set(ref scaledNumberFormat, ValidateFormat(value, "N2", 1234.5));
+    }
+
+    [Category("Định dạng"), DefaultValue("*")]
+    [Description("Tên cột Y cách nhau bởi dấu phẩy hoặc chấm phẩy. * chọn tất cả, để trống để không chia.")]
+    public string ScaleColumns
+    {
+        get => scaleColumns;
+        set
+        {
+            var text = value?.Trim() ?? "*";
+            if (text == scaleColumns)
+            {
+                return;
+            }
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var token in text.Split(',', ';'))
+            {
+                var key = token.Trim();
+                if (key.Length != 0)
+                {
+                    names.Add(key);
+                }
+            }
+            allowedColumns = names.Contains("*") ? null : names;
+            Set(ref scaleColumns, text);
+        }
+    }
+
+    private static string ValidateFormat(string? format, string fallback, IFormattable sample)
+    {
+        if (string.IsNullOrWhiteSpace(format))
+        {
+            return fallback;
+        }
+        // Reject malformed patterns before changing the model or entering a paint callback.
+        _ = sample.ToString(format, CultureInfo.CurrentCulture);
+        return format!;
+    }
+
+    private bool CanScale(SeriesBase series)
+    {
+        if (allowedColumns == null)
+        {
+            return true;
+        }
+        var source = series.PivotSource ?? series;
+        var key = source.YMember.Length == 0 ? source.Name : source.YMember;
+        return !string.IsNullOrWhiteSpace(key) && allowedColumns.Contains(key.Trim());
+    }
+
+    // A shared tick must describe every visible series on its axis.
+    private bool CanScaleAxis(ValueAxis axis)
+    {
+        if (allowedColumns == null)
+        {
+            return true;
+        }
+        var found = false;
+        foreach (var series in RenderSeries)
+        {
+            if (series.Axis != axis)
+            {
+                continue;
+            }
+            if (!CanScale(series))
+            {
+                return false;
+            }
+            found = true;
+        }
+        return found;
+    }
+
+    public string FormatValue(double value, ValueAxis axis = ValueAxis.Primary, string? format = null)
+        => HideZeroValues && value == 0 ? string.Empty : FormatNumber(value, axis, CanScaleAxis(axis), format);
+
+    internal string FormatAxisValue(double value, ValueAxis axis = ValueAxis.Primary)
+        => FormatNumber(value, axis, CanScaleAxis(axis), null);
+
+    internal static string JoinValues(string first, string separator, string second)
+    {
+        if (string.IsNullOrEmpty(first))
+        {
+            return second;
+        }
+        return string.IsNullOrEmpty(second) ? first : first + separator + second;
+    }
+
+    public string FormatSeriesValue(double value, SeriesBase series, string? format = null)
+    {
+        if (series == null)
+        {
+            throw new ArgumentNullException(nameof(series));
+        }
+        return HideZeroValues && value == 0 ? string.Empty : FormatNumber(value, series.Axis, CanScale(series), format);
+    }
+
+    internal string FormatDataLabel(double value, SeriesBase series, string format)
+    {
+        if (HideZeroValues && value == 0)
+        {
+            return string.Empty;
+        }
+        if (format.Length != 0)
+        {
+            try
+            {
+                return FormatNumber(value, series.Axis, CanScale(series), format, useFormatter: false);
+            }
+            catch (FormatException)
+            {
+                // Incomplete patterns can appear while editing the series in the property grid.
+            }
+        }
+        return FormatSeriesValue(value, series);
+    }
+
+    private string FormatNumber(double value, ValueAxis axis, bool allowed, string? format, bool useFormatter = true)
+    {
+        var unit = allowed ? GetAxis(axis).NumericScaleUnit ?? NumericScaleUnit : BravoNumericScaleUnitEnum.None;
+        var formatter = axis == ValueAxis.Secondary ? SecondaryValueFormatter : ValueFormatter;
+        var displayed = value / unit.GetDivisor();
+        var pattern = format ?? (unit == BravoNumericScaleUnitEnum.None ? NumberFormat : ScaledNumberFormat);
+        return (useFormatter ? formatter?.Invoke(displayed) : null)
+            ?? displayed.ToString(pattern, CultureInfo.CurrentCulture);
+    }
+
+    public string FormatLabel(ChartPoint point)
+        => LabelFormatter?.Invoke(point) ?? point.Kind switch
+        {
+            AxisKind.Category => point.Category!,
+            AxisKind.DateTime => point.Date.ToString(DateFormat, CultureInfo.CurrentCulture),
+            _ => point.X.ToString(NumberFormat, CultureInfo.CurrentCulture)
+        };
 }

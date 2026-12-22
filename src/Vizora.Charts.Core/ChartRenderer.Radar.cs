@@ -160,7 +160,7 @@ public sealed partial class ChartRenderer
                 vertices[i] = p;
 
                 var bounds = new BarGeometry(p.X - 7, p.Y - 7, 14, 14, 7);
-                var text = $"{labels[i]}  ·  {Name(s, model.CurrentSeries.IndexOfSeries(s))}   {Format(value)}";
+                var text = $"{labels[i]}  ·  {Name(s, model.CurrentSeries.IndexOfSeries(s))}   {model.FormatSeriesValue(value, s)}";
                 hits.Add(new Hit(s, point, bounds, (x, y) => bounds.Contains(x, y) ? text : null));
             }
 
@@ -198,7 +198,7 @@ public sealed partial class ChartRenderer
         (double X, double Y) At(int index, double fraction)
             => (cx + directions[index].X * radius * fraction, cy + directions[index].Y * radius * fraction);
 
-        string Format(double value) => model.FormatValue(value, format: "G5");
+        string Format(double value) => model.FormatAxisValue(value);
     }
 
     private static double AutomaticMaximum(double peak)

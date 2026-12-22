@@ -43,20 +43,20 @@ internal static partial class Program
             Math.Abs(bars[2].Height - 5 * unit) < 1e-6 && Math.Abs(bars[5].Height - 3 * unit) < 1e-6,
             "Waterfall crosses zero and preserves the running balance through totals");
         Check(chart.Shapes[1].Color == series.DecreaseColor && chart.Shapes[3].Color == series.IncreaseColor &&
-            chart.Shapes[5].Color == series.Color && chart.Labels.Contains("+8") && bars[4].Height == 1,
+            chart.Shapes[5].Color == series.Color && chart.Labels.Contains("+" + 8d.ToString("N1")) && bars[4].Height == 1,
             "Waterfall colors, signed change and zero step");
         string? Hover(int index)
         {
             var bar = bars[index];
             return renderer.HitTest(bar.X + bar.Width / 2, bar.Y + bar.Height / 2);
         }
-        Check(Hover(3)?.Contains("-5 → 3") == true && Hover(5)?.EndsWith("3") == true,
+        Check(Hover(3)?.Contains($"{-5:N1} → {3:N1}") == true && Hover(5)?.EndsWith(3d.ToString("N1")) == true,
             "Waterfall hover reports the actual balance");
 
         series.ShowConnectors = false;
         series.ShowValues = false;
         var plain = Render();
-        Check(plain.Lines == chart.Lines - 5 && !plain.Labels.Contains("+8"), "Waterfall optional lines and labels");
+        Check(plain.Lines == chart.Lines - 5 && !plain.Labels.Contains("+" + 8d.ToString("N1")), "Waterfall optional lines and labels");
         var xml = ChartXml.Serialize(model);
         var copy = ChartXml.Deserialize(xml);
         Check(copy.Series[0] is WaterfallSeries restored && !restored.ShowConnectors &&

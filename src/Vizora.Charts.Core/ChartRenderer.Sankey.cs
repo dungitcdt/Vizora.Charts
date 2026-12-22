@@ -34,7 +34,7 @@ public sealed partial class ChartRenderer
         var size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
         var bold = (canvas as IChartTextDefaults)?.Bold ?? false;
         var last = graph.Nodes.Max(n => n.Level);
-        string Format(double value) => model.FormatValue(value, format: "G6");
+        string Format(double value) => model.FormatSeriesValue(value, series);
         string Label(SankeyLayout.Node node)
         {
             var name = series.ShowLabels ? node.Name : "";
@@ -82,7 +82,17 @@ public sealed partial class ChartRenderer
         {
             var bounds = new BarGeometry(node.X, node.Y, graph.Width, node.Height);
             var point = new ChartPoint(node.Name, node.Weight);
-            var tooltip = $"{node.Name}   ·   Vào {Format(node.Incoming)}   ·   Ra {Format(node.Outgoing)}";
+            var tooltip = node.Name;
+            var incomingText = Format(node.Incoming);
+            var outgoingText = Format(node.Outgoing);
+            if (incomingText.Length > 0)
+            {
+                tooltip += $"   ·   Vào {incomingText}";
+            }
+            if (outgoingText.Length > 0)
+            {
+                tooltip += $"   ·   Ra {outgoingText}";
+            }
             var hit = new Hit(series, point, bounds, (x, y) => bounds.Contains(x, y) ? tooltip : null);
             hit.Highlight = (overlay, t) =>
             {

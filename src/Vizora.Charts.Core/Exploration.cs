@@ -193,10 +193,15 @@ public sealed partial class ChartRenderer
             {
                 var p = h.Point!.Value;
                 var index = cachedModel!.CurrentSeries.IndexOfSeries(h.Series);
-                var value = p.IsRange ? cachedModel.FormatValue(p.Low!.Value, h.Series.Axis) + " – " : "";
-                return Name(h.Series, index) + "   " + value + cachedModel.FormatValue(p.Y!.Value, h.Series.Axis);
-            });
-            groups.Add((pos, domain.Format(point) + Environment.NewLine + string.Join(Environment.NewLine, rows)));
+                var low = p.IsRange ? cachedModel.FormatSeriesValue(p.Low!.Value, h.Series) : "";
+                var value = ChartModel.JoinValues(low, " – ", cachedModel.FormatSeriesValue(p.Y!.Value, h.Series));
+                return value.Length == 0 ? "" : Name(h.Series, index) + "   " + value;
+            }).Where(row => row.Length > 0);
+            var body = string.Join(Environment.NewLine, rows);
+            if (body.Length > 0)
+            {
+                groups.Add((pos, domain.Format(point) + Environment.NewLine + body));
+            }
         }
         groups.Sort((a, b) => a.Position.CompareTo(b.Position));
     }

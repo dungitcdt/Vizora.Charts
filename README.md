@@ -229,6 +229,26 @@ Set `model.XAxisLabelMaxLength = 9;` to show “Nông thủy sản Đồng Tháp
 
 ## Numeric display units
 
+### Number and date formats (1.24)
+
+Set the following properties on `ChartModel` or edit them in the designer under **Tổng quan → Định dạng và đơn vị**. XML stores all four settings. Formats follow the current .NET culture.
+
+```csharp
+model.NumberFormat = "N1";
+model.DateFormat = "d";
+model.ScaledNumberFormat = "N2";
+model.ScaleColumns = "*";
+model.HideZeroValues = false;
+```
+
+Set `model.HideZeroValues = true` to hide exact zero data values before scaling or rounding. Axis ticks and source data stay unchanged.
+
+For example, set `model.NumericScaleUnit = BravoNumericScaleUnitEnum.Million` and `model.ScaleColumns = "Revenue,Profit"` to divide just those two measures by one million for display. Match the original `YMember` even after pivoting. Series without a Y field use `Name`. Names are case-insensitive and separated by commas or semicolons. An empty list disables scaling.
+
+Mixed axes display raw ticks. Labels, tooltips and table cells use the scale of their series. Use `model.FormatSeriesValue(value, series)` in custom series. Delegate formatters and explicit data label formats take priority. Set `DateFormat` to `HH:mm` for intraday labels.
+
+### Scale units
+
 Set the unit on the shared chart model in WinForms or WPF. For example, display 2,500,000 as 2.5 million while keeping the secondary axis in its original units.
 
 ```csharp
@@ -327,10 +347,10 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.23.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.24.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.23.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.24.0 --source $feed
 ```
 
 ## Create the model

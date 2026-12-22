@@ -229,15 +229,9 @@ public sealed partial class ChartRenderer
             canvas.Text(text, (width - canvas.Measure(text, 14)) / 2, (height + top) / 2 - 10, 14, Muted);
         }
 
-        string Value(double value) => model.FormatValue(value, format: "G10");
+        string Value(double value) => model.FormatSeriesValue(value, series);
 
-        string Label(ChartPoint point) => model.LabelFormatter?.Invoke(point)
-            ?? (point.Kind switch
-            {
-                AxisKind.Category => point.Category!,
-                AxisKind.DateTime => point.Date.ToString("dd/MM/yyyy"),
-                _ => point.X.ToString("G10")
-            });
+        string Label(ChartPoint point) => model.FormatLabel(point);
     }
 
     private static void DrawPercentage(IChartCanvas canvas, CircularSeries series, SliceGeometry g, SliceInfo slice)

@@ -45,12 +45,17 @@ public sealed partial class ChartRenderer
         var area = Header(canvas, model, width, height, entries);
         var size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
         var bold = (canvas as IChartTextDefaults)?.Bold ?? false;
-        var values = points.Select(p => model.FormatValue(p.Y!.Value, format: "G6")).ToArray();
+        var values = points.Select(p => model.FormatSeriesValue(p.Y!.Value, series)).ToArray();
         var rates = new string[points.Count];
         for (var i = 0; i < points.Count; i++)
         {
             var previous = points[Math.Max(0, i - 1)].Y!.Value;
             var rate = previous > 0 ? points[i].Y!.Value / previous * 100 : double.NaN;
+            if (model.HideZeroValues && points[i].Y == 0)
+            {
+                rates[i] = "";
+                continue;
+            }
             rates[i] = double.IsInfinity(rate) || double.IsNaN(rate) ? "—" : $"{rate:0.#}%";
         }
 
@@ -120,8 +125,8 @@ public sealed partial class ChartRenderer
             var lower = widths[i + 1];
             var extent = Math.Max(upper, lower);
             var bounds = new BarGeometry(center - extent, top, extent * 2, row);
-            var tooltip = $"{labels[i]}   ·   {values[i]}";
-            if (i > 0)
+            var tooltip = ChartModel.JoinValues(labels[i], "   ·   ", values[i]);
+            if (i > 0 && rates[i].Length > 0)
             {
                 tooltip += $"   ·   {rates[i]} so với {labels[i - 1]}";
             }

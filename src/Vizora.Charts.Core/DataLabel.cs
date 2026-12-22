@@ -168,19 +168,7 @@ public sealed partial class ChartRenderer
             }
 
             var options = series.DataLabel;
-            var text = model.FormatValue(value, series.Axis);
-            if (options.Format.Length > 0)
-            {
-                var unit = model.GetAxis(series.Axis).NumericScaleUnit ?? model.NumericScaleUnit;
-                try
-                {
-                    text = (value / unit.GetDivisor()).ToString(options.Format);
-                }
-                catch (FormatException)
-                {
-                    // Keep the normal value formatter while editing an incomplete format.
-                }
-            }
+            var text = model.FormatDataLabel(value, series, options.Format);
             if (string.IsNullOrEmpty(text))
             {
                 continue;
