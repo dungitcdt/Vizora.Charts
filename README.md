@@ -51,6 +51,8 @@ Use **Xem trước** for the full preview, **Thuộc tính** to edit series prop
 
 ## Analysis and export (1.22)
 
+[See all seven new examples in motion](#vizora-122)
+
 Find **Range Area** under Area, **Histogram** under Column, **Pareto** under Kết hợp, and **Bullet** under Bar. Use separate charts for each example. Range Area accepts `ChartPoint.Range` or bound `LowMember` and `YMember` fields without stacking. Histogram uses equal-width bins and includes the maximum in the last bin. Pareto groups repeated categories before sorting. Bullet uses one target per unstacked bar series. Add `StripLines` for performance bands.
 
 ```csharp
@@ -237,7 +239,25 @@ ChartPalette.Aurora.ApplyTo(model);
 
 ## Chart gallery
 
-All 24 examples below are available in the WinForms and WPF demos. These previews use the WPF renderer. Select any image to see it at full size.
+All 31 examples below are available in both desktop demos. Select an image to view it at full size.
+
+### Vizora 1.22
+
+The seven new examples pair a WinForms still with a WPF animation. In **Linked Charts**, selecting a quarter on the left updates sales by channel on the right. In **Range Selector**, two sliders set the first and last visible months.
+
+| Example | WinForms still | WPF animation |
+| --- | --- | --- |
+| **Range Area** | [![Daily lows and highs over two weeks](docs/images/range-area.png)](docs/images/range-area.png) | [![A temperature band changes with each forecast](docs/images/range-area.gif)](docs/images/range-area.gif) |
+| **Histogram** | [![Processing times for 500 orders in eight bins](docs/images/histogram.png)](docs/images/histogram.png) | [![Order counts change across five-minute intervals](docs/images/histogram.gif)](docs/images/histogram.gif) |
+| **Pareto** | [![Defect counts and cumulative percentage](docs/images/pareto.png)](docs/images/pareto.png) | [![Sorted bars and the cumulative line update together](docs/images/pareto.gif)](docs/images/pareto.gif) |
+| **Bullet Chart** | [![Four branches compared with a 100% target](docs/images/bullet.png)](docs/images/bullet.png) | [![Actual results move against fixed target markers](docs/images/bullet.gif)](docs/images/bullet.gif) |
+| **SVG / PDF** | [![Monthly revenue chart used for both vector files](docs/images/vector-export.png)](docs/images/vector-export.png) | [![Revenue changes in the chart used for export](docs/images/vector-export.gif)](docs/images/vector-export.gif) |
+| **Linked Charts** | [![Sales by channel for the second quarter](docs/images/linked-charts.png)](docs/images/linked-charts.png) | [![Selecting each quarter updates the channel breakdown](docs/images/linked-charts.gif)](docs/images/linked-charts.gif) |
+| **Range Selector** | [![Monthly sales from January to December 2025](docs/images/range-selector.png)](docs/images/range-selector.png) | [![Two sliders narrow the three-year series to six months](docs/images/range-selector.gif)](docs/images/range-selector.gif) |
+
+Open the monthly revenue chart as [SVG](docs/images/vector-export.svg) or [PDF](docs/images/vector-export.pdf). The GIF shows the chart animating in the app. Both exported files are static.
+
+### More chart examples
 
 | Chart | Still image | Entrance and data update |
 | --- | --- | --- |

@@ -8,6 +8,8 @@ Thư viện biểu đồ Cartesian, Radar, Pie, Doughnut và Gauge cho WinForms 
 
 ## Phân tích và xuất biểu đồ (1.22)
 
+[Xem ảnh và chuyển động của 7 mẫu mới](#vizora-122)
+
 Trong tab **Biểu đồ**, tìm **Range Area** ở nhóm Vùng, **Histogram** ở Cột, **Pareto** ở Kết hợp và **Bullet** ở Thanh. Các mẫu dùng biểu đồ riêng. Range Area nhận `ChartPoint.Range` hoặc cặp trường `LowMember` và `YMember` khi không xếp chồng. Histogram chia khoảng đều và tính giá trị lớn nhất vào khoảng cuối. Pareto cộng gộp nhóm trùng tên trước khi sắp xếp. Bullet dùng một mục tiêu cho mỗi chuỗi thanh không xếp chồng. Có thể thêm `StripLines` để tô các vùng đánh giá.
 
 ```csharp
@@ -189,7 +191,25 @@ ChartPalette.Aurora.ApplyTo(model);
 
 ## Thư viện hình ảnh
 
-Cả 24 mẫu dưới đây đều có trong demo WinForms và WPF. Ảnh được kết xuất bằng WPF. Bấm vào ảnh để xem ở kích thước đầy đủ.
+Cả 31 mẫu dưới đây đều có trong demo WinForms và WPF. Bấm vào ảnh để xem ở kích thước đầy đủ.
+
+### Vizora 1.22
+
+Bảy mẫu mới đặt ảnh tĩnh từ WinForms cạnh GIF từ WPF. Trong **Linked Charts**, chọn một quý bên trái để xem doanh thu từng kênh bên phải. Trong **Range Selector**, hai thanh trượt giới hạn khoảng tháng hiển thị.
+
+| Mẫu | Ảnh tĩnh · WinForms | Chuyển động · WPF |
+| --- | --- | --- |
+| **Range Area** | [![Nhiệt độ thấp nhất và cao nhất trong 14 ngày](docs/images/range-area.png)](docs/images/range-area.png) | [![Dải nhiệt độ thay đổi theo từng đợt dự báo](docs/images/range-area.gif)](docs/images/range-area.gif) |
+| **Histogram** | [![Thời gian xử lý 500 đơn hàng chia thành tám khoảng](docs/images/histogram.png)](docs/images/histogram.png) | [![Số đơn hàng thay đổi theo từng khoảng năm phút](docs/images/histogram.gif)](docs/images/histogram.gif) |
+| **Pareto** | [![Số lỗi và tỷ lệ tích lũy theo nguyên nhân](docs/images/pareto.png)](docs/images/pareto.png) | [![Cột số lỗi và đường tỷ lệ tích lũy cùng cập nhật](docs/images/pareto.gif)](docs/images/pareto.gif) |
+| **Bullet Chart** | [![Kết quả bốn chi nhánh so với mục tiêu 100%](docs/images/bullet.png)](docs/images/bullet.png) | [![Thanh thực hiện thay đổi so với vạch chỉ tiêu cố định](docs/images/bullet.gif)](docs/images/bullet.gif) |
+| **SVG / PDF** | [![Doanh thu tháng trong hai tệp vector mẫu](docs/images/vector-export.png)](docs/images/vector-export.png) | [![Biểu đồ doanh thu cập nhật trước khi xuất tệp](docs/images/vector-export.gif)](docs/images/vector-export.gif) |
+| **Linked Charts** | [![Doanh thu từng kênh trong quý 2](docs/images/linked-charts.png)](docs/images/linked-charts.png) | [![Chọn từng quý để cập nhật doanh thu theo kênh](docs/images/linked-charts.gif)](docs/images/linked-charts.gif) |
+| **Range Selector** | [![Doanh thu từ tháng 1 đến tháng 12 năm 2025](docs/images/range-selector.png)](docs/images/range-selector.png) | [![Hai thanh trượt thu hẹp dữ liệu từ ba năm xuống sáu tháng](docs/images/range-selector.gif)](docs/images/range-selector.gif) |
+
+Mở biểu đồ doanh thu tháng đã xuất dưới dạng [SVG](docs/images/vector-export.svg) hoặc [PDF](docs/images/vector-export.pdf). GIF minh họa chuyển động của biểu đồ trong ứng dụng. Hai tệp xuất là ảnh tĩnh.
+
+### Các mẫu biểu đồ khác
 
 | Biểu đồ | Ảnh tĩnh | Hiển thị lần đầu và đổi dữ liệu |
 | --- | --- | --- |
