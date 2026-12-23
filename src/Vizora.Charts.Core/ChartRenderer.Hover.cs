@@ -10,7 +10,10 @@ namespace Vizora.Charts;
 
 internal interface IHoverCanvas : ICircularCanvas, IClipCanvas
 {
-    double Opacity { set; }
+    double Opacity
+    {
+        set;
+    }
 }
 
 public sealed partial class ChartRenderer
@@ -32,7 +35,10 @@ public sealed partial class ChartRenderer
     private Highlight? incoming, outgoing;
     private double started, duration, from, fadeFrom;
     internal static double Now => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
-    internal bool Animating { get; private set; }
+    internal bool Animating
+    {
+        get; private set;
+    }
     internal bool HasHighlight => incoming != null || outgoing != null || cursor.HasValue;
 
     internal void ResetHover()
@@ -44,11 +50,23 @@ public sealed partial class ChartRenderer
 
     internal void AdvanceHover(double now)
     {
-        if (!Animating) return;
+        if (!Animating)
+        {
+            return;
+        }
+
         var t = duration <= 0 ? 1 : Math.Min(1, Math.Max(0, (now - started) / duration));
         var rest = (1 - t) * (1 - t) * (1 - t);
-        if (incoming != null) incoming.Strength = 1 - (1 - from) * rest;
-        if (outgoing != null) outgoing.Strength = fadeFrom * rest;
+        if (incoming != null)
+        {
+            incoming.Strength = 1 - (1 - from) * rest;
+        }
+
+        if (outgoing != null)
+        {
+            outgoing.Strength = fadeFrom * rest;
+        }
+
         if (t >= 1)
         {
             outgoing = null;
@@ -58,11 +76,26 @@ public sealed partial class ChartRenderer
 
     private void Transition(Highlight? next, double now, int milliseconds)
     {
-        if (incoming?.Key == next?.Key) return;
+        if (incoming?.Key == next?.Key)
+        {
+            return;
+        }
+
         AdvanceHover(now);
-        if (outgoing != null && next?.Key == outgoing.Key) next = outgoing;
-        if (incoming != null) outgoing = incoming;
-        else if (next == outgoing) outgoing = null;
+        if (outgoing != null && next?.Key == outgoing.Key)
+        {
+            next = outgoing;
+        }
+
+        if (incoming != null)
+        {
+            outgoing = incoming;
+        }
+        else if (next == outgoing)
+        {
+            outgoing = null;
+        }
+
         incoming = next;
         from = incoming?.Strength ?? 0;
         fadeFrom = outgoing?.Strength ?? 0;
@@ -85,9 +118,16 @@ public sealed partial class ChartRenderer
         {
             foreach (var slice in slices)
             {
-                if (!slice.Shape.Contains(x, y) && slice.Row?.Contains(x, y) != true) continue;
+                if (!slice.Shape.Contains(x, y) && slice.Row?.Contains(x, y) != true)
+                {
+                    continue;
+                }
+
                 if (incoming?.Key != slice.Info)
+                {
                     Transition(new Highlight(slice.Info, (c, t) => DrawSliceHover(c, slice.Shape, slice.Row, slice.Info, t)), now, milliseconds);
+                }
+
                 return slice.Info.Tooltip;
             }
 
@@ -137,18 +177,36 @@ public sealed partial class ChartRenderer
             canvas.Line(plot.X, at.Y, plot.X + plot.Width, at.Y, Muted, 1);
             canvas.Line(at.X, plot.Y, at.X, plot.Y + plot.Height, Muted, 1);
         }
-        if (!HasHighlight) return;
+        if (!HasHighlight)
+        {
+            return;
+        }
+
         var clip = plot.Width > 0;
-        if (clip) canvas.PushClip(plot.X - margin, plot.Y - TopMargin, plot.Width + 2 * margin, plot.Height + BottomMargin + TopMargin);
+        if (clip)
+        {
+            canvas.PushClip(plot.X - margin, plot.Y - TopMargin, plot.Width + 2 * margin, plot.Height + BottomMargin + TopMargin);
+        }
+
         try
         {
-            if (outgoing?.Strength > .001) outgoing.Paint(canvas, outgoing.Strength);
-            if (incoming?.Strength > .001) incoming.Paint(canvas, incoming.Strength);
+            if (outgoing?.Strength > .001)
+            {
+                outgoing.Paint(canvas, outgoing.Strength);
+            }
+
+            if (incoming?.Strength > .001)
+            {
+                incoming.Paint(canvas, incoming.Strength);
+            }
         }
         finally
         {
             canvas.Opacity = 1;
-            if (clip) canvas.PopClip();
+            if (clip)
+            {
+                canvas.PopClip();
+            }
         }
     }
 
@@ -180,7 +238,8 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        double x = hit.X, y = hit.Y;
+        var x = hit.X;
+        var y = hit.Y;
         var scatter = hit.Series is ScatterSeries;
         var radius = scatter ? b.Radius : 4.5;
         if (!scatter)

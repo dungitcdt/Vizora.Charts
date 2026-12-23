@@ -76,7 +76,9 @@ internal static partial class Program
         var live = new ChartModel { DataSource = rows };
         live.Series.Add(new LineSeries
         {
-            XMember = "Amount", YMember = "Name", PivotMember = "Name",
+            XMember = "Amount",
+            YMember = "Name",
+            PivotMember = "Name",
             PivotAggregation = PivotAggregation.Count
         });
         Check(live.DisplaySeries[0].Items[0].X == 4 && live.DisplaySeries[0].Items[1].Y == 1,

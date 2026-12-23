@@ -119,7 +119,7 @@ public sealed partial class ChartRenderer
                 continue;
             }
 
-            bool middle = node.Level > 0 && node.Level < last;
+            var middle = node.Level > 0 && node.Level < last;
             var room = middle ? (plot.Width - graph.Width) / last - graph.Width - 18
                 : (node.Level == 0 ? left : right) - 7;
             if (room < size)
@@ -129,7 +129,7 @@ public sealed partial class ChartRenderer
 
             text = Fit(canvas, text, room, size, bold);
             var w = canvas.Measure(text, size, bold);
-            double x = node.Level == 0 ? node.X - w - 7 : node.X + graph.Width + 7;
+            var x = node.Level == 0 ? node.X - w - 7 : node.X + graph.Width + 7;
             series.DrawLabel(canvas, new ChartPoint(node.Name, node.Weight), text, x, y, size,
                 Ink, bold, middle ? theme.Background : null);
             bottoms[node.Level] = y + size * 1.5 + 2;
@@ -138,13 +138,13 @@ public sealed partial class ChartRenderer
 
     private static bool InsideRibbon((double X, double Y)[] outline, double thickness, double x, double y)
     {
-        int hi = outline.Length / 2 - 1;
+        var hi = outline.Length / 2 - 1;
         if (x < outline[0].X || x > outline[hi].X)
         {
             return false;
         }
 
-        int lo = 0;
+        var lo = 0;
         while (hi - lo > 1)
         {
             var mid = (lo + hi) / 2;

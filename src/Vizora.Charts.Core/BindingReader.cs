@@ -11,7 +11,10 @@ internal sealed class BindingReader
     private readonly PropertyDescriptorCollection? schema;
     private readonly Dictionary<(Type, string), PropertyDescriptor> accessors = new();
 
-    internal ChartLocalization Localization { get; }
+    internal ChartLocalization Localization
+    {
+        get;
+    }
 
     internal BindingReader(ITypedList? list, ChartLocalization localization)
     {

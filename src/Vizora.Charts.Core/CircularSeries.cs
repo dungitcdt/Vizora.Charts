@@ -11,7 +11,10 @@ public interface ICircularCanvas : IChartCanvas
 // Degrees clockwise from the positive X direction. The start ray belongs to this slice.
 public readonly struct SliceGeometry
 {
-    internal IReadOnlyList<(double X, double Y)>? Outline { get; }
+    internal IReadOnlyList<(double X, double Y)>? Outline
+    {
+        get;
+    }
 
     internal SliceGeometry(double x, double y, double inner, double outer, double start, double sweep, double corner)
         : this(x, y, inner, outer, start, sweep)
@@ -71,14 +74,30 @@ public readonly struct SliceGeometry
 
     public bool Contains(double x, double y)
     {
-        double dx = x - X, dy = y - Y, distance = dx * dx + dy * dy;
+        var dx = x - X;
+        var dy = y - Y;
+        var distance = dx * dx + dy * dy;
         if (distance < InnerRadius * InnerRadius - 1e-8 || distance > OuterRadius * OuterRadius + 1e-8)
+        {
             return false;
-        if (SweepAngle >= 360) return true;
+        }
+
+        if (SweepAngle >= 360)
+        {
+            return true;
+        }
+
         var angle = (Math.Atan2(dy, dx) * 180 / Math.PI - StartAngle) % 360;
-        if (angle < 0) angle += 360;
+        if (angle < 0)
+        {
+            angle += 360;
+        }
         // Snap floating-point noise on a shared ray to the following sector.
-        if (360 - angle < 1e-10) angle = 0;
+        if (360 - angle < 1e-10)
+        {
+            angle = 0;
+        }
+
         if (angle >= SweepAngle - 1e-10)
         {
             return false;

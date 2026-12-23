@@ -17,7 +17,10 @@ public partial class ChartControl
 
 internal sealed class ChartDesignerDialog : Form
 {
-    internal ChartDesign Design { get; }
+    internal ChartDesign Design
+    {
+        get;
+    }
     private readonly ChartControl preview;
     private readonly Panel settings = new() { AutoScroll = true };
     private readonly Panel navigation = new() { AutoScroll = true, BackColor = Color.FromArgb(248, 250, 253) };
@@ -28,9 +31,16 @@ internal sealed class ChartDesignerDialog : Form
     private readonly Label error = new();
     private readonly TextBox xml = new()
     {
-        Name = "Xml", Multiline = true, WordWrap = false, ScrollBars = ScrollBars.Both,
-        MaxLength = 0, Dock = DockStyle.Fill, Visible = false, AcceptsReturn = true,
-        Font = new Font("Consolas", 10), BackColor = Color.FromArgb(247, 249, 253)
+        Name = "Xml",
+        Multiline = true,
+        WordWrap = false,
+        ScrollBars = ScrollBars.Both,
+        MaxLength = 0,
+        Dock = DockStyle.Fill,
+        Visible = false,
+        AcceptsReturn = true,
+        Font = new Font("Consolas", 10),
+        BackColor = Color.FromArgb(247, 249, 253)
     };
     private readonly CheckBox data = new() { AutoSize = true, Anchor = AnchorStyles.Left };
     private readonly Button toggle = Command("XML...");
@@ -61,7 +71,9 @@ internal sealed class ChartDesignerDialog : Form
         ForeColor = Ink;
         preview = new ChartControl
         {
-            AnimationEnabled = false, Font = chart.Font, Dock = DockStyle.Fill
+            AnimationEnabled = false,
+            Font = chart.Font,
+            Dock = DockStyle.Fill
         };
 
         var content = new Panel { Dock = DockStyle.Fill };
@@ -79,11 +91,14 @@ internal sealed class ChartDesignerDialog : Form
         AcceptButton = apply;
         var footer = new TableLayoutPanel
         {
-            Dock = DockStyle.Bottom, ColumnCount = 6, AutoSize = true,
-            Padding = new Padding(15, 10, 15, 10), BackColor = Color.White
+            Dock = DockStyle.Bottom,
+            ColumnCount = 6,
+            AutoSize = true,
+            Padding = new Padding(15, 10, 15, 10),
+            BackColor = Color.White
         };
         footer.Paint += (_, e) => e.Graphics.DrawLine(Pens.Gainsboro, 0, 0, footer.Width, 0);
-        for (int i = 0; i < 6; i++)
+        for (var i = 0; i < 6; i++)
         {
             footer.ColumnStyles.Add(i == 3
                 ? new ColumnStyle(SizeType.Percent, 100)
@@ -113,8 +128,13 @@ internal sealed class ChartDesignerDialog : Form
     {
         var button = new Button
         {
-            Text = text, AutoSize = true, MinimumSize = new Size(86, 34), Padding = new Padding(8, 2, 8, 2),
-            FlatStyle = FlatStyle.Flat, BackColor = Color.White, Cursor = Cursors.Hand
+            Text = text,
+            AutoSize = true,
+            MinimumSize = new Size(86, 34),
+            Padding = new Padding(8, 2, 8, 2),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            Cursor = Cursors.Hand
         };
         button.FlatAppearance.BorderColor = Rgb(0xccd6e4);
         button.FlatAppearance.MouseOverBackColor = Rgb(0xeff4fd);
@@ -131,8 +151,11 @@ internal sealed class ChartDesignerDialog : Form
         var rail = new Panel { Dock = DockStyle.Left, Width = Px(184), BackColor = navigation.BackColor };
         var brand = new Label
         {
-            Text = "Vizora.Charts", Font = new Font("Segoe UI", Px(16), FontStyle.Bold, GraphicsUnit.Pixel),
-            Dock = DockStyle.Top, Height = Px(66), TextAlign = ContentAlignment.MiddleLeft,
+            Text = "Vizora.Charts",
+            Font = new Font("Segoe UI", Px(16), FontStyle.Bold, GraphicsUnit.Pixel),
+            Dock = DockStyle.Top,
+            Height = Px(66),
+            TextAlign = ContentAlignment.MiddleLeft,
             Padding = new Padding(Px(49), 0, 0, 0)
         };
         brand.Paint += (_, args) =>
@@ -140,7 +163,7 @@ internal sealed class ChartDesignerDialog : Form
             using var brush = new SolidBrush(Accent);
             args.Graphics.FillRectangle(brush, Px(13), Px(19), Px(28), Px(28));
             var heights = new[] { 8, 16, 12 };
-            for (int i = 0; i < heights.Length; i++)
+            for (var i = 0; i < heights.Length; i++)
             {
                 args.Graphics.FillRectangle(Brushes.White, Px(18 + i * 7), Px(41 - heights[i]), Px(4), Px(heights[i]));
             }
@@ -151,7 +174,9 @@ internal sealed class ChartDesignerDialog : Form
 
         var properties = new Panel
         {
-            Dock = DockStyle.Left, Width = Px(288), Padding = new Padding(Px(17), 0, 0, 0)
+            Dock = DockStyle.Left,
+            Width = Px(288),
+            Padding = new Padding(Px(17), 0, 0, 0)
         };
         properties.Paint += (_, args) => args.Graphics.DrawLine(Pens.Gainsboro, 0, 0, 0, properties.Height);
         heading.Dock = DockStyle.Top;
@@ -171,13 +196,18 @@ internal sealed class ChartDesignerDialog : Form
 
         var canvas = new Panel
         {
-            Dock = DockStyle.Fill, BackColor = Rgb(0xeff3f9), Padding = new Padding(Px(18), 0, Px(18), Px(18))
+            Dock = DockStyle.Fill,
+            BackColor = Rgb(0xeff3f9),
+            Padding = new Padding(Px(18), 0, Px(18), Px(18))
         };
         var status = new Panel { Dock = DockStyle.Top, Height = Px(57) };
         var caption = new Label
         {
-            Dock = DockStyle.Fill, Text = Design.Text("Xem trước"), Font = new Font("Segoe UI", Px(15), FontStyle.Bold, GraphicsUnit.Pixel),
-            TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(Px(15), 0, 0, 0)
+            Dock = DockStyle.Fill,
+            Text = Design.Text("Xem trước"),
+            Font = new Font("Segoe UI", Px(15), FontStyle.Bold, GraphicsUnit.Pixel),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(Px(15), 0, 0, 0)
         };
         caption.Paint += (_, args) =>
         {
@@ -211,7 +241,9 @@ internal sealed class ChartDesignerDialog : Form
         parent.AutoScrollPosition = Point.Empty;
         var table = new TableLayoutPanel
         {
-            ColumnCount = 1, AutoSize = true, Dock = DockStyle.Top,
+            ColumnCount = 1,
+            AutoSize = true,
+            Dock = DockStyle.Top,
             Padding = new Padding(Px(left), 0, Px(right), Px(12))
         };
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -220,8 +252,11 @@ internal sealed class ChartDesignerDialog : Form
 
     private Label Caption(string text, int before = 14) => new()
     {
-        Text = text.ToUpperInvariant(), ForeColor = Muted, AutoSize = true,
-        Font = new Font("Segoe UI", Px(11), FontStyle.Bold, GraphicsUnit.Pixel), Margin = new Padding(2, Px(before), 0, Px(8))
+        Text = text.ToUpperInvariant(),
+        ForeColor = Muted,
+        AutoSize = true,
+        Font = new Font("Segoe UI", Px(11), FontStyle.Bold, GraphicsUnit.Pixel),
+        Margin = new Padding(2, Px(before), 0, Px(8))
     };
 
     private void BuildFields()
@@ -345,7 +380,9 @@ internal sealed class ChartDesignerDialog : Form
             {
                 table.Controls.Add(new Label
                 {
-                    Text = Design.Text(field.Label), AutoSize = true, Margin = new Padding(1, Px(3), 0, Px(5))
+                    Text = Design.Text(field.Label),
+                    AutoSize = true,
+                    Margin = new Padding(1, Px(3), 0, Px(5))
                 });
             }
 
@@ -357,8 +394,10 @@ internal sealed class ChartDesignerDialog : Form
             {
                 var frame = new Panel
                 {
-                    BackColor = Color.White, Padding = new Padding(Px(7), Px(6), Px(7), Px(6)),
-                    Dock = DockStyle.Top, Height = Font.Height + Px(16),
+                    BackColor = Color.White,
+                    Padding = new Padding(Px(7), Px(6), Px(7), Px(6)),
+                    Dock = DockStyle.Top,
+                    Height = Font.Height + Px(16),
                     Margin = new Padding(2, 0, 2, Px(7))
                 };
                 frame.Paint += (_, args) => ControlPaint.DrawBorder(args.Graphics, frame.ClientRectangle,
@@ -375,8 +414,12 @@ internal sealed class ChartDesignerDialog : Form
                     {
                         var chip = new Button
                         {
-                            Width = Px(20), Height = Px(20), BackColor = Rgb(rgb), FlatStyle = FlatStyle.Flat,
-                            Margin = new Padding(0, 0, Px(5), Px(4)), Cursor = Cursors.Hand,
+                            Width = Px(20),
+                            Height = Px(20),
+                            BackColor = Rgb(rgb),
+                            FlatStyle = FlatStyle.Flat,
+                            Margin = new Padding(0, 0, Px(5), Px(4)),
+                            Cursor = Cursors.Hand,
                             AccessibleName = DesignField.Hex(rgb)
                         };
                         chip.FlatAppearance.BorderSize = 0;
@@ -402,7 +445,7 @@ internal sealed class ChartDesignerDialog : Form
                 pick.Margin = new Padding(2, 0, 2, Px(7));
                 pick.Paint += (_, args) =>
                 {
-                    for (int i = 0; i < palette.Colors.Count; i++)
+                    for (var i = 0; i < palette.Colors.Count; i++)
                     {
                         using var brush = new SolidBrush(Rgb(palette.Colors[i]));
                         var x = pick.Width - Px(9 + (palette.Colors.Count - i) * 17);

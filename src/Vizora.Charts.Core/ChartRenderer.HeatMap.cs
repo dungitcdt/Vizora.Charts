@@ -66,10 +66,10 @@ public sealed partial class ChartRenderer
 
         string Format(double value) => model.FormatSeriesValue(value, series);
         var scale = new List<LegendItem>();
-        int steps = min == max ? 1 : 5;
-        for (int i = 0; i < steps; i++)
+        var steps = min == max ? 1 : 5;
+        for (var i = 0; i < steps; i++)
         {
-            double t = i / 4.0;
+            var t = i / 4.0;
             var value = (1 - t) * min + t * max;
             scale.Add(new LegendItem(model.FormatAxisValue(value), series.CellColor(value, min, max), i));
         }
@@ -154,7 +154,7 @@ public sealed partial class ChartRenderer
     {
         double Linear(int shift)
         {
-            double c = ((color >> shift) & 255) / 255.0;
+            var c = ((color >> shift) & 255) / 255.0;
             return c <= .04045 ? c / 12.92 : Math.Pow((c + .055) / 1.055, 2.4);
         }
 

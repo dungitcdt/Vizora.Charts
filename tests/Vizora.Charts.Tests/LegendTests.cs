@@ -14,7 +14,10 @@ internal static partial class Program
         {
             Drawn++;
             if (canvas is IChartFontCanvas font)
+            {
                 CorrectFont &= font.FontFamily == FontFamily && font.Italic == Italic;
+            }
+
             base.DrawItem(canvas, item, bounds, theme);
         }
     }
@@ -33,17 +36,32 @@ internal static partial class Program
 
     private sealed class AxisProbe : IChartFontCanvas, IChartTextDefaults
     {
-        public string FontFamily { get; set; } = "Georgia";
-        public bool Italic { get; set; } = true;
+        public string FontFamily
+        {
+            get;
+            set;
+        } = "Georgia";
+        public bool Italic
+        {
+            get;
+            set;
+        } = true;
         public double FontSize => 18;
         public bool Bold => true;
         public readonly System.Collections.Generic.List<string> Labels = new();
-        public void Line(double x, double y, double x2, double y2, int color, double width) { }
-        public void Fill(double x, double y, double width, double height, double radius, int color) { }
+        public void Line(double x, double y, double x2, double y2, int color, double width)
+        {
+        }
+        public void Fill(double x, double y, double width, double height, double radius, int color)
+        {
+        }
         public double Measure(string text, double size, bool bold)
         {
             if (size != FontSize || bold != Bold || FontFamily != "Georgia" || !Italic)
+            {
                 throw new Exception("Axis font mismatch: " + text);
+            }
+
             return text.Length * size / 2;
         }
         public void Text(string text, double x, double y, double size, int color, bool bold)
@@ -155,7 +173,10 @@ internal static partial class Program
                 motion.Invalidate();
                 motion.Render(renderer, gdi, model, 800, 460, true, 650, 380, 0);
                 motion.Render(renderer, gdi, model, 800, 460, true, 650, 380, 650);
-                if (gdi.FontFamily != "Segoe UI" || gdi.Italic) throw new Exception("Font scope leaked");
+                if (gdi.FontFamily != "Segoe UI" || gdi.Italic)
+                {
+                    throw new Exception("Font scope leaked");
+                }
             }
         }
         Check(legend.CorrectFont, "legend font applies only inside legend in static and animated scenes");

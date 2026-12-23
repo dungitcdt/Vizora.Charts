@@ -20,7 +20,11 @@ public partial class ChartControl
         get => animateHover;
         set
         {
-            if (value == animateHover) return;
+            if (value == animateHover)
+            {
+                return;
+            }
+
             animateHover = value;
             StopHover();
             Invalidate();
@@ -38,7 +42,11 @@ public partial class ChartControl
     {
         hoverTimer.Stop();
         renderer.ResetHover();
-        if (hover != null && IsHandleCreated) tip.Hide(this);
+        if (hover != null && IsHandleCreated)
+        {
+            tip.Hide(this);
+        }
+
         hover = null;
     }
 
@@ -53,13 +61,21 @@ public partial class ChartControl
     private void Frame(object sender, EventArgs e)
     {
         renderer.AdvanceHover(ChartRenderer.Now);
-        if (!renderer.Animating) hoverTimer.Stop();
+        if (!renderer.Animating)
+        {
+            hoverTimer.Stop();
+        }
+
         Invalidate();
     }
 
     internal string? TrackPointer(double x, double y)
     {
-        if (IsAnimating) return null;
+        if (IsAnimating)
+        {
+            return null;
+        }
+
         if (!animateHover)
         {
             renderer.TrackCrosshair(x, y);
@@ -75,9 +91,15 @@ public partial class ChartControl
     {
         if (renderer.Animating)
         {
-            if (!hoverTimer.Enabled) hoverTimer.Start();
+            if (!hoverTimer.Enabled)
+            {
+                hoverTimer.Start();
+            }
         }
-        else if (Model?.Crosshair == true || (animateHover && hoverDuration == 0)) Invalidate();
+        else if (Model?.Crosshair == true || (animateHover && hoverDuration == 0))
+        {
+            Invalidate();
+        }
     }
 
     protected override void OnVisibleChanged(EventArgs e)
@@ -87,14 +109,21 @@ public partial class ChartControl
             StopHover();
             StopMotion();
         }
-        else InvalidateChart();
+        else
+        {
+            InvalidateChart();
+        }
 
         base.OnVisibleChanged(e);
     }
 
     private void PaintLayers(Graphics target)
     {
-        if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+        if (ClientSize.Width <= 0 || ClientSize.Height <= 0)
+        {
+            return;
+        }
+
         var dpi = target.DpiX;
         if (chartLayer == null || chartLayer.Size != ClientSize || Math.Abs(scale * 96 - dpi) > .01)
         {
@@ -119,7 +148,11 @@ public partial class ChartControl
         }
 
         target.DrawImageUnscaled(chartLayer, 0, 0);
-        if (!renderer.HasHighlight) return;
+        if (!renderer.HasHighlight)
+        {
+            return;
+        }
+
         target.ScaleTransform(scale, scale);
         target.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         renderer.DrawHover(new GdiCanvas(target, Font));

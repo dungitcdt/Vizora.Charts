@@ -58,8 +58,15 @@ public static class ChartExport
         private readonly HashSet<byte> alphas = new();
         private int clip;
         internal readonly StringBuilder Content = new();
-        public string FontFamily { get; set; } = "Segoe UI";
-        public bool Italic { get; set; }
+        public string FontFamily
+        {
+            get;
+            set;
+        } = "Segoe UI";
+        public bool Italic
+        {
+            get; set;
+        }
         public double FontSize => 12;
         public bool Bold => false;
 
@@ -133,7 +140,10 @@ public static class ChartExport
                 return;
             }
             using var path = new GraphicsPath();
-            float l = (float)x, t = (float)y, w = (float)width, h = (float)height;
+            var l = (float)x;
+            var t = (float)y;
+            var w = (float)width;
+            var h = (float)height;
             var d = Math.Min((float)(radius * 2), Math.Min(w, h));
             if (d < .01)
             {
@@ -168,9 +178,12 @@ public static class ChartExport
                 FillPolygon(sector.Outline, color, 255);
                 return;
             }
-            float x = (float)sector.X, y = (float)sector.Y;
-            float start = (float)sector.StartAngle, sweep = (float)sector.SweepAngle;
-            float r = (float)sector.OuterRadius, inner = (float)sector.InnerRadius;
+            var x = (float)sector.X;
+            var y = (float)sector.Y;
+            var start = (float)sector.StartAngle;
+            var sweep = (float)sector.SweepAngle;
+            var r = (float)sector.OuterRadius;
+            var inner = (float)sector.InnerRadius;
             if (r <= 0 || sweep == 0)
             {
                 return;
@@ -206,7 +219,7 @@ public static class ChartExport
             }
             var data = path.PathData;
             string XY(int i) => N(data.Points[i].X) + " " + N(data.Points[i].Y);
-            for (int i = 0; i < data.Points.Length; i++)
+            for (var i = 0; i < data.Points.Length; i++)
             {
                 var kind = data.Types[i] & 7;
                 if (kind == 3)

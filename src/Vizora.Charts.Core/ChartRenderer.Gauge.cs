@@ -11,7 +11,7 @@ public sealed partial class ChartRenderer
     {
         var entries = new List<SliceInfo>();
 
-        for (int i = 0; i < series.Items.Count; i++)
+        for (var i = 0; i < series.Items.Count; i++)
         {
             var point = series.Items[i];
 
@@ -76,7 +76,7 @@ public sealed partial class ChartRenderer
 
         (canvas as MotionScene)?.Begin(series, default, start);
 
-        for (int i = 0; i < entries.Count; i++)
+        for (var i = 0; i < entries.Count; i++)
         {
             var info = entries[i];
             var padding = info == SelectedSlice ? .035 : .10;

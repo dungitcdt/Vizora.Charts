@@ -6,9 +6,18 @@ namespace Vizora.Charts;
 
 public readonly struct BarSegment
 {
-    public ChartPoint Point { get; }
-    public double Start { get; }
-    public double End { get; }
+    public ChartPoint Point
+    {
+        get;
+    }
+    public double Start
+    {
+        get;
+    }
+    public double End
+    {
+        get;
+    }
     internal BarSegment(ChartPoint point, double start, double end)
     {
         Point = point;
@@ -25,10 +34,22 @@ internal sealed class BarLayout
         public double Total, Current;
     }
 
-    public int SlotCount { get; private set; }
-    public int[] Slots { get; }
-    public List<BarSegment>[] Segments { get; }
-    public string? Error { get; private set; }
+    public int SlotCount
+    {
+        get; private set;
+    }
+    public int[] Slots
+    {
+        get;
+    }
+    public List<BarSegment>[] Segments
+    {
+        get;
+    }
+    public string? Error
+    {
+        get; private set;
+    }
 
     public BarLayout(IList<SeriesBase> series, ChartLocalization? localization = null)
     {
@@ -53,12 +74,17 @@ internal sealed class BarLayout
                 Slots[i] = -1 - (int)area.Axis;
             }
             else if (column == null || column.Stacking == StackMode.None)
+            {
                 Slots[i] = SlotCount++;
+            }
             else
             {
                 var group = (column.Axis, column.StackGroup);
                 if (!groups.TryGetValue(group, out var slot))
+                {
                     groups[group] = slot = SlotCount++;
+                }
+
                 Slots[i] = slot;
             }
             if (series[i] is WaterfallSeries waterfall)
@@ -78,7 +104,11 @@ internal sealed class BarLayout
             var seen = new HashSet<(string?, double)>();
             foreach (var p in series[i].Items)
             {
-                if (!p.Y.HasValue) continue;
+                if (!p.Y.HasValue)
+                {
+                    continue;
+                }
+
                 if (!seen.Add((p.Category, p.X)))
                 {
                     Error = localization.Format(ChartTextKey.DuplicateX, series[i].Name);
@@ -91,7 +121,11 @@ internal sealed class BarLayout
                     continue;
                 }
                 var key = (Slots[i], p.Category, p.X, value < 0);
-                if (!sums.TryGetValue(key, out var sum)) sums[key] = sum = new Accumulator();
+                if (!sums.TryGetValue(key, out var sum))
+                {
+                    sums[key] = sum = new Accumulator();
+                }
+
                 sum.Total += Math.Abs(value);
                 if (double.IsInfinity(sum.Total))
                 {
@@ -114,7 +148,11 @@ internal sealed class BarLayout
             }
             foreach (var p in series[i].Items)
             {
-                if (!p.Y.HasValue) continue;
+                if (!p.Y.HasValue)
+                {
+                    continue;
+                }
+
                 var value = p.Y.Value;
                 var sum = sums[(Slots[i], p.Category, p.X, value < 0)];
                 var start = Project(sum.Current);

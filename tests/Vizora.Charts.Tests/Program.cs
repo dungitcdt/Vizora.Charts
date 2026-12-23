@@ -12,7 +12,10 @@ namespace Vizora.Charts.Tests;
 
 internal class Probe : IPolygonCanvas, IHoverCanvas
 {
-    double IHoverCanvas.Opacity { set => LastAlpha = value; }
+    double IHoverCanvas.Opacity
+    {
+        set => LastAlpha = value;
+    }
     public double LastAlpha;
     public int ClipDepth;
     public void PushClip(double x, double y, double w, double h) => ClipDepth++;
@@ -41,14 +44,27 @@ internal class Probe : IPolygonCanvas, IHoverCanvas
     public void Line(double x1, double y1, double x2, double y2, int color, double width)
     {
         Lines++;
-        if (width > 1) Segments++;
+        if (width > 1)
+        {
+            Segments++;
+        }
     }
     public void Fill(double x, double y, double width, double height, double radius, int color)
     {
         if (width != 10 || height != 10 || radius != 3)
+        {
             Shapes.Add((new BarGeometry(x, y, width, height, radius), color));
-        else Swatches.Add((x + 5, y + 5));
-        if (width > 10) { Bars++; Last = new BarGeometry(x, y, width, height, radius); }
+        }
+        else
+        {
+            Swatches.Add((x + 5, y + 5));
+        }
+
+        if (width > 10)
+        {
+            Bars++;
+            Last = new BarGeometry(x, y, width, height, radius);
+        }
     }
 }
 
@@ -59,13 +75,20 @@ internal static partial class Program
         foreach (Forms.Control child in parent.Controls)
         {
             yield return child;
-            foreach (var nested in Descendants(child)) yield return nested;
+            foreach (var nested in Descendants(child))
+            {
+                yield return nested;
+            }
         }
     }
 
     private static void Check(bool pass, string name)
     {
-        if (!pass) throw new Exception(name);
+        if (!pass)
+        {
+            throw new Exception(name);
+        }
+
         Console.WriteLine("PASS " + name);
     }
 
@@ -346,12 +369,36 @@ internal static partial class Program
                 VectorPreview();
                 return 0;
             }
-            if (args.Contains("--benchmark")) { Benchmark(); return 0; }
-            if (args.Contains("--api")) { PublicApi(args); return 0; }
-            if (args.Contains("--dpi")) { TestDpi(); return 0; }
-            if (args.Contains("--hover-preview")) { HoverPreview(); return 0; }
-            if (args.Contains("--motion-preview")) { MotionPreview(); return 0; }
-            if (args.Contains("--motion-hosts")) { TestMotionHosts(); return 0; }
+            if (args.Contains("--benchmark"))
+            {
+                Benchmark();
+                return 0;
+            }
+            if (args.Contains("--api"))
+            {
+                PublicApi(args);
+                return 0;
+            }
+            if (args.Contains("--dpi"))
+            {
+                TestDpi();
+                return 0;
+            }
+            if (args.Contains("--hover-preview"))
+            {
+                HoverPreview();
+                return 0;
+            }
+            if (args.Contains("--motion-preview"))
+            {
+                MotionPreview();
+                return 0;
+            }
+            if (args.Contains("--motion-hosts"))
+            {
+                TestMotionHosts();
+                return 0;
+            }
             if (args.Contains("--designer-hosts"))
             {
                 TestDesignerHosts();
@@ -420,8 +467,12 @@ internal static partial class Program
                 Gallery.Update(chart, mode, 0);
                 probe = new Probe();
                 renderer.Draw(probe, chart, 900, 450);
-                if (mode < 3) Check(probe.Bars == new[] { 0, 24, 12 }[mode] &&
+                if (mode < 3)
+                {
+                    Check(probe.Bars == new[] { 0, 24, 12 }[mode] &&
                     probe.Segments == new[] { 22, 0, 11 }[mode], "geometry " + mode);
+                }
+
                 var width = mode % 2 == 0 ? 920 : 620;
                 var circular = mode >= Gallery.FirstCircularMode && mode < Gallery.FirstInteractiveMode;
                 if (circular)
@@ -450,29 +501,51 @@ internal static partial class Program
                     Check(probe.Polygons.Count == (mode == 6 ? 1 : 2), "continuous runs " + mode);
                     // Look for a translucent blue area, excluding the opaque blue outline and legend.
                     bool IsBand(int r, int g, int b) => r > 180 && b - r > 22 && g > r;
-                    int wfCount = 0, wpfCount = 0;
+                    var wfCount = 0;
+                    var wpfCount = 0;
                     for (var y = 90; y < 398; y += 3)
-                    for (var x = 60; x < width - 22; x += 3)
                     {
-                        var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
-                        var offset = (y * width + x) * 4;
-                        if (IsBand(c.R, c.G, c.B)) wfCount++;
-                        if (IsBand(pixels[offset+2], pixels[offset+1], pixels[offset])) wpfCount++;
+                        for (var x = 60; x < width - 22; x += 3)
+                        {
+                            var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
+                            var offset = (y * width + x) * 4;
+                            if (IsBand(c.R, c.G, c.B))
+                            {
+                                wfCount++;
+                            }
+
+                            if (IsBand(pixels[offset + 2], pixels[offset + 1], pixels[offset]))
+                            {
+                                wpfCount++;
+                            }
+                        }
                     }
+
                     Check(wfCount > 300 && wpfCount > 300 &&
                         Math.Abs(wfCount - wpfCount) < wpfCount * .1, "comparable translucent fills " + mode);
                 }
                 if (mode >= 8 && mode < Gallery.FirstCircularMode)
                 {
-                    int gdi = 0, media = 0;
+                    var gdi = 0;
+                    var media = 0;
                     for (var y = 86; y < 398; y += 2)
-                    for (var x = 60; x < width - 22; x += 2)
                     {
-                        var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
-                        var offset = (y * width + x) * 4;
-                        if (c.B - c.R > 30 || c.G - c.R > 30) gdi++;
-                        if (pixels[offset] - pixels[offset+2] > 30 || pixels[offset+1] - pixels[offset+2] > 30) media++;
+                        for (var x = 60; x < width - 22; x += 2)
+                        {
+                            var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
+                            var offset = (y * width + x) * 4;
+                            if (c.B - c.R > 30 || c.G - c.R > 30)
+                            {
+                                gdi++;
+                            }
+
+                            if (pixels[offset] - pixels[offset + 2] > 30 || pixels[offset + 1] - pixels[offset + 2] > 30)
+                            {
+                                media++;
+                            }
+                        }
                     }
+
                     Check(gdi > 100 && media > 100 && Math.Abs(gdi - media) < media * .2, "Cartesian fills on both hosts " + mode);
                 }
                 if (mode == 2 || mode >= 6)
@@ -486,7 +559,10 @@ internal static partial class Program
                     encoder.Save(stream);
                 }
                 if (circular)
+                {
                     VerifyCircularHosts(mode, forms, wpf, probe, bitmap, scale, pixels, width);
+                }
+
                 if (chart.Series.FirstOrDefault() is TreeMapSeries)
                 {
                     Check(forms.Execute(ChartCommand.Next) && forms.Execute(ChartCommand.DrillDown) &&
@@ -539,6 +615,10 @@ internal static partial class Program
             window.Close();
             return 0;
         }
-        catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine(e);
+            return 1;
+        }
     }
 }

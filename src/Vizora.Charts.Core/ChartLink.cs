@@ -6,7 +6,10 @@ namespace Vizora.Charts;
 
 public interface IChartSelectionSource
 {
-    PointInfo? SelectedPoint { get; }
+    PointInfo? SelectedPoint
+    {
+        get;
+    }
     event EventHandler? SelectionChanged;
 }
 
@@ -69,8 +72,14 @@ public sealed class ChartRangeSelector
     private readonly SeriesBase[] series;
     private readonly IReadOnlyList<ChartPoint>[] data;
     public int Count => data[0].Count;
-    public int Start { get; private set; }
-    public int End { get; private set; }
+    public int Start
+    {
+        get; private set;
+    }
+    public int End
+    {
+        get; private set;
+    }
 
     public ChartRangeSelector(ChartModel model)
     {
@@ -101,7 +110,7 @@ public sealed class ChartRangeSelector
         {
             Start = start;
             End = end;
-            for (int i = 0; i < series.Length; i++)
+            for (var i = 0; i < series.Length; i++)
             {
                 series[i].Items = start == 0 && end == Count - 1 ? data[i] :
                     data[i].Skip(start).Take(end - start + 1).ToArray();

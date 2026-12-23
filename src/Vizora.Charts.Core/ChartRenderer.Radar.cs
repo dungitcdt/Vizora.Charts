@@ -18,7 +18,7 @@ public sealed partial class ChartRenderer
         var axes = new List<ChartPoint>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var values = new List<Dictionary<string, ChartPoint>>();
-        double peak = 0;
+        var peak = 0d;
         var hasValue = false;
 
         foreach (var s in series)
@@ -94,7 +94,8 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        double cx = area.X + area.Width / 2, cy = area.Y + area.Height / 2;
+        var cx = area.X + area.Width / 2;
+        var cy = area.Y + area.Height / 2;
         plot = new BarGeometry(cx - radius, cy - radius, radius * 2, radius * 2);
         margin = 12;
 
@@ -210,7 +211,11 @@ public sealed partial class ChartRenderer
 
         var unit = Math.Pow(10, Math.Floor(Math.Log10(peak)));
 
-        if (unit == 0) return peak;
+        if (unit == 0)
+        {
+            return peak;
+        }
+
         var rounded = Math.Ceiling(peak / unit) * unit;
         return double.IsInfinity(rounded) ? peak : Math.Max(peak, rounded);
     }

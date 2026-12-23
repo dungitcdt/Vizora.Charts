@@ -102,7 +102,7 @@ internal static partial class Program
         chart.AxisX.LabelAngle = 0;
         PointInfo? detail = null;
         chart.DrillThrough += info => detail = info;
-        for (int depth = 0; depth < 3; depth++)
+        for (var depth = 0; depth < 3; depth++)
         {
             var canvas = Draw();
             var hit = canvas.Shapes.First(s => s.Bounds.Width > 12 && s.Bounds.Width <= 70 && s.Bounds.Height > 30).Bounds;

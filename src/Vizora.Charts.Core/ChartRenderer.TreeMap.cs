@@ -22,7 +22,7 @@ public sealed partial class ChartRenderer
             return false;
         }
 
-        int slash = treePath.LastIndexOf('/');
+        var slash = treePath.LastIndexOf('/');
         return ChangeLevel(slash < 0 ? "" : treePath.Substring(0, slash));
     }
 
@@ -39,7 +39,7 @@ public sealed partial class ChartRenderer
             return false;
         }
 
-        int slash = path.IndexOf('/', prefix.Length);
+        var slash = path.IndexOf('/', prefix.Length);
         return ChangeLevel(slash < 0 ? path : path.Substring(0, slash));
     }
 
@@ -104,7 +104,7 @@ public sealed partial class ChartRenderer
 
         var level = layout.FindLevel(ref treePath);
         TreeMapLayoutEngine.PrepareLevel(level, series, theme);
-        bool automatic = series.ShowGroupLabels && model.Legend.Position == LegendPosition.Auto;
+        var automatic = series.ShowGroupLabels && model.Legend.Position == LegendPosition.Auto;
         var entries = level.Children.Where(n => !automatic || n.Point.HasValue)
             .Select((n, i) => new LegendItem(n.Name, n.Color, i)).ToArray();
         var area = Header(canvas, model, width, height, entries);
@@ -113,7 +113,7 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        double size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
+        var size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
         var nav = DrawTreeNavigation(model.Localization, canvas, area, size);
         if (area.Height <= nav + 20)
         {
@@ -199,8 +199,8 @@ public sealed partial class ChartRenderer
         BarGeometry bounds, double size,
         int color, string label, string detail, bool horizontal)
     {
-        double room = bounds.Width - Math.Min(12, bounds.Width * .14);
-        double font = Math.Min(size, bounds.Height / 1.4);
+        var room = bounds.Width - Math.Min(12, bounds.Width * .14);
+        var font = Math.Min(size, bounds.Height / 1.4);
         if (room < font || font < Math.Min(9, size))
         {
             return;
@@ -208,7 +208,7 @@ public sealed partial class ChartRenderer
 
         if ((horizontal || bounds.Height < size * 3.6) && label.Length > 0)
         {
-            string single = label + "    " + detail;
+            var single = label + "    " + detail;
             if (detail.Length > 0 && canvas.Measure(single, font, true) <= room)
             {
                 label = single;
@@ -231,11 +231,11 @@ public sealed partial class ChartRenderer
             font = Math.Max(Math.Min(font, 9), font * room / canvas.Measure(label, font, true) * .98);
         }
 
-        double lineHeight = font * 1.4;
-        double detailHeight = detail.Length == 0 ? 0 : size * 1.5;
-        int capacity = (int)Math.Floor((bounds.Height - detailHeight) / lineHeight + .0001);
+        var lineHeight = font * 1.4;
+        var detailHeight = detail.Length == 0 ? 0 : size * 1.5;
+        var capacity = (int)Math.Floor((bounds.Height - detailHeight) / lineHeight + .0001);
         var lines = WrapTileText(canvas, label, room, font, capacity);
-        double y = bounds.Y + (bounds.Height - lines.Count * lineHeight - detailHeight) / 2;
+        var y = bounds.Y + (bounds.Height - lines.Count * lineHeight - detailHeight) / 2;
         foreach (var line in lines)
         {
             var x = bounds.X + (bounds.Width - canvas.Measure(line, font, true)) / 2;
@@ -272,7 +272,8 @@ public sealed partial class ChartRenderer
             }
 
             // Prefer whole words, but allow very narrow columns to wrap a single word.
-            int end = 0, space = 0;
+            var end = 0;
+            var space = 0;
             var elements = System.Globalization.StringInfo.GetTextElementEnumerator(text);
             while (elements.MoveNext())
             {
@@ -281,7 +282,7 @@ public sealed partial class ChartRenderer
                     space = elements.ElementIndex;
                 }
 
-                int next = elements.ElementIndex + elements.GetTextElement().Length;
+                var next = elements.ElementIndex + elements.GetTextElement().Length;
                 if (canvas.Measure(text.Substring(0, next), font, true) > room)
                 {
                     break;
@@ -290,7 +291,7 @@ public sealed partial class ChartRenderer
                 end = next;
             }
 
-            int split = space > 0 ? space : end;
+            var split = space > 0 ? space : end;
             if (split == 0)
             {
                 break;

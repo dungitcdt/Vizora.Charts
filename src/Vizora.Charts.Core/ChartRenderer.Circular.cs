@@ -9,22 +9,38 @@ public sealed partial class ChartRenderer
     private readonly List<(SliceGeometry Shape, SliceInfo Info, BarGeometry? Row)> slices = new();
     private CircularSeries? selectedSeries;
     private CircularSeries? currentSeries;
-    public SliceInfo? SelectedSlice { get; private set; }
+    public SliceInfo? SelectedSlice
+    {
+        get; private set;
+    }
     public event EventHandler? SelectionChanged;
 
     public SliceInfo? SliceAt(double x, double y)
     {
         foreach (var item in slices)
+        {
             if (item.Shape.Contains(x, y) || item.Row?.Contains(x, y) == true)
+            {
                 return item.Info;
+            }
+        }
+
         return null;
     }
 
     public bool SelectSliceAt(double x, double y)
     {
         var slice = SliceAt(x, y);
-        if (slice == null) return false;
-        if (SelectedSlice?.Index == slice.Index) return ClearSelection();
+        if (slice == null)
+        {
+            return false;
+        }
+
+        if (SelectedSlice?.Index == slice.Index)
+        {
+            return ClearSelection();
+        }
+
         selectedSeries = currentSeries;
         SelectedSlice = slice;
         SelectionChanged?.Invoke(this, EventArgs.Empty);
@@ -33,7 +49,11 @@ public sealed partial class ChartRenderer
 
     public bool ClearSelection()
     {
-        if (SelectedSlice == null && SelectedPoint == null) return false;
+        if (SelectedSlice == null && SelectedPoint == null)
+        {
+            return false;
+        }
+
         SelectedPoint = null;
         SelectedSlice = null;
         selectedSeries = null;
@@ -72,7 +92,7 @@ public sealed partial class ChartRenderer
     private void DrawCircular(ICircularCanvas canvas, ChartModel model, CircularSeries series, double width, double height)
     {
         currentSeries = series;
-        double top = 12;
+        var top = 12d;
         if (!string.IsNullOrWhiteSpace(model.Title))
         {
             canvas.Text(Fit(canvas, model.Title, width - 32, 19, true), 16, top, 19, Ink, true);
@@ -86,7 +106,7 @@ public sealed partial class ChartRenderer
         }
 
         var indexes = new List<int>();
-        double total = 0;
+        var total = 0d;
         for (var i = 0; i < series.Items.Count; i++)
         {
             var value = series.Items[i].Y;
@@ -96,7 +116,11 @@ public sealed partial class ChartRenderer
                 return;
             }
 
-            if (!value.HasValue || value == 0) continue;
+            if (!value.HasValue || value == 0)
+            {
+                continue;
+            }
+
             indexes.Add(i);
             total += value.Value;
         }
@@ -124,8 +148,14 @@ public sealed partial class ChartRenderer
             if (SelectedSlice?.Index == index)
             {
                 if (SelectedSlice.Tooltip == info.Tooltip && SelectedSlice.Color == info.Color &&
-                    SelectedSlice.Percentage == info.Percentage) info = SelectedSlice;
-                else SelectedSlice = info;
+                    SelectedSlice.Percentage == info.Percentage)
+                {
+                    info = SelectedSlice;
+                }
+                else
+                {
+                    SelectedSlice = info;
+                }
             }
             infos.Add(info);
         }
@@ -147,7 +177,8 @@ public sealed partial class ChartRenderer
             radius = Math.Min(bounds.Width / 2 - labelWidth - 34, bounds.Height / 2 - labelSize - 18);
         }
 
-        double cx = bounds.X + bounds.Width / 2, cy = bounds.Y + bounds.Height / 2;
+        var cx = bounds.X + bounds.Width / 2;
+        var cy = bounds.Y + bounds.Height / 2;
         var start = series.StartAngle % 360;
         var sweep = series.SweepAngle;
         if (!outside && sweep == 180 && (Math.Abs(start) == 180 || start == 0))
@@ -164,7 +195,8 @@ public sealed partial class ChartRenderer
         }
         var hole = radius * series.InnerRadiusRatio;
         (canvas as MotionScene)?.Begin(series, default, start);
-        double sum = 0, angle = start;
+        var sum = 0d;
+        var angle = start;
         for (var n = 0; n < indexes.Count; n++)
         {
             var info = infos[n];
@@ -177,7 +209,11 @@ public sealed partial class ChartRenderer
                 canvas is IPolygonCanvas ? series.CornerRadius : 0);
             BarGeometry? row = n < layout.Rows.Count ? layout.Rows[n] : null;
             slices.Add((geometry, info, row));
-            if (end > angle) series.DrawSlice(canvas, geometry, info, selected);
+            if (end > angle)
+            {
+                series.DrawSlice(canvas, geometry, info, selected);
+            }
+
             angle = end;
         }
 
@@ -241,7 +277,11 @@ public sealed partial class ChartRenderer
         var width = canvas.Measure(text, 13, true);
         var clearance = Math.Min(g.OuterRadius - r, r - g.InnerRadius);
         var chord = r * Math.Sin(Math.Min(180, g.SweepAngle) * Math.PI / 360);
-        if (Math.Min(clearance, chord) < Math.Sqrt(width * width + 18 * 18) / 2 + 2) return;
+        if (Math.Min(clearance, chord) < Math.Sqrt(width * width + 18 * 18) / 2 + 2)
+        {
+            return;
+        }
+
         var center = g.At(g.StartAngle + g.SweepAngle / 2, r);
         var rgb = slice.Color;
         var brightness = .299 * ((rgb >> 16) & 255) + .587 * ((rgb >> 8) & 255) + .114 * (rgb & 255);

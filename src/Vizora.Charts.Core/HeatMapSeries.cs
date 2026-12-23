@@ -89,7 +89,7 @@ public class HeatMapSeries : SeriesBase
             return HighColor;
         }
 
-        double fraction = double.IsInfinity(max - min)
+        var fraction = double.IsInfinity(max - min)
             ? (value / 2 - min / 2) / (max / 2 - min / 2)
             : (value - min) / (max - min);
         return fraction < .5 ? Blend(LowColor, MiddleColor, fraction * 2)

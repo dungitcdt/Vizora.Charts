@@ -29,8 +29,11 @@ internal static partial class Program
     {
         var renderer = new ChartRenderer();
         var model = new ChartModel();
-        var pie = new PieSeries {
-            Name = "Chi phí", Colors = new[] { 0x127557, 0x21459a }, StartAngle = 315,
+        var pie = new PieSeries
+        {
+            Name = "Chi phí",
+            Colors = new[] { 0x127557, 0x21459a },
+            StartAngle = 315,
             Items = new[] {
                 new ChartPoint("A", 1), new ChartPoint("B", null), new ChartPoint("C", 0),
                 new ChartPoint("D", 2), new ChartPoint("E", 1)
@@ -81,7 +84,14 @@ internal static partial class Program
         model.Series.Add(pie);
         Check(Draw().Sectors.Count == 0, "circular series rejects secondary axis");
         var invalid = false;
-        try { _ = new DoughnutSeries { HoleRatio = 1 }; } catch (ArgumentOutOfRangeException) { invalid = true; }
+        try
+        {
+            _ = new DoughnutSeries { HoleRatio = 1 };
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            invalid = true;
+        }
         Check(invalid, "invalid hole radius rejected");
 
         Gallery.Update(model, 21, 0);
@@ -143,11 +153,19 @@ internal static partial class Program
         }), "sector colors match native GDI and WPF " + mode);
         var first = probe.Sectors[0].Geometry;
         if (first.InnerRadius > 0)
+        {
             Check(ColorMatches(first.X - first.InnerRadius * .8, first.Y, 0xffffff) &&
                 !forms.SelectSliceAt(first.X, first.Y) && !wpf.SelectSliceAt(first.X, first.Y),
                 "both hosts leave the doughnut hole empty " + mode);
-        if (mode != Gallery.FirstCircularMode) return;
-        int wfEvents = 0, wpfEvents = 0;
+        }
+
+        if (mode != Gallery.FirstCircularMode)
+        {
+            return;
+        }
+
+        var wfEvents = 0;
+        var wpfEvents = 0;
         forms.SelectionChanged += (_, _) => wfEvents++;
         wpf.SelectionChanged += (_, _) => wpfEvents++;
         var p = first.At(first.StartAngle + first.SweepAngle / 2, first.OuterRadius - 22);
@@ -163,7 +181,11 @@ internal static partial class Program
         selected.Render(wpf);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(selected));
-        using (var output = File.Create("Circular-Selected-Wpf.png")) encoder.Save(output);
+        using (var output = File.Create("Circular-Selected-Wpf.png"))
+        {
+            encoder.Save(output);
+        }
+
         forms.ClearSelection();
         wpf.ClearSelection();
         Check(forms.SelectedSlice == null && wpf.SelectedSlice == null && wfEvents == 2 && wpfEvents == 2,
@@ -174,7 +196,7 @@ internal static partial class Program
         {
             var c = bitmap.GetPixel((int)(x * scale), (int)(y * scale));
             var offset = ((int)y * width + (int)x) * 4;
-            var rgb = pixels[offset+2] << 16 | pixels[offset+1] << 8 | pixels[offset];
+            var rgb = pixels[offset + 2] << 16 | pixels[offset + 1] << 8 | pixels[offset];
             return (c.ToArgb() & 0xffffff) == expected && rgb == expected;
         }
     }

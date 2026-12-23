@@ -18,7 +18,8 @@ public class ScatterSeries : SeriesBase
 
     protected virtual void DrawPoint(SeriesContext context, ChartPoint point, double r, string? tooltip)
     {
-        double x = context.X(point), y = context.Y(point.Y!.Value);
+        var x = context.X(point);
+        var y = context.Y(point.Y!.Value);
         var circle = new BarGeometry(x - r, y - r, 2 * r, 2 * r, r);
         context.Canvas.Fill(circle.X, circle.Y, circle.Width, circle.Height, r, GetPointColor(point, context.Color));
         context.RegisterPoint(point, circle, tooltip);
@@ -27,8 +28,12 @@ public class ScatterSeries : SeriesBase
     public override void Draw(SeriesContext context)
     {
         foreach (var p in Items)
+        {
             if (p.Y.HasValue)
+            {
                 DrawPoint(context, p, Radius, null);
+            }
+        }
     }
 }
 

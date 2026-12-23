@@ -27,7 +27,8 @@ public static class ChartAnalysis
             throw new ArgumentException("Expected a nonempty sample of finite values.", nameof(values));
         }
 
-        double min = data.Min(), max = data.Max();
+        var min = data.Min();
+        var max = data.Max();
         if (bins == 0)
         {
             bins = 1 + (int)Math.Ceiling(Math.Log(data.Length, 2));
@@ -87,7 +88,7 @@ public static class ChartAnalysis
         {
             throw new ArgumentException("Expected a finite positive total.", nameof(points));
         }
-        double sum = 0;
+        var sum = 0d;
         var cumulative = new List<ChartPoint>();
         foreach (var point in sorted)
         {

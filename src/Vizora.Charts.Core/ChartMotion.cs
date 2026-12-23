@@ -13,7 +13,10 @@ internal sealed class ChartMotion
     private int duration;
     private bool dirty = true, replay;
 
-    internal bool Running { get; private set; }
+    internal bool Running
+    {
+        get; private set;
+    }
 
     internal void Invalidate() => dirty = true;
 
@@ -50,7 +53,11 @@ internal sealed class ChartMotion
             var target = new MotionScene(renderer, canvas, next, w, h);
             var update = !replay && scene != null && scene.HasData && target.Matches(scene);
             duration = (dataChanged || replay) && target.HasData ? (update ? updateMs : initialMs) : 0;
-            if (update && duration > 0 && !resize) target.ContinueFrom(scene!);
+            if (update && duration > 0 && !resize)
+            {
+                target.ContinueFrom(scene!);
+            }
+
             model = next;
             revision = next.Revision;
             dataRevision = next.DataRevision;

@@ -8,9 +8,18 @@ namespace Vizora.Charts;
 internal sealed class ChartDesign
 {
     private readonly ChartModel source;
-    internal ChartModel Preview { get; private set; }
-    internal bool IncludeData { get; set; }
-    internal string? Result { get; private set; }
+    internal ChartModel Preview
+    {
+        get; private set;
+    }
+    internal bool IncludeData
+    {
+        get; set;
+    }
+    internal string? Result
+    {
+        get; private set;
+    }
     private readonly HashSet<DesignField> invalid = new();
 
     internal ChartDesign(ChartModel model)
@@ -21,11 +30,26 @@ internal sealed class ChartDesign
 
     internal sealed class Page
     {
-        internal string Name { get; }
-        internal string Icon { get; }
-        internal int Index { get; }
-        internal AxisGuide? Guide { get; set; }
-        internal DesignField[] Fields { get; }
+        internal string Name
+        {
+            get;
+        }
+        internal string Icon
+        {
+            get;
+        }
+        internal int Index
+        {
+            get;
+        }
+        internal AxisGuide? Guide
+        {
+            get; set;
+        }
+        internal DesignField[] Fields
+        {
+            get;
+        }
 
         internal Page(string name, string icon, IEnumerable<DesignField> fields, int index = -1)
         {
@@ -138,7 +162,7 @@ internal sealed class ChartDesign
         yield return new Page("Tổng quan", "\uE80F", general);
         yield return new Page("Chú thích", "\uE8FD", DesignField.Legend(Preview.Legend));
 
-        for (int i = 0; i < Preview.Series.Count; i++)
+        for (var i = 0; i < Preview.Series.Count; i++)
         {
             var series = Preview.Series[i];
             var fields = DesignField.Series(series).ToList();
@@ -184,14 +208,14 @@ internal sealed class ChartDesign
             {
                 yield return new Page("Trục " + axis.Key.Substring(4), "\uE9D9", ChartXml.AxisFields(axis.Key, axis.Value));
             }
-            for (int i = 0; i < Preview.ConstantLines.Count; i++)
+            for (var i = 0; i < Preview.ConstantLines.Count; i++)
             {
                 yield return new Page(source.Localization.Format(ChartTextKey.DesignerLine, i + 1), "\uE738", DesignField.Guide(Preview.ConstantLines[i]))
                 {
                     Guide = Preview.ConstantLines[i]
                 };
             }
-            for (int i = 0; i < Preview.StripLines.Count; i++)
+            for (var i = 0; i < Preview.StripLines.Count; i++)
             {
                 yield return new Page(source.Localization.Format(ChartTextKey.DesignerBand, i + 1), "\uE91B", DesignField.Guide(Preview.StripLines[i]))
                 {
@@ -216,7 +240,8 @@ internal sealed class ChartDesign
                     Preview.StripLines.Remove(strip);
                 }
                 return 0;
-            });
+            }
+            );
         }
         if (page.Name == "Tổng quan" && Sections().Any(p => p.Name == "Trục X"))
         {
@@ -225,14 +250,16 @@ internal sealed class ChartDesign
                 var line = new ConstantLine { Text = Text("Trung bình {value}"), Statistic = LineStatistic.Average };
                 Preview.ConstantLines.Add(line);
                 return Sections().TakeWhile(p => p.Guide != line).Count();
-            });
+            }
+            );
             yield return ("+ Dải giá trị", () =>
             {
                 var peak = Preview.DisplaySeries.SelectMany(s => s.Items).Select(p => p.Y ?? 0).DefaultIfEmpty(1).Max();
                 var strip = new StripLine { Start = peak * .6, End = peak * .9, Color = 0x129879 };
                 Preview.StripLines.Add(strip);
                 return Sections().TakeWhile(p => p.Guide != strip).Count();
-            });
+            }
+            );
         }
     }
 
@@ -283,7 +310,7 @@ internal sealed class ChartDesign
                 throw new FormatException(Text("Cận dưới của Heatmap phải nhỏ hơn cận trên."));
             }
 
-            double? limit = series switch
+            var limit = series switch
             {
                 GaugeSeries gauge => gauge.Maximum,
                 RadarSeries => Preview.RadarMaximum,

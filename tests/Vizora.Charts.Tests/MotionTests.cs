@@ -25,7 +25,10 @@ internal static partial class Program
             Frame(0);
             var middle = Frame(300);
             if (mode == 18 || mode == 19)
+            {
                 Check(Math.Abs(middle.Sectors.Sum(s => s.Geometry.SweepAngle) - 180) < .001, "half sweep " + mode);
+            }
+
             var started = motion.Running;
             var result = Frame(600);
             var direct = new Probe();
@@ -49,7 +52,11 @@ internal static partial class Program
             {
                 var p = new Probe();
                 motion.Render(renderer, p, model, 800, 420, true, 600, 400, time);
-                if (p.ClipDepth != 0 || p.LastAlpha != 1) throw new Exception("Canvas state " + mode);
+                if (p.ClipDepth != 0 || p.LastAlpha != 1)
+                {
+                    throw new Exception("Canvas state " + mode);
+                }
+
                 return p;
             }
         }
@@ -61,7 +68,9 @@ internal static partial class Program
         bars.Items = Values(20);
         chart.Series.Add(bars);
 
-        double start = Height(0), half = Height(300), old = Height(600);
+        var start = Height(0);
+        var half = Height(300);
+        var old = Height(600);
         Check(start == 0 && old > 0 && Near(half, old / 2), "column grows from baseline");
         var points = Values(60);
         bars.Items = points;
@@ -104,7 +113,11 @@ internal static partial class Program
             Gallery.Update(model, mode, 0);
             var renderer = new ChartRenderer();
             var motion = new ChartMotion();
-            foreach (var ms in new[] { 0, .0001, .001, .01, .1, 1, 16, 320, 650 }) Paint(ms);
+            foreach (var ms in new[] { 0, .0001, .001, .01, .1, 1, 16, 320, 650 })
+            {
+                Paint(ms);
+            }
+
             Gallery.Update(model, mode, 1);
             Paint(700);
             Paint(890);
@@ -312,7 +325,11 @@ internal static partial class Program
             }
             var frame = new DispatcherFrame();
             var timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(ms) };
-            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                frame.Continue = false;
+            };
             timer.Start();
             Dispatcher.PushFrame(frame);
         }
@@ -334,7 +351,10 @@ internal static partial class Program
                 disable();
                 CheckRunning(false, "disabled");
             }
-            finally { close(); }
+            finally
+            {
+                close();
+            }
             Check(!running(), name + " closed");
             return;
 
@@ -351,7 +371,8 @@ internal static partial class Program
     private static void MotionPreview()
     {
         Directory.CreateDirectory("artifacts/motion");
-        const int width = 760, height = 392;
+        const int width = 760;
+        const int height = 392;
         var index = 0;
         foreach (var mode in new[] { 2, 18 })
         {
@@ -361,7 +382,11 @@ internal static partial class Program
             var renderer = new ChartRenderer();
             for (var frame = 0; frame < 75; frame++)
             {
-                if (frame == 31 || frame == 52) Gallery.Update(model, mode, frame == 31 ? 1 : 2);
+                if (frame == 31 || frame == 52)
+                {
+                    Gallery.Update(model, mode, frame == 31 ? 1 : 2);
+                }
+
                 var scene = new DrawingVisual();
                 using (var dc = scene.RenderOpen())
                 {

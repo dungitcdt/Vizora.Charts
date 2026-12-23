@@ -6,8 +6,14 @@ using System.Linq;
 
 namespace Vizora.Charts;
 
-public enum ChartDashStyle { Solid, Dash, Dot }
-public enum LineStatistic { Custom, Average, Minimum, Maximum, Median }
+public enum ChartDashStyle
+{
+    Solid, Dash, Dot
+}
+public enum LineStatistic
+{
+    Custom, Average, Minimum, Maximum, Median
+}
 
 public abstract class ChartAxis : ObservableObject
 {
@@ -260,13 +266,34 @@ public sealed class StripLine : AxisGuide
 
 public sealed partial class ChartModel
 {
-    public CategoryAxis AxisX { get; }
-    public NumericAxis AxisY { get; }
-    public NumericAxis AxisY2 { get; }
-    public NumericAxis AxisY3 { get; }
-    public NumericAxis AxisY4 { get; }
-    public ObservableCollection<ConstantLine> ConstantLines { get; } = new();
-    public ObservableCollection<StripLine> StripLines { get; } = new();
+    public CategoryAxis AxisX
+    {
+        get;
+    }
+    public NumericAxis AxisY
+    {
+        get;
+    }
+    public NumericAxis AxisY2
+    {
+        get;
+    }
+    public NumericAxis AxisY3
+    {
+        get;
+    }
+    public NumericAxis AxisY4
+    {
+        get;
+    }
+    public ObservableCollection<ConstantLine> ConstantLines
+    {
+        get;
+    } = new();
+    public ObservableCollection<StripLine> StripLines
+    {
+        get;
+    } = new();
 
     public NumericAxis GetAxis(ValueAxis axis)
     {

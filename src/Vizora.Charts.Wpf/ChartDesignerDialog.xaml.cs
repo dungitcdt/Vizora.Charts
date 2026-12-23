@@ -19,7 +19,10 @@ public partial class ChartControl
 
 internal partial class ChartDesignerDialog : Window
 {
-    internal ChartDesign Design { get; }
+    internal ChartDesign Design
+    {
+        get;
+    }
 
     internal ChartDesignerDialog(ChartControl chart)
     {
@@ -66,8 +69,10 @@ internal partial class ChartDesignerDialog : Window
 
             var item = new Button
             {
-                Tag = page, HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                Margin = new Thickness(0, 1, 0, 1), Padding = new Thickness(8, 10, 8, 10)
+                Tag = page,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Margin = new Thickness(0, 1, 0, 1),
+                Padding = new Thickness(8, 10, 8, 10)
             };
             item.Click += (_, _) =>
             {
@@ -85,8 +90,11 @@ internal partial class ChartDesignerDialog : Window
 
     private static TextBlock Caption(string text) => new()
     {
-        Text = text.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold,
-        Foreground = BrushFor(0x5c7088), Margin = new Thickness(0, 18, 0, 8)
+        Text = text.ToUpperInvariant(),
+        FontSize = 11,
+        FontWeight = FontWeights.SemiBold,
+        Foreground = BrushFor(0x5c7088),
+        Margin = new Thickness(0, 18, 0, 8)
     };
 
     private void RefreshNavigation()
@@ -95,7 +103,7 @@ internal partial class ChartDesignerDialog : Window
         foreach (var button in Navigation.Children.OfType<Button>())
         {
             var page = (ChartDesign.Page)button.Tag;
-            bool selected = page == pages[active];
+            var selected = page == pages[active];
             button.Background = selected ? BrushFor(0xe2ecff) : Brushes.Transparent;
             button.BorderBrush = Brushes.Transparent;
             button.Foreground = BrushFor(selected ? 0x204fc0 : 0x273e57);
@@ -106,16 +114,22 @@ internal partial class ChartDesignerDialog : Window
             {
                 row.Children.Add(new TextBlock
                 {
-                    Text = page.Icon, FontFamily = new FontFamily("Segoe MDL2 Assets"),
-                    FontSize = 16, Width = 26, VerticalAlignment = VerticalAlignment.Center
+                    Text = page.Icon,
+                    FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                    FontSize = 16,
+                    Width = 26,
+                    VerticalAlignment = VerticalAlignment.Center
                 });
             }
             else
             {
                 row.Children.Add(new Border
                 {
-                    Width = 10, Height = 10, CornerRadius = new CornerRadius(3),
-                    Background = BrushFor(Design.SeriesColor(page.Index)), Margin = new Thickness(2, 4, 14, 0),
+                    Width = 10,
+                    Height = 10,
+                    CornerRadius = new CornerRadius(3),
+                    Background = BrushFor(Design.SeriesColor(page.Index)),
+                    Margin = new Thickness(2, 4, 14, 0),
                     VerticalAlignment = VerticalAlignment.Top
                 });
             }
@@ -123,14 +137,18 @@ internal partial class ChartDesignerDialog : Window
             var text = new StackPanel();
             text.Children.Add(new TextBlock
             {
-                Text = title, FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal,
-                TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = title
+                Text = title,
+                FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                ToolTip = title
             });
             if (page.Index >= 0)
             {
                 text.Children.Add(new TextBlock
                 {
-                    Text = Design.Text(page.Name), FontSize = 11, Foreground = BrushFor(0x586e88),
+                    Text = Design.Text(page.Name),
+                    FontSize = 11,
+                    Foreground = BrushFor(0x586e88),
                     TextTrimming = TextTrimming.CharacterEllipsis
                 });
             }
@@ -174,9 +192,11 @@ internal partial class ChartDesignerDialog : Window
                     var dark = choice == "Tối";
                     var button = new Button
                     {
-                        Content = Design.Text(choice), Background = BrushFor(dark ? 0x172d47 : 0xf7faff),
+                        Content = Design.Text(choice),
+                        Background = BrushFor(dark ? 0x172d47 : 0xf7faff),
                         Foreground = dark ? Brushes.White : BrushFor(0x213b5d),
-                        BorderThickness = new Thickness(2), Height = 53,
+                        BorderThickness = new Thickness(2),
+                        Height = 53,
                         BorderBrush = BrushFor(field.Value == choice ? 0x3464da : 0xdbe3ef),
                         Margin = new Thickness(dark ? 4 : 0, 0, dark ? 0 : 4, 0)
                     };
@@ -205,7 +225,9 @@ internal partial class ChartDesignerDialog : Window
                 editor.Padding = new Thickness(7, 6, 7, 6);
                 Fields.Children.Add(new TextBlock
                 {
-                    Text = Design.Text(field.Label), Margin = new Thickness(0, 3, 0, 5), TextWrapping = TextWrapping.Wrap
+                    Text = Design.Text(field.Label),
+                    Margin = new Thickness(0, 3, 0, 5),
+                    TextWrapping = TextWrapping.Wrap
                 });
             }
 
@@ -218,8 +240,13 @@ internal partial class ChartDesignerDialog : Window
                     var hex = DesignField.Hex(rgb);
                     var chip = new Button
                     {
-                        ToolTip = hex, Background = BrushFor(rgb), BorderBrush = Brushes.Transparent,
-                        Width = 21, Height = 21, Padding = new Thickness(0), Margin = new Thickness(0, 0, 5, 4)
+                        ToolTip = hex,
+                        Background = BrushFor(rgb),
+                        BorderBrush = Brushes.Transparent,
+                        Width = 21,
+                        Height = 21,
+                        Padding = new Thickness(0),
+                        Margin = new Thickness(0, 0, 5, 4)
                     };
                     AutomationProperties.SetName(chip, hex);
                     chip.Click += (_, _) => input.Text = hex;
@@ -242,8 +269,11 @@ internal partial class ChartDesignerDialog : Window
                 {
                     chips.Children.Add(new Border
                     {
-                        Background = BrushFor(rgb), Width = 15, Height = 18,
-                        CornerRadius = new CornerRadius(2), Margin = new Thickness(2, 0, 0, 0)
+                        Background = BrushFor(rgb),
+                        Width = 15,
+                        Height = 18,
+                        CornerRadius = new CornerRadius(2),
+                        Margin = new Thickness(2, 0, 0, 0)
                     });
                 }
 
@@ -251,7 +281,9 @@ internal partial class ChartDesignerDialog : Window
                 band.Children.Add(new TextBlock { Text = Design.Preview.Localization[palette.NameKey] });
                 var pick = new Button
                 {
-                    Content = band, Padding = new Thickness(10, 9, 10, 9), Margin = new Thickness(0, 0, 0, 7),
+                    Content = band,
+                    Padding = new Thickness(10, 9, 10, 9),
+                    Margin = new Thickness(0, 0, 0, 7),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch
                 };
                 AutomationProperties.SetName(pick, Design.Preview.Localization[palette.NameKey]);
@@ -280,7 +312,8 @@ internal partial class ChartDesignerDialog : Window
 
             var combo = new ComboBox
             {
-                ItemsSource = field.Captions!.Select(Design.Text).ToArray(), SelectedIndex = Array.IndexOf(choices, field.Value)
+                ItemsSource = field.Captions!.Select(Design.Text).ToArray(),
+                SelectedIndex = Array.IndexOf(choices, field.Value)
             };
             combo.SelectionChanged += (_, _) =>
             {

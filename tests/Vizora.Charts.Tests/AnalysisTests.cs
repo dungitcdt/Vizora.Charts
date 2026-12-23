@@ -45,7 +45,7 @@ internal static partial class Program
         Check(bound.DisplaySeries[0].Items[0].Low == 2 && bound.DisplaySeries[0].Items[1].Y == 8,
             "Range Area binding");
 
-        for (int mode = Gallery.RangeAreaMode; mode <= Gallery.SelectorMode; mode++)
+        for (var mode = Gallery.RangeAreaMode; mode <= Gallery.SelectorMode; mode++)
         {
             Gallery.Update(chart, mode, 0);
             var copy = ChartXml.Deserialize(ChartXml.Serialize(chart));
@@ -74,7 +74,7 @@ internal static partial class Program
     {
         var folder = Directory.CreateDirectory("artifacts/vector").FullName;
         var chart = new ChartModel();
-        for (int i = 0; i < Gallery.Modes.Length; i++)
+        for (var i = 0; i < Gallery.Modes.Length; i++)
         {
             Gallery.Update(chart, i, 0);
             var name = Path.Combine(folder, "Sample-" + i);

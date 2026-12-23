@@ -18,8 +18,70 @@ internal static partial class Program
         }
     }
 
+    private sealed class LeaderLineProbe : Probe, IPixelCanvas, IChartCanvas
+    {
+        public PixelSnapper Pixels
+        {
+            get;
+        } = new(1.5, 1.5, .25, .75);
+
+        public int Leaders;
+        public int Separators;
+        public bool Unchanged = true;
+
+        void IChartCanvas.Line(double x1, double y1, double x2, double y2, int color, double width)
+        {
+            if (width != 1)
+            {
+                if (!Pixels.SmoothLines)
+                {
+                    Separators++;
+                }
+                return;
+            }
+
+            var original = (x1, y1, x2, y2, width);
+            Pixels.Line(ref x1, ref y1, ref x2, ref y2, ref width);
+            Unchanged &= original == (x1, y1, x2, y2, width);
+            Leaders++;
+        }
+    }
+
+    private static void TestPieLeaderLines()
+    {
+        foreach (var mode in new[] { PixelSnappingMode.Auto, PixelSnappingMode.Always })
+        {
+            foreach (var series in new CircularSeries[] { new PieSeries(), new DoughnutSeries() })
+            {
+                var model = new ChartModel { PixelSnapping = mode };
+                model.Legend.Visible = false;
+                series.ShowLabels = true;
+                series.LabelPosition = PieLabelPosition.Outside;
+                series.Items = new[] { new ChartPoint("A", 1), new ChartPoint("B", 3) };
+                model.Series.Add(series);
+
+                foreach (var animated in new[] { false, true })
+                {
+                    var probe = new LeaderLineProbe();
+                    var renderer = new ChartRenderer();
+                    var motion = new ChartMotion();
+                    motion.Render(renderer, probe, model, 641, 421, animated, 500, 500, 0);
+                    Check(probe.Leaders == 4 && probe.Unchanged && probe.Separators == 2 &&
+                        !probe.Pixels.SmoothLines && probe.Pixels.Mode == mode,
+                        $"{series.GetType().Name} unsnapped leaders, {mode}, animated={animated}");
+                }
+
+                series.ShowLeaderLines = false;
+                var hidden = new LeaderLineProbe();
+                new ChartRenderer().Draw(hidden, model, 641, 421);
+                Check(hidden.Leaders == 0 && hidden.Separators == 2, "Hidden leaders preserve separators");
+            }
+        }
+    }
+
     private static void TestPixelSnapping()
     {
+        TestPieLeaderLines();
         var model = new ChartModel();
         Check(model.PixelSnapping == PixelSnappingMode.Auto, "Default pixel mode");
         var design = new ChartDesign(model);
@@ -101,7 +163,11 @@ internal static partial class Program
         }
 
         var grid = new PixelSnapper(1.5, 1.5, .25, .75);
-        double x = 3.19, y = 5.34, w = 10.7, h = 15.3, r = 0;
+        var x = 3.19;
+        var y = 5.34;
+        var w = 10.7;
+        var h = 15.3;
+        var r = 0d;
         grid.Mode = PixelSnappingMode.None;
         grid.Rectangle(ref x, ref y, ref w, ref h, ref r);
         Check(x == 3.19 && y == 5.34 && w == 10.7 && h == 15.3, "None preserves coordinates");

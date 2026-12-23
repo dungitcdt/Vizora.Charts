@@ -18,10 +18,14 @@ public sealed class ChartLocalization : ObservableObject
         set
         {
             if (string.IsNullOrWhiteSpace(value))
+            {
                 throw new ArgumentException("Specify a language tag.", nameof(value));
+            }
 
             if (language == value)
+            {
                 return;
+            }
 
             language = value;
             RaiseChanged(nameof(Language));
@@ -34,26 +38,38 @@ public sealed class ChartLocalization : ObservableObject
         get
         {
             if (overrides.TryGetValue(key, out var text))
+            {
                 return text;
+            }
 
             if (key == ChartTextKey.TreeMapBack && overrides.TryGetValue(ChartTextKey.Back, out text))
+            {
                 return text;
+            }
 
             if (Strings.TryGetValue(key, out var pair))
+            {
                 return Vietnamese ? pair.Vietnamese : pair.English;
+            }
 
             throw new ArgumentOutOfRangeException(nameof(key));
         }
         set
         {
             if (!Strings.ContainsKey(key))
+            {
                 throw new ArgumentOutOfRangeException(nameof(key));
+            }
 
             if (value == null)
+            {
                 throw new ArgumentNullException(nameof(value));
+            }
 
             if (overrides.TryGetValue(key, out var old) && old == value)
+            {
                 return;
+            }
 
             overrides[key] = value;
             RaiseChanged("Item[]");
@@ -64,7 +80,9 @@ public sealed class ChartLocalization : ObservableObject
     public void Reset(ChartTextKey key)
     {
         if (overrides.Remove(key))
+        {
             RaiseChanged("Item[]");
+        }
     }
 
     /// <summary>Returns application-defined text, or the key itself when no text has been assigned.</summary>
@@ -77,17 +95,23 @@ public sealed class ChartLocalization : ObservableObject
     public void SetCustomText(string key, string? value)
     {
         if (string.IsNullOrWhiteSpace(key))
+        {
             throw new ArgumentException("Specify a custom text key.", nameof(key));
+        }
 
         if (value == null)
         {
             if (!customText.Remove(key))
+            {
                 return;
+            }
         }
         else
         {
             if (customText.TryGetValue(key, out var old) && old == value)
+            {
                 return;
+            }
 
             customText[key] = value;
         }
@@ -117,11 +141,15 @@ public sealed class ChartLocalization : ObservableObject
         language = source.language;
         overrides.Clear();
         foreach (var item in source.overrides)
+        {
             overrides.Add(item.Key, item.Value);
+        }
 
         customText.Clear();
         foreach (var item in source.customText)
+        {
             customText.Add(item.Key, item.Value);
+        }
     }
 
     internal string DesignerText(string caption)

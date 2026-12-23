@@ -10,9 +10,18 @@ internal sealed class DomainScale
     private readonly Dictionary<string, int> categories = new();
     private readonly ChartModel model;
     private readonly double start, range, gap;
-    public ChartPoint[] Labels { get; }
-    public bool ContinuousTicks { get; }
-    public double Band { get; private set; }
+    public ChartPoint[] Labels
+    {
+        get;
+    }
+    public bool ContinuousTicks
+    {
+        get;
+    }
+    public double Band
+    {
+        get; private set;
+    }
     private double origin, span;
 
     public DomainScale(ChartPoint[] points, ChartModel model, double width)
@@ -20,17 +29,25 @@ internal sealed class DomainScale
         this.model = model;
 
         if (points[0].Kind == AxisKind.Category)
+        {
             foreach (var point in points)
+            {
                 if (!categories.ContainsKey(point.Category!))
+                {
                     categories.Add(point.Category!, categories.Count);
+                }
+            }
+        }
 
         var ordered = true;
         for (var i = 1; i < points.Length; i++)
+        {
             if (Key(points[i]) <= Key(points[i - 1]))
             {
                 ordered = false;
                 break;
             }
+        }
 
         Labels = ordered ? points : points.GroupBy(Key).OrderBy(g => g.Key).Select(g => g.First()).ToArray();
 
@@ -57,7 +74,11 @@ internal sealed class DomainScale
 
     public bool Arrange(double from, double to, double padding)
     {
-        if (double.IsInfinity(range) || to - from <= 2 * padding) return false;
+        if (double.IsInfinity(range) || to - from <= 2 * padding)
+        {
+            return false;
+        }
+
         Band = ContinuousTicks ? 0 : (to - from) * (gap / (range + gap));
         var inset = Math.Max(padding, Band / 2);
         origin = from + inset;
@@ -74,7 +95,10 @@ internal sealed class DomainScale
         {
             var ticks = ValueScale.NiceTicks(start + range * offset / zoom,
                 start + range * (offset + 1) / zoom, Labels.Length - 1);
-            if (ticks != null) return ticks.Select(x => new ChartPoint(x, null));
+            if (ticks != null)
+            {
+                return ticks.Select(x => new ChartPoint(x, null));
+            }
         }
 
         return Labels;

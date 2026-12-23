@@ -42,29 +42,91 @@ public readonly struct BarGeometry
 
 public sealed class SeriesContext
 {
-    internal ChartPoint RangePoint { get; set; }
-    internal AreaSeries? LowerArea { get; set; }
-    public IChartCanvas Canvas { get; }
-    public int Color { get; internal set; }
-    public Func<ChartPoint, double> X { get; }
-    public Func<double, double> Y { get; }
-    public double SlotWidth { get; }
-    public double Offset { get; }
-    public IReadOnlyList<BarSegment> Bars { get; }
-    public double MaximumSize { get; }
-    public Action<ChartPoint, BarGeometry> RegisterHit { get; }
-    public Action<ChartPoint, BarGeometry, string?> RegisterPoint { get; }
-    public BarGeometry Plot { get; }
-    public ChartTheme Theme { get; }
-    public Func<ChartPoint, string> FormatLabel { get; }
-    public Func<double, string> FormatValue { get; }
+    internal ChartPoint RangePoint
+    {
+        get; set;
+    }
+    internal AreaSeries? LowerArea
+    {
+        get; set;
+    }
+    public IChartCanvas Canvas
+    {
+        get;
+    }
+    public int Color
+    {
+        get; internal set;
+    }
+    public Func<ChartPoint, double> X
+    {
+        get;
+    }
+    public Func<double, double> Y
+    {
+        get;
+    }
+    public double SlotWidth
+    {
+        get;
+    }
+    public double Offset
+    {
+        get;
+    }
+    public IReadOnlyList<BarSegment> Bars
+    {
+        get;
+    }
+    public double MaximumSize
+    {
+        get;
+    }
+    public Action<ChartPoint, BarGeometry> RegisterHit
+    {
+        get;
+    }
+    public Action<ChartPoint, BarGeometry, string?> RegisterPoint
+    {
+        get;
+    }
+    public BarGeometry Plot
+    {
+        get;
+    }
+    public ChartTheme Theme
+    {
+        get;
+    }
+    public Func<ChartPoint, string> FormatLabel
+    {
+        get;
+    }
+    public Func<double, string> FormatValue
+    {
+        get;
+    }
 
-    internal ChartLocalization Localization { get; set; } = null!;
-    internal string NumberFormat { get; set; } = "N1";
-    public string SeriesName { get; }
+    internal ChartLocalization Localization
+    {
+        get;
+        set;
+    } = null!;
+    internal string NumberFormat
+    {
+        get;
+        set;
+    } = "N1";
+    public string SeriesName
+    {
+        get;
+    }
 
     // A region returns null outside its shape. Later registrations have priority.
-    public Action<Func<double, double, string?>> RegisterRegion { get; }
+    public Action<Func<double, double, string?>> RegisterRegion
+    {
+        get;
+    }
 
     internal SeriesContext(IChartCanvas canvas, int color, Func<ChartPoint, double> x,
         Func<double, double> y, double width, double offset, string name,
@@ -203,8 +265,14 @@ public enum RangeLabelMode
 
 public interface IRangeSeries
 {
-    string LowMember { get; set; }
-    StackMode Stacking { get; }
+    string LowMember
+    {
+        get; set;
+    }
+    StackMode Stacking
+    {
+        get;
+    }
 }
 
 public class ColumnSeries : SeriesBase, IRangeSeries
@@ -301,8 +369,10 @@ public class ColumnSeries : SeriesBase, IRangeSeries
         foreach (var segment in context.Bars)
         {
             var point = segment.Point;
-            double start = context.Y(segment.Start), end = context.Y(segment.End);
-            double pos = Math.Min(start, end), length = Math.Abs(start - end);
+            var start = context.Y(segment.Start);
+            var end = context.Y(segment.End);
+            var pos = Math.Min(start, end);
+            var length = Math.Abs(start - end);
             var shortRange = point.IsRange && length < 6;
             if (point.IsRange && length < 1)
             {
@@ -310,7 +380,10 @@ public class ColumnSeries : SeriesBase, IRangeSeries
                 length = 1;
             }
             var x = context.X(point) + context.Offset - width / 2;
-            if (length == 0 && Stacking != StackMode.None) continue;
+            if (length == 0 && Stacking != StackMode.None)
+            {
+                continue;
+            }
 
             var bar = CreateBarGeometry(IsHorizontal
                 ? new BarGeometry(pos, x, length, width)

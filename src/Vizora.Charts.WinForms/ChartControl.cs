@@ -92,7 +92,11 @@ public partial class ChartControl : Control, IChartSelectionSource
         get => model;
         set
         {
-            if (model != null) model.Changed -= RefreshChart;
+            if (model != null)
+            {
+                model.Changed -= RefreshChart;
+            }
+
             model = value;
             if (model != null && pendingSnapping.HasValue)
             {
@@ -103,7 +107,11 @@ public partial class ChartControl : Control, IChartSelectionSource
             {
                 model.DataSource = controlSource;
             }
-            if (model != null && IsHandleCreated) model.Changed += RefreshChart;
+            if (model != null && IsHandleCreated)
+            {
+                model.Changed += RefreshChart;
+            }
+
             RefreshChart(this, EventArgs.Empty);
         }
     }
@@ -125,7 +133,11 @@ public partial class ChartControl : Control, IChartSelectionSource
         StopHover();
         chartLayer?.Dispose();
         chartLayer = null;
-        if (model != null) model.Changed -= RefreshChart;
+        if (model != null)
+        {
+            model.Changed -= RefreshChart;
+        }
+
         base.OnHandleDestroyed(e);
     }
 
@@ -138,7 +150,10 @@ public partial class ChartControl : Control, IChartSelectionSource
     protected override void OnFontChanged(EventArgs e)
     {
         base.OnFontChanged(e);
-        if (IsHandleCreated) InvalidateChart();
+        if (IsHandleCreated)
+        {
+            InvalidateChart();
+        }
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -148,7 +163,10 @@ public partial class ChartControl : Control, IChartSelectionSource
         {
             PaintLayers(e.Graphics);
         }
-        finally { e.Graphics.Restore(state); }
+        finally
+        {
+            e.Graphics.Restore(state);
+        }
 
         base.OnPaint(e);
     }
@@ -173,7 +191,9 @@ public partial class ChartControl : Control, IChartSelectionSource
                 return;
             }
             if (!SelectSliceAt(e.X / scale, e.Y / scale) && renderer.BeginDrag(e.X / scale, e.Y / scale))
+            {
                 Capture = true;
+            }
         }
 
         base.OnMouseDown(e);
@@ -189,10 +209,20 @@ public partial class ChartControl : Control, IChartSelectionSource
         }
 
         var text = TrackPointer(e.X / scale, e.Y / scale);
-        if (hover == text) return;
+        if (hover == text)
+        {
+            return;
+        }
+
         hover = text;
-        if (text == null) tip.Hide(this);
-        else tip.Show(text, this, e.X + 12, e.Y + 15);
+        if (text == null)
+        {
+            tip.Hide(this);
+        }
+        else
+        {
+            tip.Show(text, this, e.X + 12, e.Y + 15);
+        }
     }
 
     protected override void OnMouseLeave(EventArgs e)
@@ -233,7 +263,10 @@ internal sealed class GdiCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
 
     public void PopClip() => g.Restore(states.Pop());
     private readonly Graphics g;
-    public PixelSnapper Pixels { get; }
+    public PixelSnapper Pixels
+    {
+        get;
+    }
 
     public GdiCanvas(Graphics graphics, Font? font = null)
     {
@@ -244,20 +277,41 @@ internal sealed class GdiCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
             ? new PixelSnapper(matrix[0], matrix[3], matrix[4], matrix[5],
                 g.PixelOffsetMode == PixelOffsetMode.Half ? 0 : -.5)
             : new PixelSnapper(0, 0);
-        if (font == null) return;
+        if (font == null)
+        {
+            return;
+        }
+
         FontFamily = font.FontFamily.Name;
         FontSize = font.SizeInPoints * 96.0 / 72;
         Bold = font.Bold;
         Italic = font.Italic;
     }
 
-    public double FontSize { get; } = 12;
-    public bool Bold { get; }
-    public double Opacity { get; set; } = 1;
+    public double FontSize
+    {
+        get;
+    } = 12;
+    public bool Bold
+    {
+        get;
+    }
+    public double Opacity
+    {
+        get;
+        set;
+    } = 1;
     private Color Rgb(int rgb) => Color.FromArgb((int)Math.Round(Opacity * 255), Color.FromArgb(rgb));
 
-    public string FontFamily { get; set; } = "Segoe UI";
-    public bool Italic { get; set; }
+    public string FontFamily
+    {
+        get;
+        set;
+    } = "Segoe UI";
+    public bool Italic
+    {
+        get; set;
+    }
 
     private Font Font(double size, bool bold) => new(FontFamily, (float)size,
         (bold ? FontStyle.Bold : FontStyle.Regular) | (Italic ? FontStyle.Italic : FontStyle.Regular), GraphicsUnit.Pixel);
@@ -304,14 +358,23 @@ internal sealed class GdiCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
         if (g.SweepAngle >= 360)
         {
             path.AddEllipse(Bounds(g.OuterRadius));
-            if (g.InnerRadius > 0) path.AddEllipse(Bounds(g.InnerRadius));
+            if (g.InnerRadius > 0)
+            {
+                path.AddEllipse(Bounds(g.InnerRadius));
+            }
         }
         else
         {
             path.AddArc(Bounds(g.OuterRadius), (float)g.StartAngle, (float)g.SweepAngle);
             if (g.InnerRadius > 0)
+            {
                 path.AddArc(Bounds(g.InnerRadius), (float)(g.StartAngle + g.SweepAngle), (float)-g.SweepAngle);
-            else path.AddLine((float)g.X, (float)g.Y, (float)g.X, (float)g.Y);
+            }
+            else
+            {
+                path.AddLine((float)g.X, (float)g.Y, (float)g.X, (float)g.Y);
+            }
+
             path.CloseFigure();
         }
 
@@ -323,20 +386,35 @@ internal sealed class GdiCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
 
     public void FillPolygon(IReadOnlyList<(double X, double Y)> vertices, int color, byte opacity)
     {
-        if (vertices.Count < 3 || opacity == 0) return;
+        if (vertices.Count < 3 || opacity == 0)
+        {
+            return;
+        }
+
         var points = new PointF[vertices.Count];
         for (var i = 0; i < points.Length; i++)
+        {
             points[i] = new PointF((float)vertices[i].X, (float)vertices[i].Y);
+        }
+
         using var brush = new SolidBrush(Color.FromArgb(opacity, Rgb(color)));
         g.FillPolygon(brush, points, FillMode.Alternate);
     }
 
     public void Fill(double x, double y, double width, double height, double radius, int color)
     {
-        if (width <= 0 || height <= 0) return;
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
         using var brush = new SolidBrush(Rgb(color));
         Pixels.Rectangle(ref x, ref y, ref width, ref height, ref radius);
-        float l = (float)x, t = (float)y, w = (float)width, h = (float)height, d = (float)(radius * 2);
+        var l = (float)x;
+        var t = (float)y;
+        var w = (float)width;
+        var h = (float)height;
+        var d = (float)(radius * 2);
         // A growing bar can start below float precision at its screen coordinates.
         // GDI+ rejects AddArc when its bounding box collapses to zero.
         d = Math.Min(d, Math.Min(w, h));

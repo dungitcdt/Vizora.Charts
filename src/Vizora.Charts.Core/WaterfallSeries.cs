@@ -48,7 +48,7 @@ public class WaterfallSeries : SeriesBase
     internal ChartTextKey? BuildSteps(List<BarSegment> steps)
     {
         var seen = new HashSet<string>();
-        double balance = 0;
+        var balance = 0d;
         foreach (var point in Items)
         {
             if (point.Category == null || point.Open != null || point.Row != null ||
@@ -62,7 +62,7 @@ public class WaterfallSeries : SeriesBase
                 continue;
             }
 
-            double start = 0;
+            var start = 0d;
             if (point.WaterfallKind == WaterfallPointKind.Start)
             {
                 if (seen.Count != 1)
@@ -107,7 +107,7 @@ public class WaterfallSeries : SeriesBase
         var width = context.SlotWidth * WidthRatio;
         var fontSize = (canvas as IChartTextDefaults)?.FontSize ?? 12;
         double? previousRight = null;
-        double previousY = 0;
+        var previousY = 0d;
 
         foreach (var step in context.Bars)
         {

@@ -19,7 +19,10 @@ internal static class Program
 
 public sealed class DemoForm : Form
 {
-    public SampleNavigator Navigator { get; } = new("WinForms");
+    public SampleNavigator Navigator
+    {
+        get;
+    } = new("WinForms");
     private readonly Button[] tabs = new Button[4];
 
     public void ShowProperties() => tabs[1].PerformClick();
@@ -60,8 +63,11 @@ public sealed class DemoForm : Form
         shell.Controls.Add(mode, 0, 0);
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5,
-            Margin = Padding.Empty, Padding = new Padding(20, 14, 20, 8)
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 5,
+            Margin = Padding.Empty,
+            Padding = new Padding(20, 14, 20, 8)
         };
         shell.Controls.Add(layout, 1, 0);
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -75,24 +81,36 @@ public sealed class DemoForm : Form
         var model = new ChartModel { Legend = legend };
         var chart = new ChartControl
         {
-            Model = model, Dock = DockStyle.Fill, Margin = Padding.Empty, MinimumSize = new Size(0, 170)
+            Model = model,
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            MinimumSize = new Size(0, 170)
         };
         var heading = new TableLayoutPanel
         {
-            ColumnCount = 2, RowCount = 1, AutoSize = true, Dock = DockStyle.Fill, Margin = Padding.Empty
+            ColumnCount = 2,
+            RowCount = 1,
+            AutoSize = true,
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty
         };
         heading.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         heading.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         var titles = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, AutoSize = true,
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            AutoSize = true,
             Margin = new Padding(0, 0, 0, 14)
         };
         titles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var route = new Label { AutoSize = true, ForeColor = muted, UseMnemonic = false };
         var title = new Label
         {
-            AutoSize = true, UseMnemonic = false, Font = new Font("Segoe UI Semibold", 15),
+            AutoSize = true,
+            UseMnemonic = false,
+            Font = new Font("Segoe UI Semibold", 15),
             Margin = new Padding(0, 2, 0, 0)
         };
         titles.Controls.Add(route, 0, 0);
@@ -114,7 +132,8 @@ public sealed class DemoForm : Form
         inspector.SetDark(false);
         var snapping = new ChoiceBox
         {
-            Name = "Snapping", AccessibleName = "Pixel Snapping",
+            Name = "Snapping",
+            AccessibleName = "Pixel Snapping",
             DropDownStyle = ComboBoxStyle.DropDownList
         };
         snapping.Items.AddRange(Enum.GetNames(typeof(PixelSnappingMode)));
@@ -147,8 +166,12 @@ public sealed class DemoForm : Form
         chart.ViewChanged += (_, _) => RefreshZoom();
         var hint = new Label
         {
-            Text = Gallery.Hint, Dock = DockStyle.Fill, AutoSize = true, UseMnemonic = false,
-            Margin = new Padding(0, 10, 0, 0), ForeColor = Color.FromArgb(83, 105, 129)
+            Text = Gallery.Hint,
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            UseMnemonic = false,
+            Margin = new Padding(0, 10, 0, 0),
+            ForeColor = Color.FromArgb(83, 105, 129)
         };
 
         var effects = Toolbar(motion, animation, new Label { Text = "Pixel Snapping", AutoSize = true }, snapping);
@@ -161,7 +184,11 @@ public sealed class DemoForm : Form
         }
         var tools = new TableLayoutPanel
         {
-            ColumnCount = 1, RowCount = 2, AutoSize = true, Dock = DockStyle.Fill, Margin = Padding.Empty
+            ColumnCount = 1,
+            RowCount = 2,
+            AutoSize = true,
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty
         };
         tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         tools.Controls.Add(options, 0, 0);
@@ -197,8 +224,12 @@ public sealed class DemoForm : Form
         }
         var preview = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, Margin = Padding.Empty, RowCount = 1, ColumnCount = 2,
-            BackColor = Color.White, Padding = new Padding(8, 6, 8, 0)
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            RowCount = 1,
+            ColumnCount = 2,
+            BackColor = Color.White,
+            Padding = new Padding(8, 6, 8, 0)
         };
         preview.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         preview.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 0));
@@ -216,7 +247,10 @@ public sealed class DemoForm : Form
         var range = new RangePanel { Dock = DockStyle.Fill, Visible = false };
         var plots = new TableLayoutPanel
         {
-            ColumnCount = 2, RowCount = 2, Dock = DockStyle.Fill, Margin = Padding.Empty
+            ColumnCount = 2,
+            RowCount = 2,
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty
         };
         plots.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         plots.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 0));
@@ -253,7 +287,11 @@ public sealed class DemoForm : Form
         layout.Controls.Add(preview, 0, 3);
         var footer = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            ColumnCount = 1,
+            RowCount = 2,
+            Margin = Padding.Empty
         };
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         footer.Controls.Add(actions, 0, 0);
@@ -263,9 +301,9 @@ public sealed class DemoForm : Form
         tabBar.Margin = Padding.Empty;
         tabBar.Padding = new Padding(10, 3, 6, 0);
         tabBar.BackColor = Color.White;
-        int activeTab = 0;
+        var activeTab = 0;
         var names = new[] { "Xem trước", "Thuộc tính", "Chú thích", "Hiệu ứng" };
-        for (int i = 0; i < names.Length; i++)
+        for (var i = 0; i < names.Length; i++)
         {
             var tab = i;
             var button = tabs[i] = ActionButton(names[i], () => ChangeTab(tab));
@@ -381,9 +419,12 @@ public sealed class DemoForm : Form
         {
             var button = new Button
             {
-                AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Text = text, Padding = new Padding(8, 3, 8, 3),
-                FlatStyle = FlatStyle.Flat, BackColor = Color.White
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Text = text,
+                Padding = new Padding(8, 3, 8, 3),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.White
             };
             button.FlatAppearance.BorderColor = Color.FromArgb(190, 204, 222);
             button.Cursor = Cursors.Hand;
@@ -418,7 +459,12 @@ public sealed class DemoForm : Form
         {
             legend.Visible = show.Checked;
             foreach (Control child in row.Controls)
-                if (child != show) child.Enabled = show.Checked;
+            {
+                if (child != show)
+                {
+                    child.Enabled = show.Checked;
+                }
+            }
         };
         bold.CheckedChanged += (_, _) => legend.Bold = bold.Checked;
         italic.CheckedChanged += (_, _) => legend.Italic = italic.Checked;
@@ -439,7 +485,13 @@ public sealed class DemoForm : Form
             var box = new ChoiceBox { AccessibleName = label, DropDownStyle = ComboBoxStyle.DropDownList };
             box.Items.AddRange(items);
             box.SelectedIndex = index;
-            box.SelectedIndexChanged += (_, _) => { if (box.SelectedIndex >= 0) changed(box.SelectedIndex); };
+            box.SelectedIndexChanged += (_, _) =>
+            {
+                if (box.SelectedIndex >= 0)
+                {
+                    changed(box.SelectedIndex);
+                }
+            };
             return box;
         }
     }
@@ -448,8 +500,11 @@ public sealed class DemoForm : Form
     {
         var row = new FlowLayoutPanel
         {
-            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Dock = DockStyle.Fill, WrapContents = true, Margin = new Padding(0, 0, 0, 8)
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Fill,
+            WrapContents = true,
+            Margin = new Padding(0, 0, 0, 8)
         };
         foreach (var control in controls)
         {
@@ -483,10 +538,17 @@ public sealed class DemoForm : Form
 
         private void FitItems()
         {
-            if (!IsHandleCreated) return;
+            if (!IsHandleCreated)
+            {
+                return;
+            }
+
             var longest = 0;
             foreach (var item in Items)
+            {
                 longest = Math.Max(longest, TextRenderer.MeasureText(GetItemText(item), Font).Width);
+            }
+
             Width = longest + SystemInformation.VerticalScrollBarWidth + Font.Height;
         }
     }

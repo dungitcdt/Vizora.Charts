@@ -38,12 +38,12 @@ internal sealed class SankeyLayout
         internal (double X, double Y)[] Outline()
         {
             var top = new List<(double X, double Y)>();
-            for (int i = 1; i < Stops.Count; i++)
+            for (var i = 1; i < Stops.Count; i++)
             {
                 var a = Stops[i - 1];
                 var b = Stops[i];
-                int steps = i % 2 == 0 ? 1 : 36;
-                for (int j = i == 1 ? 0 : 1; j <= steps; j++)
+                var steps = i % 2 == 0 ? 1 : 36;
+                for (var j = i == 1 ? 0 : 1; j <= steps; j++)
                 {
                     var t = (double)j / steps;
                     top.Add((a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t * t * (3 - 2 * t)));
@@ -133,14 +133,14 @@ internal sealed class SankeyLayout
         }
 
         layers = Nodes.GroupBy(n => n.Level).OrderBy(g => g.Key).Select(g => g.ToList()).ToArray();
-        int index = 0;
+        var index = 0;
         foreach (var layer in layers)
         {
             // Use the mean upstream position to reduce crossings, retaining ties in input order.
             var sorted = layer.OrderBy(n => n.In.Count == 0 ? 0 : n.In.Average(e => e.From.Order)).ToList();
             layer.Clear();
             layer.AddRange(sorted);
-            for (int i = 0; i < layer.Count; i++)
+            for (var i = 0; i < layer.Count; i++)
             {
                 layer[i].Order = i;
                 layer[i].Color = series.NodeColor(index++, theme);
@@ -175,7 +175,7 @@ internal sealed class SankeyLayout
         var lanes = layers.Select(_ => new List<Link>()).ToArray();
         foreach (var edge in Links)
         {
-            for (int i = edge.From.Level + 1; i < edge.To.Level; i++)
+            for (var i = edge.From.Level + 1; i < edge.To.Level; i++)
             {
                 lanes[i].Add(edge);
             }
@@ -190,14 +190,14 @@ internal sealed class SankeyLayout
             return false;
         }
 
-        double height = layers.Select((_, i) => (plot.Height - gap * gaps[i]) / (sums[i] / peak)).Min();
+        var height = layers.Select((_, i) => (plot.Height - gap * gaps[i]) / (sums[i] / peak)).Min();
         double Scale(double value) => value / peak * height;
         foreach (var edge in Links)
         {
             edge.Thickness = Scale(edge.Point.Y!.Value);
         }
 
-        for (int i = 0; i < layers.Length; i++)
+        for (var i = 0; i < layers.Length; i++)
         {
             var x = plot.X + step * i;
             var y = plot.Y + (plot.Height - Scale(sums[i]) - gap * gaps[i]) / 2;
@@ -206,8 +206,8 @@ internal sealed class SankeyLayout
                 node.X = x;
                 node.Y = y;
                 node.Height = Scale(node.Weight);
-                double start = y + Scale(node.Weight - node.Outgoing) / 2;
-                double end = y + Scale(node.Weight - node.Incoming) / 2;
+                var start = y + Scale(node.Weight - node.Outgoing) / 2;
+                var end = y + Scale(node.Weight - node.Incoming) / 2;
                 foreach (var edge in node.Out.OrderBy(e => e.To.Level).ThenBy(e => e.To.Order))
                 {
                     edge.Start = start;

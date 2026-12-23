@@ -138,7 +138,10 @@ public partial class ChartControl : FrameworkElement, IChartSelectionSource
                 StopHover();
                 StopMotion();
             }
-            else InvalidateChart();
+            else
+            {
+                InvalidateChart();
+            }
         };
         renderer.ViewChanged += (_, _) =>
         {
@@ -170,9 +173,16 @@ public partial class ChartControl : FrameworkElement, IChartSelectionSource
         StopHover();
         motion.Invalidate();
         renderer.ResetInteraction();
-        if (observed != null) observed.Changed -= RefreshChart;
+        if (observed != null)
+        {
+            observed.Changed -= RefreshChart;
+        }
+
         observed = IsLoaded ? next : null;
-        if (observed != null) observed.Changed += RefreshChart;
+        if (observed != null)
+        {
+            observed.Changed += RefreshChart;
+        }
     }
 
     private void RefreshChart(object sender, EventArgs e)
@@ -206,11 +216,20 @@ public partial class ChartControl : FrameworkElement, IChartSelectionSource
         {
             e.Handled = true;
         }
-        else if (SelectSliceAt(p.X, p.Y)) e.Handled = true;
+        else if (SelectSliceAt(p.X, p.Y))
+        {
+            e.Handled = true;
+        }
         else if (renderer.BeginDrag(p.X, p.Y))
         {
-            if (CaptureMouse()) e.Handled = true;
-            else renderer.CancelDrag();
+            if (CaptureMouse())
+            {
+                e.Handled = true;
+            }
+            else
+            {
+                renderer.CancelDrag();
+            }
         }
 
         base.OnMouseLeftButtonDown(e);
@@ -257,7 +276,10 @@ internal sealed class WpfCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
     private readonly DrawingContext dc;
     private readonly double dpi;
 
-    public PixelSnapper Pixels { get; }
+    public PixelSnapper Pixels
+    {
+        get;
+    }
 
     private static PixelSnapper DeviceGrid(ChartControl? chart, double dpi)
     {
@@ -288,7 +310,11 @@ internal sealed class WpfCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
         dc = context;
         dpi = pixelsPerDip;
         Pixels = DeviceGrid(chart, pixelsPerDip);
-        if (chart == null) return;
+        if (chart == null)
+        {
+            return;
+        }
+
         FontFamily = chart.FontFamily.Source;
         FontSize = chart.FontSize;
         weight = chart.FontWeight;
@@ -296,7 +322,11 @@ internal sealed class WpfCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
         Italic = chart.FontStyle != FontStyles.Normal;
     }
 
-    public double Opacity { get; set; } = 1;
+    public double Opacity
+    {
+        get;
+        set;
+    } = 1;
 
     private Brush Brush(int rgb, byte opacity = 255)
     {
@@ -306,10 +336,23 @@ internal sealed class WpfCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
     }
 
     private readonly FontWeight weight = FontWeights.Normal;
-    public double FontSize { get; } = 12;
-    public bool Bold { get; }
-    public string FontFamily { get; set; } = "Segoe UI";
-    public bool Italic { get; set; }
+    public double FontSize
+    {
+        get;
+    } = 12;
+    public bool Bold
+    {
+        get;
+    }
+    public string FontFamily
+    {
+        get;
+        set;
+    } = "Segoe UI";
+    public bool Italic
+    {
+        get; set;
+    }
 
     private FormattedText Format(string text, double size, bool bold, int color) =>
         new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
@@ -347,8 +390,11 @@ internal sealed class WpfCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
         using (var path = shape.Open())
         {
             // Two half arcs also cover a complete circle whose endpoints coincide.
-            double start = g.StartAngle, middle = start + g.SweepAngle / 2, end = start + g.SweepAngle;
-            double outer = g.OuterRadius, inner = g.InnerRadius;
+            var start = g.StartAngle;
+            var middle = start + g.SweepAngle / 2;
+            var end = start + g.SweepAngle;
+            var outer = g.OuterRadius;
+            var inner = g.InnerRadius;
             path.BeginFigure(At(start, outer), true, true);
             path.ArcTo(At(middle, outer), new Size(outer, outer), 0, false, SweepDirection.Clockwise, true, false);
             path.ArcTo(At(end, outer), new Size(outer, outer), 0, false, SweepDirection.Clockwise, true, false);
@@ -373,13 +419,19 @@ internal sealed class WpfCanvas : IPixelCanvas, IPolygonCanvas, IHoverCanvas, IC
 
     public void FillPolygon(IReadOnlyList<(double X, double Y)> vertices, int color, byte opacity)
     {
-        if (vertices.Count < 3 || opacity == 0) return;
+        if (vertices.Count < 3 || opacity == 0)
+        {
+            return;
+        }
+
         var shape = new StreamGeometry { FillRule = FillRule.EvenOdd };
         using (var path = shape.Open())
         {
             path.BeginFigure(new Point(vertices[0].X, vertices[0].Y), true, true);
             for (var i = 1; i < vertices.Count; i++)
+            {
                 path.LineTo(new Point(vertices[i].X, vertices[i].Y), true, false);
+            }
         }
 
         shape.Freeze();

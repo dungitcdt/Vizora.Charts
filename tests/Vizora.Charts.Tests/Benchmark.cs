@@ -31,7 +31,8 @@ internal static partial class Program
         foreach (var count in new[] { 200, 1000, 10000, 100000 })
         {
             var model = new ChartModel { Title = "Line" };
-            model.Series.Add(new LineSeries {
+            model.Series.Add(new LineSeries
+            {
                 ShowMarkers = false,
                 Items = Enumerable.Range(0, count).Select(i => new ChartPoint(i, Math.Sin(i * .005) * 50 + i * .0003)).ToArray()
             });
@@ -54,12 +55,19 @@ internal static partial class Program
             output.Render(wpf);
             var wpfTime = timer.Elapsed.TotalMilliseconds;
             timer.Restart();
-            for (var i = 0; i < 1000; i++) renderer.HitTest(60 + i % 820, 90 + i % 285);
+            for (var i = 0; i < 1000; i++)
+            {
+                renderer.HitTest(60 + i % 820, 90 + i % 285);
+            }
+
             var hover = timer.Elapsed.TotalMilliseconds;
             var memory = (GC.GetTotalMemory(true) - start) / 1048576.0;
             var handles = GetGuiResources(process.Handle, 0) - gdi;
             if (count > 200)
+            {
                 Console.WriteLine($"{count},{layout:F2},{wfTime:F2},{wpfTime:F2},{hover:F3},{memory:F2},{handles}");
+            }
+
             GC.KeepAlive(renderer);
         }
     }

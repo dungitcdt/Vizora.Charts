@@ -6,8 +6,14 @@ namespace Vizora.Charts;
 /// <summary>RGB colors for one data label. Null components retain the series defaults.</summary>
 public readonly struct SeriesLabelStyle
 {
-    public int? TextColor { get; }
-    public int? BackgroundColor { get; }
+    public int? TextColor
+    {
+        get;
+    }
+    public int? BackgroundColor
+    {
+        get;
+    }
 
     public SeriesLabelStyle(int? textColor = null, int? backgroundColor = null)
     {
@@ -18,11 +24,26 @@ public readonly struct SeriesLabelStyle
 
 public readonly struct SeriesLabelContext
 {
-    public SeriesBase Series { get; }
-    public ChartPoint Point { get; }
-    public string Text { get; }
-    public int DefaultTextColor { get; }
-    public int? DefaultBackgroundColor { get; }
+    public SeriesBase Series
+    {
+        get;
+    }
+    public ChartPoint Point
+    {
+        get;
+    }
+    public string Text
+    {
+        get;
+    }
+    public int DefaultTextColor
+    {
+        get;
+    }
+    public int? DefaultBackgroundColor
+    {
+        get;
+    }
 
     internal SeriesLabelContext(SeriesBase series, ChartPoint point, string text, int color, int? background)
     {

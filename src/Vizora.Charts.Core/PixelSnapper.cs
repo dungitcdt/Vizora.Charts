@@ -33,7 +33,10 @@ public sealed partial class ChartModel
 // Only raster backends opt in. Layout, hit testing and recorded geometry stay in DIP.
 internal interface IPixelCanvas
 {
-    PixelSnapper Pixels { get; }
+    PixelSnapper Pixels
+    {
+        get;
+    }
 }
 
 [Flags]
@@ -50,9 +53,19 @@ internal enum MovingEdges
 internal sealed class PixelSnapper
 {
     private readonly double sx, sy, ox, oy, bias;
-    internal PixelSnappingMode Mode { get; set; } = PixelSnappingMode.Auto;
-    internal MovingEdges Moving { get; set; }
-    internal bool SmoothLines { get; set; }
+    internal PixelSnappingMode Mode
+    {
+        get;
+        set;
+    } = PixelSnappingMode.Auto;
+    internal MovingEdges Moving
+    {
+        get; set;
+    }
+    internal bool SmoothLines
+    {
+        get; set;
+    }
 
     // ox and oy are the device-space origin. Default GDI+ samples at integer
     // coordinates, while WPF samples at pixel centers (n + 0.5).

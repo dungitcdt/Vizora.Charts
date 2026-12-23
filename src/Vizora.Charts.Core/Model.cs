@@ -6,15 +6,24 @@ using System.Linq;
 
 namespace Vizora.Charts;
 
-public enum AxisKind { Category, Linear, DateTime }
-public enum ValueAxis { Primary, Secondary, Third, Fourth }
+public enum AxisKind
+{
+    Category, Linear, DateTime
+}
+public enum ValueAxis
+{
+    Primary, Secondary, Third, Fourth
+}
 
 public enum YAxisSide
 {
     Left,
     Right
 }
-public enum StackMode { None, Stacked, Percent }
+public enum StackMode
+{
+    None, Stacked, Percent
+}
 
 public enum WaterfallPointKind
 {
@@ -26,7 +35,10 @@ public enum WaterfallPointKind
 
 public readonly struct ChartPoint
 {
-    public string? PivotKey { get; }
+    public string? PivotKey
+    {
+        get;
+    }
 
     internal ChartPoint(ChartPoint point, string pivotKey)
     {
@@ -34,7 +46,10 @@ public readonly struct ChartPoint
         PivotKey = pivotKey;
     }
 
-    public WaterfallPointKind WaterfallKind { get; }
+    public WaterfallPointKind WaterfallKind
+    {
+        get;
+    }
 
     private ChartPoint(string label, double amount, WaterfallPointKind kind) : this(label, amount)
     {
@@ -50,11 +65,23 @@ public readonly struct ChartPoint
     public static ChartPoint WaterfallTotal(string label)
         => new ChartPoint(label, 0, WaterfallPointKind.Total);
 
-    public string? Category { get; }
+    public string? Category
+    {
+        get;
+    }
     public string? Source => Target == null ? null : Category;
-    public string? Target { get; }
-    public string? Row { get; }
-    public string? GroupPath { get; }
+    public string? Target
+    {
+        get;
+    }
+    public string? Row
+    {
+        get;
+    }
+    public string? GroupPath
+    {
+        get;
+    }
 
     public static ChartPoint Tile(string groupPath, string label, double value)
         => new ChartPoint(value, groupPath, label);
@@ -103,13 +130,34 @@ public readonly struct ChartPoint
 
         Target = target;
     }
-    public double X { get; }
-    public DateTime Date { get; }
-    public double? Y { get; }
-    public double Size { get; }
-    public double? Open { get; }
-    public double? High { get; }
-    public double? Low { get; }
+    public double X
+    {
+        get;
+    }
+    public DateTime Date
+    {
+        get;
+    }
+    public double? Y
+    {
+        get;
+    }
+    public double Size
+    {
+        get;
+    }
+    public double? Open
+    {
+        get;
+    }
+    public double? High
+    {
+        get;
+    }
+    public double? Low
+    {
+        get;
+    }
     public bool IsRange => Low.HasValue && !Open.HasValue;
 
     public static ChartPoint Range(string category, double low, double high)
@@ -161,7 +209,10 @@ public readonly struct ChartPoint
         High = high;
         Low = low;
     }
-    public AxisKind Kind { get; }
+    public AxisKind Kind
+    {
+        get;
+    }
 
     public ChartPoint(string category, double? y) : this(0, y)
     {
@@ -181,8 +232,16 @@ public readonly struct ChartPoint
 
     public ChartPoint(double x, double? y, double size)
     {
-        if (!Finite(x)) throw new ArgumentOutOfRangeException(nameof(x));
-        if (!Finite(size) || size < 0) throw new ArgumentOutOfRangeException(nameof(size));
+        if (!Finite(x))
+        {
+            throw new ArgumentOutOfRangeException(nameof(x));
+        }
+
+        if (!Finite(size) || size < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(size));
+        }
+
         Open = High = Low = null;
         Size = size;
         X = x;
@@ -230,7 +289,11 @@ public abstract class ObservableObject : INotifyPropertyChanged
 
     protected void Set<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string name = "")
     {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return;
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return;
+        }
+
         field = value;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
@@ -252,8 +315,16 @@ public sealed partial class ChartModel : ObservableObject
         get => legend;
         set
         {
-            if (value == null) throw new ArgumentNullException(nameof(value));
-            if (ReferenceEquals(legend, value)) return;
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
+
+            if (ReferenceEquals(legend, value))
+            {
+                return;
+            }
+
             legend.PropertyChanged -= OnChanged;
             value.PropertyChanged += OnChanged;
             Set(ref legend, value);
@@ -268,8 +339,14 @@ public sealed partial class ChartModel : ObservableObject
         set => Set(ref theme, value ?? throw new ArgumentNullException(nameof(value)));
     }
 
-    internal long Revision { get; private set; }
-    internal long DataRevision { get; private set; }
+    internal long Revision
+    {
+        get; private set;
+    }
+    internal long DataRevision
+    {
+        get; private set;
+    }
     private string title = "";
     private Func<double, string>? format;
     private Func<double, string>? secondaryFormat;
@@ -366,12 +443,18 @@ public sealed partial class ChartModel : ObservableObject
         set => Set(ref label, value);
     }
 
-    public ObservableCollection<SeriesBase> Series { get; } = new();
+    public ObservableCollection<SeriesBase> Series
+    {
+        get;
+    } = new();
     public event EventHandler? Changed;
 
     /// <summary>Gets the language and text overrides for this chart and its designer.</summary>
     [Browsable(false)]
-    public ChartLocalization Localization { get; } = new();
+    public ChartLocalization Localization
+    {
+        get;
+    } = new();
 
     public ChartModel()
     {
@@ -393,11 +476,20 @@ public sealed partial class ChartModel : ObservableObject
         {
             hiddenSeries.Clear();
             levels.Clear();
-            foreach (var s in observed) s.PropertyChanged -= OnChanged;
+            foreach (var s in observed)
+            {
+                s.PropertyChanged -= OnChanged;
+            }
+
             observed.Clear();
             foreach (var s in Series)
+            {
                 if (observed.Add(s))
+                {
                     s.PropertyChanged += OnChanged;
+                }
+            }
+
             Refresh();
         };
     }
@@ -417,15 +509,24 @@ public sealed partial class ChartModel : ObservableObject
 
         if (depth == 0 && (sender == legend || sender == this &&
             e.PropertyName is nameof(Theme) or nameof(Legend) or nameof(PixelSnapping) or nameof(Localization)))
+        {
             Changed?.Invoke(this, EventArgs.Empty);
-        else Notify(sender is SeriesBase && e.PropertyName == nameof(SeriesBase.Items));
+        }
+        else
+        {
+            Notify(sender is SeriesBase && e.PropertyName == nameof(SeriesBase.Items));
+        }
     }
 
     public void BeginUpdate() => depth++;
 
     public void EndUpdate()
     {
-        if (depth == 0) throw new InvalidOperationException("Call BeginUpdate first.");
+        if (depth == 0)
+        {
+            throw new InvalidOperationException("Call BeginUpdate first.");
+        }
+
         if (--depth != 0)
         {
             return;
@@ -456,7 +557,11 @@ public sealed partial class ChartModel : ObservableObject
     {
         visibleSeries = null;
         displaySeries = null;
-        if (data) DataRevision++;
+        if (data)
+        {
+            DataRevision++;
+        }
+
         dirty = depth > 0;
         if (!dirty)
         {

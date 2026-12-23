@@ -11,9 +11,18 @@ public partial class MainWindow : Window
     private readonly RangePanel range = new();
     private readonly ChartModel detail = new();
     private ChartLink? link;
-    public SampleNavigator Navigator { get; } = new("WPF");
+    public SampleNavigator Navigator
+    {
+        get;
+    } = new("WPF");
     private readonly SeriesInspector inspector = new();
-    public ChartModel Chart { get; } = new() { Legend = new DemoLegend() };
+    public ChartModel Chart
+    {
+        get;
+    } = new()
+    {
+        Legend = new DemoLegend()
+    };
     [STAThread]
     public static void Main() => new Application().Run(new MainWindow());
     public MainWindow()
@@ -46,13 +55,19 @@ public partial class MainWindow : Window
         LegendFont.SelectedIndex = 0;
         LegendFont.SelectionChanged += (_, _) =>
         {
-            if (LegendFont.SelectedIndex >= 0) legend.SelectFont(LegendFont.SelectedIndex);
+            if (LegendFont.SelectedIndex >= 0)
+            {
+                legend.SelectFont(LegendFont.SelectedIndex);
+            }
         };
         LegendSize.ItemsSource = DemoLegend.Sizes;
         LegendSize.SelectedIndex = 0;
         LegendSize.SelectionChanged += (_, _) =>
         {
-            if (LegendSize.SelectedIndex >= 0) legend.SelectSize(LegendSize.SelectedIndex);
+            if (LegendSize.SelectedIndex >= 0)
+            {
+                legend.SelectSize(LegendSize.SelectedIndex);
+            }
         };
         DataContext = this;
         var design = new MenuItem { Header = "Thiết kế..." };

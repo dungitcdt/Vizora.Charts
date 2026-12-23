@@ -46,7 +46,11 @@ public partial class ChartControl
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         var p = e.GetPosition(this);
-        if (ZoomAt(Math.Pow(1.25, e.Delta / 120.0), p.X, p.Y)) e.Handled = true;
+        if (ZoomAt(Math.Pow(1.25, e.Delta / 120.0), p.X, p.Y))
+        {
+            e.Handled = true;
+        }
+
         base.OnMouseWheel(e);
     }
 
@@ -67,7 +71,11 @@ public partial class ChartControl
             Key.Escape => ChartCommand.Clear,
             _ => null
         };
-        if (command.HasValue && Execute(command.Value)) e.Handled = true;
+        if (command.HasValue && Execute(command.Value))
+        {
+            e.Handled = true;
+        }
+
         base.OnKeyDown(e);
     }
 }

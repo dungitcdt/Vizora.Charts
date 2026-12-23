@@ -25,7 +25,10 @@ internal sealed class LinePath
     private readonly int[] pattern;
     private int part;
     private double remaining;
-    internal List<LineVertex> Samples { get; } = new();
+    internal List<LineVertex> Samples
+    {
+        get;
+    } = new();
 
     internal LinePath(SeriesContext context, LineSeries line, AreaSeries? area)
     {

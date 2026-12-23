@@ -67,7 +67,9 @@ internal static partial class Program
         area.Stacking = StackMode.Percent;
         var other = new AreaSeries
         {
-            LineType = area.LineType, Tension = area.Tension, Stacking = area.Stacking,
+            LineType = area.LineType,
+            Tension = area.Tension,
+            Stacking = area.Stacking,
             ShowMarkers = false,
             Items = new[] { new ChartPoint("A", 30), new ChartPoint("B", 30), new ChartPoint("C", 10) }
         };

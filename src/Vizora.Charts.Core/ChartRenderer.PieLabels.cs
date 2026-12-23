@@ -5,6 +5,38 @@ namespace Vizora.Charts;
 
 public sealed partial class ChartRenderer
 {
+    private static void DrawLeaderLine(IChartCanvas canvas, (double X, double Y) anchor,
+        (double X, double Y) elbow, double edge, double y, int color)
+    {
+        if (canvas is MotionScene scene)
+        {
+            // Apply the exception on the raster canvas when the frame is replayed.
+            scene.AddLabel(c => DrawLeaderLine(c, anchor, elbow, edge, y, color));
+            return;
+        }
+
+        // Snapping only the horizontal segment would move its end away from the elbow.
+        var pixels = (canvas as IPixelCanvas)?.Pixels;
+        var smooth = pixels?.SmoothLines ?? false;
+        if (pixels != null)
+        {
+            pixels.SmoothLines = true;
+        }
+
+        try
+        {
+            canvas.Line(anchor.X, anchor.Y, elbow.X, elbow.Y, color, 1);
+            canvas.Line(elbow.X, elbow.Y, edge, y, color, 1);
+        }
+        finally
+        {
+            if (pixels != null)
+            {
+                pixels.SmoothLines = smooth;
+            }
+        }
+    }
+
     private void DrawOutsideLabels(IChartCanvas canvas, CircularSeries series, BarGeometry bounds, double radius,
         double size, bool showLines)
     {
@@ -32,7 +64,7 @@ public sealed partial class ChartRenderer
             var next = bounds.Y + height / 2;
             var edge = cx + side.Key * (radius + 23);
 
-            for (int i = 0; i < ordered.Length; i++)
+            for (var i = 0; i < ordered.Length; i++)
             {
                 var item = ordered[i];
                 var last = bounds.Y + bounds.Height - height * (ordered.Length - i - .5);
@@ -41,9 +73,7 @@ public sealed partial class ChartRenderer
 
                 if (showLines)
                 {
-                    var color = item.Info.Color;
-                    canvas.Line(item.anchor.X, item.anchor.Y, item.elbow.X, item.elbow.Y, color, 1);
-                    canvas.Line(item.elbow.X, item.elbow.Y, edge, y, color, 1);
+                    DrawLeaderLine(canvas, item.anchor, item.elbow, edge, y, item.Info.Color);
                 }
 
                 var text = Fit(canvas, item.Info.PercentageText, available, size, true);

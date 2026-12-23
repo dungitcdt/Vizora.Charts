@@ -15,8 +15,13 @@ public sealed class RangePanel : TableLayoutPanel
 
     private static TrackBar Slider(string label) => new()
     {
-        AccessibleName = label, TickStyle = TickStyle.None, AutoSize = false,
-        Dock = DockStyle.Fill, Height = 30, SmallChange = 1, LargeChange = 3
+        AccessibleName = label,
+        TickStyle = TickStyle.None,
+        AutoSize = false,
+        Dock = DockStyle.Fill,
+        Height = 30,
+        SmallChange = 1,
+        LargeChange = 3
     };
 
     public RangePanel()

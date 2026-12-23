@@ -125,7 +125,7 @@ public static class ChartXml
             }
             else
             {
-                for (int i = 0; i < draft.Series.Count; i++)
+                for (var i = 0; i < draft.Series.Count; i++)
                 {
                     Transfer(DesignField.Series(draft.Series[i]), DesignField.Series(target.Series[i]));
                     if (data)
@@ -215,7 +215,7 @@ public static class ChartXml
             throw new FormatException(localization[ChartTextKey.XmlSeriesCount]);
         }
 
-        for (int i = 0; i < nodes.Length; i++)
+        for (var i = 0; i < nodes.Length; i++)
         {
             var node = nodes[i];
             var type = Required(localization, node, "Type");

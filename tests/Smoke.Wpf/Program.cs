@@ -16,7 +16,11 @@ internal static class Program
         chart.UpdateLayout();
         var image = new System.Windows.Media.Imaging.RenderTargetBitmap(600, 320, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
         image.Render(chart);
-        if (!chart.Execute(ChartCommand.Next) || chart.SelectedPoint?.Point.Y != 2 || !chart.Zoom(2)) return 1;
+        if (!chart.Execute(ChartCommand.Next) || chart.SelectedPoint?.Point.Y != 2 || !chart.Zoom(2))
+        {
+            return 1;
+        }
+
         Console.WriteLine("PASS Wpf package and transitive Core");
         return 0;
     }

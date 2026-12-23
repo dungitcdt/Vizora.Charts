@@ -34,7 +34,8 @@ internal static partial class Program
         var outer = frame.Polygons[0];
         var inner = frame.Polygons[1];
 
-        double cx = outer[0].X, cy = outer[1].Y;
+        var cx = outer[0].X;
+        var cy = outer[1].Y;
         Check(outer[0].Y < cy && outer[1].X > cx && outer[2].Y > cy && outer[3].X < cx &&
               Math.Abs((inner[1].X - cx) / (outer[1].X - cx) - .5) < .0001, "radar aligns categories clockwise");
         var p = inner[1];

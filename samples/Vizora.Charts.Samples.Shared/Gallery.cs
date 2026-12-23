@@ -173,7 +173,7 @@ public static partial class Gallery
         chart.BeginUpdate();
         try
         {
-            for (int i = 0; i < next.Series.Count; i++)
+            for (var i = 0; i < next.Series.Count; i++)
             {
                 chart.Series[i].Items = next.Series[i].Items;
             }
@@ -345,7 +345,7 @@ public static partial class Gallery
             if (mode is StyledColumnMode or StyledBarMode)
             {
                 chart.Title = "Doanh thu theo khu vực (triệu đồng)";
-                ColumnSeries bars = mode == StyledBarMode ? new BarSeries() : new ColumnSeries();
+                var bars = mode == StyledBarMode ? new BarSeries() : new ColumnSeries();
                 bars.Name = "Doanh thu";
                 bars.WidthRatio = .78;
                 bars.CornerRadius = mode == StyledBarMode ? 16 : 9;
@@ -393,7 +393,7 @@ public static partial class Gallery
                 var count = mode >= StackedAreaMode ? 3 : mode == SplineAreaMode ? 1 : 2;
                 for (var i = 0; i < count; i++)
                 {
-                    LineSeries line = mode >= SplineAreaMode
+                    var line = mode >= SplineAreaMode
                         ? new AreaSeries
                         {
                             FillOpacity = (byte)(count > 1 ? 155 : 80),
@@ -534,9 +534,9 @@ public static partial class Gallery
                 var days = new[] { "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật" };
                 var volumes = new[] { 6, 20, 40, 65, 82, 53, 34, 36, 48, 72, 89, 62 };
                 var cells = new ChartPoint[days.Length * volumes.Length];
-                for (int day = 0; day < days.Length; day++)
+                for (var day = 0; day < days.Length; day++)
                 {
-                    for (int hour = 0; hour < volumes.Length; hour++)
+                    for (var hour = 0; hour < volumes.Length; hour++)
                     {
                         var volume = day >= 5 && hour < 6 ? volumes[hour] * .58 : volumes[hour];
                         int? value = Math.Max(0, (int)volume + random.Next(-12, 12));
@@ -551,7 +551,10 @@ public static partial class Gallery
 
                 chart.Series.Add(new HeatMapSeries
                 {
-                    Name = "Đơn hàng", Items = cells, Minimum = 0, Maximum = 100
+                    Name = "Đơn hàng",
+                    Items = cells,
+                    Minimum = 0,
+                    Maximum = 100
                 });
                 return;
             }
@@ -594,7 +597,7 @@ public static partial class Gallery
                 var points = new ChartPoint[24];
                 var previous = 105.0;
 
-                for (int i = 0; i < points.Length; i++)
+                for (var i = 0; i < points.Length; i++)
                 {
                     var open = previous + random.Next(-2, 3);
                     var close = open + random.Next(-5, 8);
@@ -654,10 +657,16 @@ public static partial class Gallery
                 var large = mode == 24;
                 var count = large ? 100000 : 48;
                 chart.Title = large ? "Tín hiệu · 100.000 điểm" : "Doanh thu theo ngày (triệu đồng)";
-                if (!large) chart.LabelFormatter = p => p.Date.ToString("dd/MM");
+                if (!large)
+                {
+                    chart.LabelFormatter = p => p.Date.ToString("dd/MM");
+                }
+
                 chart.ValueFormatter = v => v.ToString("0.##");
-                chart.Series.Add(new LineSeries {
-                    Name = large ? "Biên độ" : "Thực hiện", ShowMarkers = !large,
+                chart.Series.Add(new LineSeries
+                {
+                    Name = large ? "Biên độ" : "Thực hiện",
+                    ShowMarkers = !large,
                     StrokeWidth = large ? 1.5 : 2.5,
                     Items = Enumerable.Range(0, count).Select(i => large
                         ? new ChartPoint(i, Math.Round(40 * Math.Sin(i * .00045 + revision) +
@@ -677,9 +686,12 @@ public static partial class Gallery
                 CartesianGallery.Populate(chart, mode, random, revision);
                 return;
             }
-            double[] actual = { 82, 110, 97, 125, 140, 119, 155, 181, 146, 164, 192, 220 };
-            var rows = actual.Select((value,i) => new {
-                Month = $"T{i+1:00}", Index = i, Target = 97 + i * 10,
+            var actual = new double[] { 82, 110, 97, 125, 140, 119, 155, 181, 146, 164, 192, 220 };
+            var rows = actual.Select((value, i) => new
+            {
+                Month = $"T{i + 1:00}",
+                Index = i,
+                Target = 97 + i * 10,
                 Value = value + (revision == 0 ? 0 : random.Next(-35, 36))
             }).ToArray();
             chart.Title = mode switch
@@ -700,7 +712,7 @@ public static partial class Gallery
                 };
                 if (mode == 6)
                 {
-                    double[] forecast = { 95, 105, 102, 128, 134, 136, 149, 163, 156, 173, 190, 201 };
+                    var forecast = new double[] { 95, 105, 102, 128, 134, 136, 149, 163, 156, 173, 190, 201 };
                     band.Items = rows.SelectMany(r =>
                     {
                         var center = forecast[r.Index] + (revision == 0 ? 0 : random.Next(-12, 13));
@@ -710,8 +722,11 @@ public static partial class Gallery
                         };
                     }).ToArray();
                     chart.Series.Add(band);
-                    chart.Series.Add(new LineSeries {
-                        Name = "Thực hiện", Color = 0x006e62, StrokeWidth = 3,
+                    chart.Series.Add(new LineSeries
+                    {
+                        Name = "Thực hiện",
+                        Color = 0x006e62,
+                        StrokeWidth = 3,
                         Items = ChartData.Map(rows, r => r.Month, r => r.Value)
                     });
                 }
@@ -721,7 +736,11 @@ public static partial class Gallery
                     band.Items = rows.SelectMany(r =>
                     {
                         var date = new DateTime(2026, r.Index + 1, 1);
-                        if (r.Index == 5) return new[] { new ChartPoint(date, null) };
+                        if (r.Index == 5)
+                        {
+                            return new[] { new ChartPoint(date, null) };
+                        }
+
                         var delta = r.Value - r.Target;
                         return new[] {
                             new ChartPoint(date, delta - random.Next(8, 18)),
@@ -739,14 +758,22 @@ public static partial class Gallery
             }
             if (mode == 4)
             {
-                chart.Series.Add(new LineSeries { Name = "Thực hiện", Items = ChartData.Map(rows,
-                    r => new DateTime(2026, 1, 1).AddDays(r.Index), r => r.Index == 5 ? null : r.Value) });
+                chart.Series.Add(new LineSeries
+                {
+                    Name = "Thực hiện",
+                    Items = ChartData.Map(rows,
+                    r => new DateTime(2026, 1, 1).AddDays(r.Index), r => r.Index == 5 ? null : r.Value)
+                });
                 return;
             }
             if (mode == 5)
             {
-                chart.Series.Add(new LineSeries { Name = "Thực hiện", Items = ChartData.Map(rows,
-                    r => (double)(100 + r.Index * (10 + r.Index)), r => r.Value) });
+                chart.Series.Add(new LineSeries
+                {
+                    Name = "Thực hiện",
+                    Items = ChartData.Map(rows,
+                    r => (double)(100 + r.Index * (10 + r.Index)), r => r.Value)
+                });
                 return;
             }
             SeriesBase first = mode == 0 ? new LineSeries() : new RoundedColumnSeries();
@@ -758,6 +785,9 @@ public static partial class Gallery
             chart.Series.Add(first);
             chart.Series.Add(second);
         }
-        finally { chart.EndUpdate(); }
+        finally
+        {
+            chart.EndUpdate();
+        }
     }
 }

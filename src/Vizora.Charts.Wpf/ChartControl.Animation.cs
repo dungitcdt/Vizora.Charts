@@ -52,7 +52,11 @@ public partial class ChartControl
 
     public void ReplayAnimation()
     {
-        if (!AnimationEnabled || InitialAnimationDuration == 0) return;
+        if (!AnimationEnabled || InitialAnimationDuration == 0)
+        {
+            return;
+        }
+
         motion.Replay();
         InvalidateChart();
     }
@@ -61,16 +65,25 @@ public partial class ChartControl
     {
         // WPF can render a bound model before Loaded subscribes to its changes.
         // Avoid flashing the completed chart before the entrance starts.
-        if (AnimationEnabled && InitialAnimationDuration > 0 && IsVisible && !IsLoaded) return;
+        if (AnimationEnabled && InitialAnimationDuration > 0 && IsVisible && !IsLoaded)
+        {
+            return;
+        }
 
         motion.Render(renderer, canvas, Model, width, height,
             AnimationEnabled && observed != null && IsVisible, InitialAnimationDuration, UpdateAnimationDuration);
 
         if (motion.Running)
         {
-            if (!motionTimer.IsEnabled) motionTimer.Start();
+            if (!motionTimer.IsEnabled)
+            {
+                motionTimer.Start();
+            }
         }
-        else motionTimer.Stop();
+        else
+        {
+            motionTimer.Stop();
+        }
     }
 
     private void MotionTick(object? sender, EventArgs e)

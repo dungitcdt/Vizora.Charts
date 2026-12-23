@@ -16,8 +16,14 @@ public partial class ChartLegend
 
 public sealed class DrillLevel
 {
-    public string Title { get; }
-    public IReadOnlyList<SeriesBase> Series { get; }
+    public string Title
+    {
+        get;
+    }
+    public IReadOnlyList<SeriesBase> Series
+    {
+        get;
+    }
 
     public DrillLevel(string title, params SeriesBase[] series)
     {
@@ -53,7 +59,10 @@ public sealed partial class ChartModel
         set => Set(ref dataTable, value);
     }
 
-    public Func<PointInfo, DrillLevel?>? DrillDownProvider { get; set; }
+    public Func<PointInfo, DrillLevel?>? DrillDownProvider
+    {
+        get; set;
+    }
     public event Action<PointInfo>? DrillThrough;
     public int DrillDepth => levels.Count;
     internal string DisplayTitle => levels.Count == 0 ? Title : levels.Peek().Title;
@@ -128,7 +137,10 @@ public sealed partial class ChartModel
 
 public abstract partial class SeriesBase
 {
-    internal SeriesBase? PivotSource { get; set; }
+    internal SeriesBase? PivotSource
+    {
+        get; set;
+    }
 }
 
 public sealed partial class ChartRenderer
@@ -213,7 +225,8 @@ public sealed partial class ChartRenderer
             return null;
         }
         var at = horizontalChart ? y : x;
-        int lo = 0, hi = groups.Count - 1;
+        var lo = 0;
+        var hi = groups.Count - 1;
         while (lo < hi)
         {
             var mid = (lo + hi) / 2;

@@ -18,7 +18,8 @@ public sealed partial class ChartRenderer
         var dash = style == ChartDashStyle.Dot ? width : 5 * width;
         for (double start = 0; start < length; start += dash + Math.Max(3, 2 * width))
         {
-            double a = start / length, b = Math.Min(1, (start + dash) / length);
+            var a = start / length;
+            var b = Math.Min(1, (start + dash) / length);
             canvas.Line(x + a * (x2 - x), y + a * (y2 - y),
                 x + b * (x2 - x), y + b * (y2 - y), color, width);
         }
@@ -28,8 +29,12 @@ public sealed partial class ChartRenderer
         Func<ValueScale, double, double> project, Func<double, double> xPosition, double size, bool strips)
     {
         var horizontal = horizontalChart;
-        double left = plot.X, top = plot.Y, right = left + plot.Width, bottom = top + plot.Height;
-        double low = horizontal ? left : top, high = horizontal ? right : bottom;
+        var left = plot.X;
+        var top = plot.Y;
+        var right = left + plot.Width;
+        var bottom = top + plot.Height;
+        var low = horizontal ? left : top;
+        var high = horizontal ? right : bottom;
         if (strips)
         {
             foreach (var strip in model.StripLines)
@@ -108,7 +113,10 @@ public sealed partial class ChartRenderer
     }
 
     private int tablePage;
-    internal BarGeometry? TableNext { get; private set; }
+    internal BarGeometry? TableNext
+    {
+        get; private set;
+    }
 
     private void DrawTable(IChartCanvas canvas, ChartModel model, DomainScale domain,
         Func<ChartPoint, double> position, BarGeometry bounds, double size)
@@ -128,7 +136,7 @@ public sealed partial class ChartRenderer
                     : pos >= plot.X && pos <= plot.X + plot.Width;
             }).OrderBy(position).ToArray();
         var firstWidth = Math.Min(bounds.Width * .32, 150);
-        int count = Math.Min(columns.Length, Math.Max(1, (int)((bounds.Width - firstWidth) / 62)));
+        var count = Math.Min(columns.Length, Math.Max(1, (int)((bounds.Width - firstWidth) / 62)));
         if (count == 0)
         {
             return;
@@ -136,7 +144,7 @@ public sealed partial class ChartRenderer
         var columnPages = (columns.Length + count - 1) / count;
         var pages = columnPages * ((model.RenderSeries.Count + capacity - 1) / capacity);
         tablePage %= pages;
-        int skip = tablePage / columnPages * capacity;
+        var skip = tablePage / columnPages * capacity;
         columns = columns.Skip(tablePage % columnPages * count).Take(count).ToArray();
         count = columns.Length;
         var cell = (bounds.Width - firstWidth) / count;
@@ -148,7 +156,7 @@ public sealed partial class ChartRenderer
             TableNext = new BarGeometry(bounds.X, y, firstWidth, rowHeight);
         }
         canvas.Text(pages > 1 ? $"{tablePage + 1}/{pages}  ›" : model.Localization[ChartTextKey.SeriesHeader], bounds.X + 6, y + 3, size, Ink, true);
-        for (int i = 0; i < count; i++)
+        for (var i = 0; i < count; i++)
         {
             canvas.Text(Fit(canvas, domain.Format(columns[i]), cell - 8, size, true), x + i * cell, y + 3, size, Ink, true);
         }
@@ -159,7 +167,7 @@ public sealed partial class ChartRenderer
             var values = series.Items.GroupBy(p => (p.Category, p.X)).ToDictionary(g => g.Key, g => g.First());
             canvas.Fill(bounds.X + 6, y + rowHeight / 2 - 4, 8, 8, 2, Color(series, index));
             canvas.Text(Fit(canvas, Name(series, index), firstWidth - 25, size), bounds.X + 20, y + 3, size, Ink);
-            for (int i = 0; i < count; i++)
+            for (var i = 0; i < count; i++)
             {
                 var key = (columns[i].Category, columns[i].X);
                 var text = "—";

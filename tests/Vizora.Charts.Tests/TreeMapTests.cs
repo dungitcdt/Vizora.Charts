@@ -108,8 +108,8 @@ internal static partial class Program
 
             void Click(BarGeometry box)
             {
-                double x = box.X + box.Width / 2;
-                double y = box.Y + box.Height / 2;
+                var x = box.X + box.Width / 2;
+                var y = box.Y + box.Height / 2;
                 Check(renderer.BeginDrag(x, y), $"Treemap click {mode}");
                 renderer.EndDrag(x, y);
             }

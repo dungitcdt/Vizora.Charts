@@ -31,9 +31,13 @@ internal static partial class Program
               d.Segments[0].Start == -2 && d.Segments[0].End == -10,
               "stack sums separated by sign");
         Check(probe.Shapes.Count == 4 && a.Segments.Length == 2 &&
-              probe.Shapes.Select(s => Hit(s.Bounds)).Select((t,i) => t?.Contains("A" + (i + 1)) == true).All(x => x),
+              probe.Shapes.Select(s => Hit(s.Bounds)).Select((t, i) => t?.Contains("A" + (i + 1)) == true).All(x => x),
               "missing and zero values do not intercept stacked hits");
-        foreach (var column in model.Series.Cast<ColumnSeries>()) column.Stacking = StackMode.Percent;
+        foreach (var column in model.Series.Cast<ColumnSeries>())
+        {
+            column.Stacking = StackMode.Percent;
+        }
+
         probe = Draw();
         Check(a.Segments[0].End == 25 && b.Segments[0].End == -20 &&
               c.Segments[0].End == 100 && d.Segments[0].End == -100 &&
@@ -82,13 +86,14 @@ internal static partial class Program
         var secondRun = probe.Polygons[1];
         var zero = firstRun.Last().Y;
         Check(probe.Polygons.Count == 2 && Near(zero, secondRun.Last().Y) && secondRun[0].Y > zero &&
-            renderer.HitTest((firstRun[firstRun.Length-3].X + secondRun[0].X) / 2, zero) == null,
+            renderer.HitTest((firstRun[firstRun.Length - 3].X + secondRun[0].X) / 2, zero) == null,
             "area gap and negative values");
         Check(renderer.HitTest(secondRun[0].X, (secondRun[0].Y + zero) / 2)?.Contains("T07") == true &&
             renderer.HitTest(secondRun[0].X, zero - 10) == null, "area interior and exterior");
 
         model = new ChartModel();
-        model.Series.Add(new ScatterSeries {
+        model.Series.Add(new ScatterSeries
+        {
             Items = new[] { new ChartPoint(-2, 3), new ChartPoint(-2, -4), new ChartPoint(5, null) }
         });
         probe = Draw();
@@ -104,7 +109,14 @@ internal static partial class Program
             && Hit(probe.Shapes[1].Bounds)?.Contains("25 orders") == true && !probe.Labels.Contains("2000"),
             "bubble area scales across series, topmost hit, zero size excluded");
         var rejected = false;
-        try { _ = new ChartPoint(0, 0, -1); } catch (ArgumentOutOfRangeException) { rejected = true; }
+        try
+        {
+            _ = new ChartPoint(0, 0, -1);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            rejected = true;
+        }
         Check(rejected, "negative bubble size rejected");
 
         Gallery.Update(model, 16, 0);
@@ -143,8 +155,10 @@ internal static partial class Program
 
         InspectColumns Add(string name, double y)
         {
-            var c = new InspectColumns {
-                Stacking = StackMode.Stacked, Name = name,
+            var c = new InspectColumns
+            {
+                Stacking = StackMode.Stacked,
+                Name = name,
                 Items = new[] { new ChartPoint("A", y), new ChartPoint("B", 0), new ChartPoint("C", null) }
             };
             model.Series.Add(c);

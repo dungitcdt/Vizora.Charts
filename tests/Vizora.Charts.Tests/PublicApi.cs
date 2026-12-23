@@ -25,7 +25,9 @@ internal static partial class Program
                 var fields = t.GetFields(flags).Where(f => f.IsPublic || f.IsFamily || f.IsFamilyOrAssembly)
                     .Select(f => $"{(f.IsPublic ? "public" : "protected")} {(f.IsStatic ? "static " : "")}{f}{(f.IsLiteral ? " = " + f.GetRawConstantValue() : "")}");
                 foreach (var member in methods.Concat(fields).OrderBy(n => n, StringComparer.Ordinal))
+                {
                     Console.WriteLine(t.FullName + " " + member);
+                }
             }
         }
     }

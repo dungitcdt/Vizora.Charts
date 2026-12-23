@@ -33,14 +33,21 @@ public partial class ChartControl
 
     protected override void OnMouseCaptureChanged(EventArgs e)
     {
-        if (!Capture) renderer.CancelDrag();
+        if (!Capture)
+        {
+            renderer.CancelDrag();
+        }
+
         base.OnMouseCaptureChanged(e);
     }
 
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         if (ZoomAt(Math.Pow(1.25, e.Delta / 120.0), e.X / scale, e.Y / scale) && e is HandledMouseEventArgs handled)
+        {
             handled.Handled = true;
+        }
+
         base.OnMouseWheel(e);
     }
 
@@ -68,7 +75,11 @@ public partial class ChartControl
             Keys.Escape => ChartCommand.Clear,
             _ => null
         };
-        if (command.HasValue && Execute(command.Value)) e.SuppressKeyPress = true;
+        if (command.HasValue && Execute(command.Value))
+        {
+            e.SuppressKeyPress = true;
+        }
+
         base.OnKeyDown(e);
     }
 }

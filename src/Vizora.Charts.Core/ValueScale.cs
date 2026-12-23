@@ -5,15 +5,39 @@ namespace Vizora.Charts;
 
 internal sealed class ValueScale
 {
-    public double[] Ticks { get; }
-    public Func<double, string> Format { get; }
-    public bool Percent { get; }
-    public bool ClipsMinimum { get; private set; }
-    public bool ClipsMaximum { get; private set; }
+    public double[] Ticks
+    {
+        get;
+    }
+    public Func<double, string> Format
+    {
+        get;
+    }
+    public bool Percent
+    {
+        get;
+    }
+    public bool ClipsMinimum
+    {
+        get; private set;
+    }
+    public bool ClipsMaximum
+    {
+        get; private set;
+    }
     public string TickText(double v) => Percent ? $"{v:0.##}%" : Format(v);
-    internal bool Reversed { get; private set; }
-    internal bool Logarithmic { get; private set; }
-    internal bool FixedInterval { get; private set; }
+    internal bool Reversed
+    {
+        get; private set;
+    }
+    internal bool Logarithmic
+    {
+        get; private set;
+    }
+    internal bool FixedInterval
+    {
+        get; private set;
+    }
 
     public double Value(double ratio)
     {
@@ -42,7 +66,8 @@ internal sealed class ValueScale
 
     public static ValueScale? Create(ChartModel model, BarLayout bars, ValueAxis axis, int target)
     {
-        double min = double.PositiveInfinity, max = double.NegativeInfinity;
+        var min = double.PositiveInfinity;
+        var max = double.NegativeInfinity;
         var options = model.GetAxis(axis);
         var percent = false;
         var hasNonPositive = false;
@@ -50,7 +75,11 @@ internal sealed class ValueScale
         for (var i = 0; i < model.RenderSeries.Count; i++)
         {
             var s = model.RenderSeries[i];
-            if (s.Axis != axis) continue;
+            if (s.Axis != axis)
+            {
+                continue;
+            }
+
             hasYAxis |= !s.IsHorizontal;
             if (options.Logarithmic && s.Items.Any(p => p.Y <= 0 || p.Low <= 0))
             {
@@ -94,7 +123,9 @@ internal sealed class ValueScale
                 }
             }
             else
+            {
                 foreach (var p in s.Items)
+                {
                     if (p.Y.HasValue && (!s.UsesPointSize || p.Size > 0))
                     {
                         if (s is AreaSeries && p.IsRange)
@@ -103,6 +134,8 @@ internal sealed class ValueScale
                         }
                         Include(p.Y.Value);
                     }
+                }
+            }
         }
 
         if (min > max)
@@ -125,7 +158,8 @@ internal sealed class ValueScale
         }
         else if (percent)
         {
-            int a = min < 0 ? -100 : 0, b = max > 0 || a == 0 ? 100 : 0;
+            var a = min < 0 ? -100 : 0;
+            var b = max > 0 || a == 0 ? 100 : 0;
             var delta = target < 4 ? 100 : b - a == 200 ? 50 : 25;
             ticks = Enumerable.Range(0, (b - a) / delta + 1).Select(i => (double)(a + i * delta)).ToArray();
         }
@@ -162,7 +196,7 @@ internal sealed class ValueScale
         }
         else if (options.Interval is double interval && (upper - lower) / interval <= 1000)
         {
-            int count = (int)Math.Floor((upper - lower) / interval);
+            var count = (int)Math.Floor((upper - lower) / interval);
             ticks = Enumerable.Range(0, count + 1).Select(i => lower + i * interval)
                 .Where(t => t == lower || upper - t > interval * 1e-8).Concat(new[] { upper }).ToArray();
         }
@@ -218,7 +252,11 @@ internal sealed class ValueScale
         if (min == max)
         {
             var pad = Math.Max(1, Math.Abs(min) * .1);
-            if (min != 0) min -= pad;
+            if (min != 0)
+            {
+                min -= pad;
+            }
+
             max += pad;
         }
 
@@ -226,10 +264,18 @@ internal sealed class ValueScale
         var unit = Math.Pow(10, Math.Floor(Math.Log10(raw)));
         var factor = raw / unit;
         var step = unit * (factor <= 1 ? 1 : factor <= 2 ? 2 : factor <= 2.5 ? 2.5 : factor <= 5 ? 5 : 10);
-        if (!(step > 0) || double.IsInfinity(step)) return null;
+        if (!(step > 0) || double.IsInfinity(step))
+        {
+            return null;
+        }
+
         var first = Math.Floor(min / step);
         var count = (int)(Math.Ceiling(max / step) - first);
-        if (count < 1 || count > 20) return null;
+        if (count < 1 || count > 20)
+        {
+            return null;
+        }
+
         var ticks = Enumerable.Range(0, count + 1).Select(i => (first + i) * step).ToArray();
         var span = ticks[count] - ticks[0];
         return span > 0 && !double.IsInfinity(span) ? ticks : null;

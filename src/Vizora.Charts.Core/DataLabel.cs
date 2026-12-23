@@ -190,7 +190,8 @@ public sealed partial class ChartRenderer
                 position = series is ColumnSeries { Stacking: not StackMode.None }
                     ? LabelPosition.Center : LabelPosition.OutsideEnd;
             }
-            double cx = hit.X, cy = hit.Y;
+            var cx = hit.X;
+            var cy = hit.Y;
             if (position is LabelPosition.InsideEnd or LabelPosition.InsideStart or LabelPosition.OutsideEnd)
             {
                 var end = position == LabelPosition.InsideStart ? !positive : positive;

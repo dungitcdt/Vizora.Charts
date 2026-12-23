@@ -8,11 +8,13 @@ internal static partial class Program
 {
     private static void TestRangeBand()
     {
-        var model = new ChartModel {
+        var model = new ChartModel
+        {
             LabelFormatter = p => $"X{p.X}",
             ValueFormatter = v => $"{v}u"
         };
-        var band = new RangeBandSeries {
+        var band = new RangeBandSeries
+        {
             Name = "Limits",
             FillOpacity = 90,
             Items = new[] {
@@ -56,7 +58,9 @@ internal static partial class Program
             new ChartPoint(5, 0), new ChartPoint(6, 0)
         };
         var runs = Draw().Polygons;
-        double x0 = runs[0][0].X, dx = runs[0][1].X - x0, y = runs[0][0].Y;
+        var x0 = runs[0][0].X;
+        var dx = runs[0][1].X - x0;
+        var y = runs[0][0].Y;
         Check(runs.Count == 2 && renderer.HitTest(x0 + dx / 2, y) != null &&
             renderer.HitTest(x0 + dx * 2, y) == null && renderer.HitTest(x0 + dx * 4, y) == null &&
             renderer.HitTest(x0 + dx * 3, y)?.Contains("-1u – 1u") == true,

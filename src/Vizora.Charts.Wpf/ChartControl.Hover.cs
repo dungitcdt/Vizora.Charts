@@ -33,21 +33,33 @@ public partial class ChartControl
     {
         hoverTimer.Stop();
         renderer.ResetHover();
-        if (hoverLayer.Children.Count > 0) hoverLayer.Children.Clear();
+        if (hoverLayer.Children.Count > 0)
+        {
+            hoverLayer.Children.Clear();
+        }
+
         tip.IsOpen = false;
     }
 
     private void Frame(object? sender, EventArgs e)
     {
         renderer.AdvanceHover(ChartRenderer.Now);
-        if (!renderer.Animating) hoverTimer.Stop();
+        if (!renderer.Animating)
+        {
+            hoverTimer.Stop();
+        }
+
         using var overlay = hoverLayer.Open();
         renderer.DrawHover(new WpfCanvas(overlay, VisualTreeHelper.GetDpi(this).PixelsPerDip, this));
     }
 
     internal string? TrackPointer(double x, double y)
     {
-        if (IsAnimating) return null;
+        if (IsAnimating)
+        {
+            return null;
+        }
+
         if (!HoverAnimationEnabled)
         {
             renderer.TrackCrosshair(x, y);
@@ -63,8 +75,14 @@ public partial class ChartControl
     {
         if (renderer.Animating)
         {
-            if (!hoverTimer.IsEnabled) hoverTimer.Start();
+            if (!hoverTimer.IsEnabled)
+            {
+                hoverTimer.Start();
+            }
         }
-        else if (Model?.Crosshair == true || HoverDuration == 0) Frame(this, EventArgs.Empty);
+        else if (Model?.Crosshair == true || HoverDuration == 0)
+        {
+            Frame(this, EventArgs.Empty);
+        }
     }
 }

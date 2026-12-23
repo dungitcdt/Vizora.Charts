@@ -40,7 +40,10 @@ public sealed partial class ChartModel
     }
 
     [Browsable(false)]
-    public string? DataBindingError { get; private set; }
+    public string? DataBindingError
+    {
+        get; private set;
+    }
 
     internal void BindPreview(object source)
     {

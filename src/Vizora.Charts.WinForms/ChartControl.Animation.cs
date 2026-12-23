@@ -31,7 +31,11 @@ public partial class ChartControl
         get => initialDuration;
         set
         {
-            if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             initialDuration = value;
             InvalidateChart();
         }
@@ -43,7 +47,11 @@ public partial class ChartControl
         get => updateDuration;
         set
         {
-            if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             updateDuration = value;
             InvalidateChart();
         }
@@ -54,7 +62,11 @@ public partial class ChartControl
 
     public void ReplayAnimation()
     {
-        if (!AnimationEnabled || InitialAnimationDuration == 0) return;
+        if (!AnimationEnabled || InitialAnimationDuration == 0)
+        {
+            return;
+        }
+
         motion.Replay();
         InvalidateChart();
     }
@@ -65,9 +77,15 @@ public partial class ChartControl
             AnimationEnabled && Visible && Parent != null, InitialAnimationDuration, UpdateAnimationDuration);
         if (motion.Running)
         {
-            if (!motionTimer.Enabled) motionTimer.Start();
+            if (!motionTimer.Enabled)
+            {
+                motionTimer.Start();
+            }
         }
-        else motionTimer.Stop();
+        else
+        {
+            motionTimer.Stop();
+        }
     }
 
     private void MotionTick(object? sender, EventArgs e)

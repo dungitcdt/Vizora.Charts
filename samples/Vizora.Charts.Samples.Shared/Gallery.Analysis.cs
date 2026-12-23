@@ -62,7 +62,9 @@ public static partial class Gallery
                 chart.StripLines.Add(new StripLine { Start = 90, End = 120, Color = 0x10B981, Opacity = .17 });
                 chart.Series.Add(new BarSeries
                 {
-                    Name = "Thực hiện", BulletTarget = 100, WidthRatio = .38,
+                    Name = "Thực hiện",
+                    BulletTarget = 100,
+                    WidthRatio = .38,
                     Items = new[] { "Hà Nội", "Đà Nẵng", "TP.HCM", "Cần Thơ" }
                         .Select((city, i) => new ChartPoint(city, new[] { 98, 68, 103, 45 }[i] + random.Next(14))).ToArray()
                 });

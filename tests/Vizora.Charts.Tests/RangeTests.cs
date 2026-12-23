@@ -42,7 +42,7 @@ internal static partial class Program
         chart.Series.Clear();
         foreach (var horizontal in new[] { false, true })
         {
-            ColumnSeries series = horizontal ? new BarSeries() : new ColumnSeries();
+            var series = horizontal ? new BarSeries() : new ColumnSeries();
             series.Items = new[] { ChartPoint.Range(1, 110, 125), ChartPoint.Range(2, 120, 145) };
             series.RangeLabels = RangeLabelMode.Span;
             chart.Series.Add(series);

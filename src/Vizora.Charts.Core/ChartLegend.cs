@@ -4,28 +4,55 @@ using System.Linq;
 
 namespace Vizora.Charts;
 
-public enum LegendPosition { Auto, Top, Bottom, Left, Right }
+public enum LegendPosition
+{
+    Auto, Top, Bottom, Left, Right
+}
 
 // Optional for third-party canvases. The legend restores the previous font after drawing.
 public interface IChartFontCanvas : IChartCanvas
 {
-    string FontFamily { get; set; }
-    bool Italic { get; set; }
+    string FontFamily
+    {
+        get; set;
+    }
+    bool Italic
+    {
+        get; set;
+    }
 }
 
 // Native controls provide their effective font in device-independent pixels.
 internal interface IChartTextDefaults
 {
-    double FontSize { get; }
-    bool Bold { get; }
+    double FontSize
+    {
+        get;
+    }
+    bool Bold
+    {
+        get;
+    }
 }
 
 public sealed class LegendItem
 {
-    public string Text { get; }
-    public int Color { get; }
-    public int Index { get; }
-    public bool Selected { get; }
+    public string Text
+    {
+        get;
+    }
+    public int Color
+    {
+        get;
+    }
+    public int Index
+    {
+        get;
+    }
+    public bool Selected
+    {
+        get;
+    }
 
     internal LegendItem(string text, int color, int index, bool selected = false)
     {
@@ -56,11 +83,26 @@ public partial class ChartLegend : ObservableObject
     private int? textColor;
     private LegendPosition position;
 
-    public bool Visible { get => visible; set => Set(ref visible, value); }
-    public LegendPosition Position { get => position; set => Set(ref position, value); }
-    public bool Bold { get => bold ?? false; set => Set<bool?>(ref bold, value); }
-    public bool Italic { get => italic ?? false; set => Set<bool?>(ref italic, value); }
-    public int? TextColor { get => textColor; set => Set(ref textColor, value); }
+    public bool Visible
+    {
+        get => visible; set => Set(ref visible, value);
+    }
+    public LegendPosition Position
+    {
+        get => position; set => Set(ref position, value);
+    }
+    public bool Bold
+    {
+        get => bold ?? false; set => Set<bool?>(ref bold, value);
+    }
+    public bool Italic
+    {
+        get => italic ?? false; set => Set<bool?>(ref italic, value);
+    }
+    public int? TextColor
+    {
+        get => textColor; set => Set(ref textColor, value);
+    }
     public string FontFamily
     {
         get => fontFamily;
@@ -103,13 +145,25 @@ public partial class ChartLegend : ObservableObject
 
     private void WithFont(IChartCanvas canvas, Action draw)
     {
-        if (canvas is not IChartFontCanvas styled || (FontFamily.Length == 0 && !italic.HasValue)) { draw(); return; }
+        if (canvas is not IChartFontCanvas styled || (FontFamily.Length == 0 && !italic.HasValue))
+        {
+            draw();
+            return;
+        }
         var family = styled.FontFamily;
         var slant = styled.Italic;
         try
         {
-            if (FontFamily.Length > 0) styled.FontFamily = FontFamily;
-            if (italic.HasValue) styled.Italic = italic.Value;
+            if (FontFamily.Length > 0)
+            {
+                styled.FontFamily = FontFamily;
+            }
+
+            if (italic.HasValue)
+            {
+                styled.Italic = italic.Value;
+            }
+
             draw();
         }
         finally
@@ -123,7 +177,9 @@ public partial class ChartLegend : ObservableObject
     {
         internal BarGeometry Remaining;
         internal readonly List<BarGeometry> Rows = new();
-        internal Action Paint = () => { };
+        internal Action Paint = () =>
+        {
+        };
         internal Layout(BarGeometry area) => Remaining = area;
     }
 
@@ -131,7 +187,11 @@ public partial class ChartLegend : ObservableObject
         IReadOnlyList<LegendItem> items)
     {
         var result = new Layout(area);
-        if (!Visible || items.Count == 0) return result;
+        if (!Visible || items.Count == 0)
+        {
+            return result;
+        }
+
         WithFont(canvas, Measure);
         return result;
 
@@ -143,15 +203,28 @@ public partial class ChartLegend : ObservableObject
             var line = Math.Ceiling(size * 1.45) + 4;
             var maxWidth = side ? Math.Min(area.Width * .36, area.Width - 135) : area.Width - 32;
             var maxHeight = side ? area.Height - 12 : area.Height - 86;
-            if (maxWidth < 40 || maxHeight < line) return;
+            if (maxWidth < 40 || maxHeight < line)
+            {
+                return;
+            }
 
             var rows = result.Rows;
-            double x = 0, y = 0, widest = 0;
+            var x = 0d;
+            var y = 0d;
+            var widest = 0d;
             foreach (var item in items)
             {
                 var width = Math.Min(maxWidth, 18 + canvas.Measure(item.Text, size, strong || item.Selected));
-                if (x > 0 && (side || x + width > maxWidth)) { x = 0; y += line; }
-                if (y + line > maxHeight) break;
+                if (x > 0 && (side || x + width > maxWidth))
+                {
+                    x = 0;
+                    y += line;
+                }
+                if (y + line > maxHeight)
+                {
+                    break;
+                }
+
                 rows.Add(new BarGeometry(x, y, width, line));
                 x += width + 22;
                 widest = Math.Max(widest, width);
@@ -181,12 +254,18 @@ public partial class ChartLegend : ObservableObject
                 for (var i = 0; i < rows.Count; i++)
                 {
                     var row = rows[i];
-                    if (items[i].Selected) canvas.Fill(row.X, row.Y, row.Width, row.Height, 4, theme.Highlight);
+                    if (items[i].Selected)
+                    {
+                        canvas.Fill(row.X, row.Y, row.Width, row.Height, 4, theme.Highlight);
+                    }
+
                     DrawItem(canvas, items[i], row, theme);
                 }
                 if (more is BarGeometry r)
+                {
                     canvas.Text(ChartRenderer.Fit(canvas, $"+{items.Count - rows.Count}", r.Width, size, strong),
                         r.X, r.Y, size, TextColor ?? theme.Muted, strong);
+                }
             });
         }
     }

@@ -116,7 +116,10 @@ public sealed class SampleNavigator : UserControl
         Font = new Font("Segoe UI", 9.5f);
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Margin = Padding.Empty
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 5,
+            Margin = Padding.Empty
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         foreach (var height in new[] { 74, 49, 49, 0, 39 })
@@ -131,7 +134,7 @@ public sealed class SampleNavigator : UserControl
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using var brush = new SolidBrush(Accent);
-            for (int i = 0; i < 3; i++)
+            for (var i = 0; i < 3; i++)
             {
                 var height = Px(12 + i * 8);
                 g.FillRectangle(brush, Px(20 + i * 9), brand.Height / 2 + Px(13) - height, Px(6), height);
@@ -142,7 +145,9 @@ public sealed class SampleNavigator : UserControl
         layout.Controls.Add(brand, 0, 0);
         var field = new Panel
         {
-            Dock = DockStyle.Fill, BackColor = Slate, Margin = new Padding(Px(14), 0, Px(14), Px(10))
+            Dock = DockStyle.Fill,
+            BackColor = Slate,
+            Margin = new Padding(Px(14), 0, Px(14), Px(10))
         };
         search.Name = "SearchSamples";
         search.AccessibleName = "Tìm mẫu biểu đồ";
@@ -182,16 +187,23 @@ public sealed class SampleNavigator : UserControl
         layout.Controls.Add(field, 0, 1);
         var bar = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(Px(14), 0, Px(14), Px(8))
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Margin = new Padding(Px(14), 0, Px(14), Px(8))
         };
-        for (int i = 0; i < 2; i++)
+        for (var i = 0; i < 2; i++)
         {
             var tab = i;
             bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             var button = tabs[i] = new Button
             {
-                Text = i == 0 ? "Biểu đồ" : "Tính năng", Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat,
-                Margin = Padding.Empty, Font = heading, Name = "CatalogTab" + i
+                Text = i == 0 ? "Biểu đồ" : "Tính năng",
+                Dock = DockStyle.Fill,
+                FlatStyle = FlatStyle.Flat,
+                Margin = Padding.Empty,
+                Font = heading,
+                Name = "CatalogTab" + i
             };
             button.FlatAppearance.BorderSize = 0;
             button.FlatAppearance.MouseOverBackColor = Slate;
@@ -374,7 +386,7 @@ public sealed class SampleNavigator : UserControl
             foreach (var group in groups)
             {
                 var parent = new TreeNode(group.Title) { Tag = group };
-                foreach (int mode in group.Modes)
+                foreach (var mode in group.Modes)
                 {
                     var text = Gallery.Modes[mode];
                     if (query.Length > 0 && !Fold(group.Title + " " + text).Contains(query))
@@ -461,7 +473,9 @@ public sealed class SampleNavigator : UserControl
         g.ScaleTransform(width / 20f, width / 20f);
         using var pen = new Pen(icon % 2 == 0 ? Accent : Color.FromArgb(138, 179, 255), 1.8f)
         {
-            LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round
+            LineJoin = LineJoin.Round,
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round
         };
         if (icon == 0 || icon == 1)
         {
@@ -484,7 +498,7 @@ public sealed class SampleNavigator : UserControl
         }
         else if (icon == 3 || icon == 10)
         {
-            for (int i = 0; i < 3; i++)
+            for (var i = 0; i < 3; i++)
             {
                 g.DrawLine(pen, 2 + (icon == 3 ? 0 : 3 * i), 4 + i * 6, 18 - 3 * i, 4 + i * 6);
             }

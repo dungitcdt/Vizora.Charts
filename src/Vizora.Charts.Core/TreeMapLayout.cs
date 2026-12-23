@@ -99,7 +99,7 @@ internal sealed class TreeMapLayoutEngine
     {
         var pending = new Stack<Node>();
         var leaves = new List<Node>();
-        for (int i = 0; i < level.Children.Count; i++)
+        for (var i = 0; i < level.Children.Count; i++)
         {
             var group = level.Children[i];
             var color = series.GroupColor(i, theme);
@@ -120,7 +120,7 @@ internal sealed class TreeMapLayoutEngine
                     leaves.Add(node);
                 }
 
-                for (int j = node.Children.Count - 1; j >= 0; j--)
+                for (var j = node.Children.Count - 1; j >= 0; j--)
                 {
                     pending.Push(node.Children[j]);
                 }
@@ -128,7 +128,7 @@ internal sealed class TreeMapLayoutEngine
 
             group.Children.Clear();
             group.Children.AddRange(leaves.OrderByDescending(n => n.Weight).ThenBy(n => n.InputOrder));
-            for (int j = 0; j < group.Children.Count; j++)
+            for (var j = 0; j < group.Children.Count; j++)
             {
                 var tile = group.Children[j];
                 tile.Color = series.TileColor(tile.Point!.Value, color, j);
@@ -148,7 +148,7 @@ internal sealed class TreeMapLayoutEngine
             return current;
         }
 
-        int matched = 0;
+        var matched = 0;
         foreach (var part in path.Split('/'))
         {
             var child = current.Children.FirstOrDefault(n => n.Name == part && n.Children.Count > 0);
@@ -177,9 +177,9 @@ internal sealed class TreeMapLayoutEngine
             }
 
             var box = group.Bounds;
-            bool left = layout == TreeMapLayout.Horizontal;
-            double extent = left ? box.Width : box.Height;
-            double inset = Math.Min(headerSize, extent * .35);
+            var left = layout == TreeMapLayout.Horizontal;
+            var extent = left ? box.Width : box.Height;
+            var inset = Math.Min(headerSize, extent * .35);
             if (inset < 14)
             {
                 inset = 0;
@@ -209,10 +209,10 @@ internal sealed class TreeMapLayoutEngine
 
     private static void Slice(Node parent, BarGeometry box, bool horizontal)
     {
-        double length = horizontal ? box.Height : box.Width;
-        double weight = 0;
-        double offset = 0;
-        for (int i = 0; i < parent.Children.Count; i++)
+        var length = horizontal ? box.Height : box.Width;
+        var weight = 0d;
+        var offset = 0d;
+        for (var i = 0; i < parent.Children.Count; i++)
         {
             var child = parent.Children[i];
             weight += child.Weight;
@@ -229,12 +229,15 @@ internal sealed class TreeMapLayoutEngine
     private static void Partition(Node parent, BarGeometry box)
     {
         var items = parent.Children;
-        double x = box.X, y = box.Y, w = box.Width, h = box.Height;
-        int first = 0;
+        var x = box.X;
+        var y = box.Y;
+        var w = box.Width;
+        var h = box.Height;
+        var first = 0;
         while (first < items.Count && w > 0 && h > 0)
         {
-            bool vertical = w >= h;
-            double side = Math.Min(w, h);
+            var vertical = w >= h;
+            var side = Math.Min(w, h);
             double Area(int i) => items[i].Weight / parent.Weight * box.Width * box.Height;
             var largest = Area(first);
             if (largest <= 0)
@@ -244,16 +247,16 @@ internal sealed class TreeMapLayoutEngine
 
             double Score(double area, double smallest)
             {
-                double thickness = area / side;
+                var thickness = area / side;
                 return Math.Max(largest / thickness / thickness, thickness * thickness / smallest);
             }
 
-            double sum = largest;
-            double worst = Score(sum, largest);
-            int end = first + 1;
+            var sum = largest;
+            var worst = Score(sum, largest);
+            var end = first + 1;
             while (end < items.Count)
             {
-                double next = Area(end);
+                var next = Area(end);
                 if (next <= 0 || Score(sum + next, next) > worst)
                 {
                     break;
@@ -264,12 +267,12 @@ internal sealed class TreeMapLayoutEngine
                 end++;
             }
 
-            double extent = Math.Max(w, h);
-            double strip = end == items.Count ? extent : Math.Min(extent, sum / side);
-            double offset = 0;
-            for (int i = first; i < end; i++)
+            var extent = Math.Max(w, h);
+            var strip = end == items.Count ? extent : Math.Min(extent, sum / side);
+            var offset = 0d;
+            for (var i = first; i < end; i++)
             {
-                double length = i == end - 1 ? side - offset : Math.Min(side - offset, Area(i) / sum * side);
+                var length = i == end - 1 ? side - offset : Math.Min(side - offset, Area(i) / sum * side);
                 items[i].Bounds = vertical
                     ? new BarGeometry(x, y + offset, strip, length)
                     : new BarGeometry(x + offset, y, length, strip);

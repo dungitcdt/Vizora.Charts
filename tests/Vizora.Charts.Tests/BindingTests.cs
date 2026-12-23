@@ -14,7 +14,11 @@ internal static partial class Program
     private sealed class BoundRow : INotifyPropertyChanged
     {
         private double amount;
-        public string Name { get; set; } = "A";
+        public string Name
+        {
+            get;
+            set;
+        } = "A";
         public double Amount
         {
             get => amount;

@@ -8,7 +8,10 @@ namespace Vizora.Charts;
 // Nothing here owns a Graphics, DrawingContext, control or timer.
 internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
 {
-    private enum Kind { Line, Box, Polygon, Sector }
+    private enum Kind
+    {
+        Line, Box, Polygon, Sector
+    }
 
     private struct Shape
     {
@@ -20,8 +23,16 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
         public Shape Interpolate(Shape to, double t)
         {
-            if (t >= 1) return to;
-            if (t <= 0) return this;
+            if (t >= 1)
+            {
+                return to;
+            }
+
+            if (t <= 0)
+            {
+                return this;
+            }
+
             to.X = Mix(X, to.X);
             to.Y = Mix(Y, to.Y);
             to.A = Mix(A, to.A);
@@ -32,7 +43,10 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
             {
                 var points = new (double, double)[Vertices.Length];
                 for (var i = 0; i < points.Length; i++)
+                {
                     points[i] = (Mix(Vertices[i].X, to.Vertices[i].X), Mix(Vertices[i].Y, to.Vertices[i].Y));
+                }
+
                 to.Vertices = points;
             }
 
@@ -71,11 +85,19 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         {
             switch (Kind)
             {
-                case Kind.Line: canvas.Line(X, Y, A, B, Color, C); break;
-                case Kind.Box:
-                    if (A > 0 && B > 0) canvas.Fill(X, Y, A, B, Math.Min(C, Math.Min(A, B) / 2), Color);
+                case Kind.Line:
+                    canvas.Line(X, Y, A, B, Color, C);
                     break;
-                case Kind.Polygon: ((IPolygonCanvas)canvas).FillPolygon(Vertices!, Color, (byte)C); break;
+                case Kind.Box:
+                    if (A > 0 && B > 0)
+                    {
+                        canvas.Fill(X, Y, A, B, Math.Min(C, Math.Min(A, B) / 2), Color);
+                    }
+
+                    break;
+                case Kind.Polygon:
+                    ((IPolygonCanvas)canvas).FillPolygon(Vertices!, Color, (byte)C);
+                    break;
                 case Kind.Sector:
                     if (D > .000001)
                     {
@@ -123,12 +145,25 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         // Use the last displayed frame as the starting point when updates arrive in a burst.
         public void ContinueFrom(Track previous, double progress)
         {
-            if (Target.Count != previous.Target.Count) return;
+            if (Target.Count != previous.Target.Count)
+            {
+                return;
+            }
+
             for (var i = 0; i < Target.Count; i++)
+            {
                 if (Target[i].Kind != previous.Target[i].Kind || Target[i].Vertices?.Length != previous.Target[i].Vertices?.Length)
+                {
                     return;
+                }
+            }
+
             source = new Shape[Target.Count];
-            for (var i = 0; i < source.Length; i++) source[i] = previous.At(i, progress);
+            for (var i = 0; i < source.Length; i++)
+            {
+                source[i] = previous.At(i, progress);
+            }
+
             revealFrom = previous.Revealed(progress);
         }
 
@@ -137,7 +172,11 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         private Shape At(int index, double t)
         {
             var item = Target[index];
-            if (t >= 1) return item;
+            if (t >= 1)
+            {
+                return item;
+            }
+
             if (source != null)
             {
                 var frame = source[index].Interpolate(item, t);
@@ -157,7 +196,10 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
                     var vertices = item.Vertices!;
                     var points = new (double, double)[vertices.Length];
                     for (var i = 0; i < points.Length; i++)
+                    {
                         points[i] = (cx + (vertices[i].X - cx) * t, cy + (vertices[i].Y - cy) * t);
+                    }
+
                     item.Vertices = points;
                 }
                 else
@@ -218,10 +260,18 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
 
         public void Draw(IHoverCanvas canvas, double t)
         {
-            if (t >= 1) source = null;
+            if (t >= 1)
+            {
+                source = null;
+            }
+
             var fraction = Revealed(t);
             var clip = Reveal && fraction < 1;
-            if (clip && fraction <= 0) return;
+            if (clip && fraction <= 0)
+            {
+                return;
+            }
+
             if (clip)
             {
                 var funnel = typeof(FunnelSeries).IsAssignableFrom(type);
@@ -280,7 +330,10 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
                     pixels.Moving = MovingEdges.None;
                     pixels.SmoothLines = smooth;
                 }
-                if (clip) canvas.PopClip();
+                if (clip)
+                {
+                    canvas.PopClip();
+                }
             }
         }
     }
@@ -289,7 +342,10 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     private readonly List<Action<IHoverCanvas>> before = new(), after = new();
     private readonly List<Track> tracks = new();
     private Track? active;
-    internal double? BarOrigin { get; set; }
+    internal double? BarOrigin
+    {
+        get; set;
+    }
     private bool fadeLabels;
     private bool styledLabels;
     private double progress;
@@ -318,29 +374,51 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     internal void ContinueFrom(MotionScene previous)
     {
         for (var i = 0; i < tracks.Count; i++)
+        {
             tracks[i].ContinueFrom(previous.tracks[i], previous.progress);
+        }
     }
 
     internal void Paint(IHoverCanvas canvas, double t)
     {
         progress = t;
-        foreach (var op in before) op(canvas);
-        foreach (var track in tracks) track.Draw(canvas, t);
+        foreach (var op in before)
+        {
+            op(canvas);
+        }
+
+        foreach (var track in tracks)
+        {
+            track.Draw(canvas, t);
+        }
+
         if (fadeLabels)
         {
             canvas.Opacity = LabelOpacity(t);
         }
         try
         {
-            foreach (var op in after) op(canvas);
+            foreach (var op in after)
+            {
+                op(canvas);
+            }
         }
-        finally { canvas.Opacity = 1; }
+        finally
+        {
+            canvas.Opacity = 1;
+        }
     }
 
     private void Add(Shape item)
     {
-        if (active == null) Static.Add(c => item.Draw(c));
-        else active.Target.Add(item);
+        if (active == null)
+        {
+            Static.Add(c => item.Draw(c));
+        }
+        else
+        {
+            active.Target.Add(item);
+        }
     }
 
     public double FontSize => (measuring as IChartTextDefaults)?.FontSize ?? 12;
@@ -351,8 +429,18 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         get => (measuring as IChartFontCanvas)?.FontFamily ?? "Segoe UI";
         set
         {
-            if (measuring is IChartFontCanvas native) native.FontFamily = value;
-            Static.Add(c => { if (c is IChartFontCanvas font) font.FontFamily = value; });
+            if (measuring is IChartFontCanvas native)
+            {
+                native.FontFamily = value;
+            }
+
+            Static.Add(c =>
+            {
+                if (c is IChartFontCanvas font)
+                {
+                    font.FontFamily = value;
+                }
+            });
         }
     }
 
@@ -361,8 +449,18 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         get => (measuring as IChartFontCanvas)?.Italic ?? false;
         set
         {
-            if (measuring is IChartFontCanvas native) native.Italic = value;
-            Static.Add(c => { if (c is IChartFontCanvas font) font.Italic = value; });
+            if (measuring is IChartFontCanvas native)
+            {
+                native.Italic = value;
+            }
+
+            Static.Add(c =>
+            {
+                if (c is IChartFontCanvas font)
+                {
+                    font.Italic = value;
+                }
+            });
         }
     }
 
@@ -371,7 +469,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     private static double LabelOpacity(double t) => Math.Max(0, (t - .72) / .28);
 
     // Preserve the order of shapes, backgrounds and text without treating labels as data shapes.
-    private void AddLabel(Action<IHoverCanvas> paint)
+    internal void AddLabel(Action<IHoverCanvas> paint)
     {
         if (active != null && styledLabels)
         {
@@ -397,7 +495,13 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     public void Fill(double x, double y, double width, double height, double radius, int color)
         => Add(new Shape
         {
-            Kind = Kind.Box, X = x, Y = y, A = width, B = height, C = radius, Color = color,
+            Kind = Kind.Box,
+            X = x,
+            Y = y,
+            A = width,
+            B = height,
+            C = radius,
+            Color = color,
             BarOrigin = this.BarOrigin
         });
 
@@ -422,8 +526,15 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     internal void FillGauge(SliceGeometry sector, int color, double corner)
         => Add(new Shape
         {
-            Kind = Kind.Sector, X = sector.X, Y = sector.Y, A = sector.InnerRadius, B = sector.OuterRadius,
-            C = sector.StartAngle, D = sector.SweepAngle, Color = color, Corner = corner
+            Kind = Kind.Sector,
+            X = sector.X,
+            Y = sector.Y,
+            A = sector.InnerRadius,
+            B = sector.OuterRadius,
+            C = sector.StartAngle,
+            D = sector.SweepAngle,
+            Color = color,
+            Corner = corner
         });
 
     public void FillPolygon(IReadOnlyList<(double X, double Y)> vertices, int color, byte opacity)

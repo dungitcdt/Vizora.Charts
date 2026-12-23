@@ -67,7 +67,9 @@ public static partial class Gallery
             chart.Series.Add(new ColumnSeries { Name = "Đại lý", Items = Months(48, 77, 58, 73, 82, 74) });
             chart.Series.Add(new LineSeries
             {
-                Name = "Trực tuyến", Color = 0xDA651C, ShowMarkers = true,
+                Name = "Trực tuyến",
+                Color = 0xDA651C,
+                ShowMarkers = true,
                 Items = Months(112, 138, 126, 145, 174, 163)
             });
             return;
@@ -88,7 +90,9 @@ public static partial class Gallery
             chart.Series.Add(new ColumnSeries { Name = "Sản lượng", Items = Months(95, 107, 135, 113, 157, 144) });
             chart.Series.Add(new LineSeries
             {
-                Name = "Đạt chuẩn", Axis = ValueAxis.Secondary, ShowMarkers = true,
+                Name = "Đạt chuẩn",
+                Axis = ValueAxis.Secondary,
+                ShowMarkers = true,
                 Items = Months(76, 83, 79, 88, 85, 90)
             });
             return;
@@ -125,7 +129,8 @@ public static partial class Gallery
         {
             var series = new ColumnSeries
             {
-                Name = name, CornerRadius = 4,
+                Name = name,
+                CornerRadius = 4,
                 Items = labels.Select((text, i) => new ChartPoint(text, values[i])).ToArray()
             };
             series.DataLabel.Visible = true;

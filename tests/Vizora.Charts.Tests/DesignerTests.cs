@@ -12,7 +12,7 @@ internal static partial class Program
 {
     private static void TestChartXml()
     {
-        for (int mode = 0; mode < Gallery.Modes.Length; mode++)
+        for (var mode = 0; mode < Gallery.Modes.Length; mode++)
         {
             var model = new ChartModel { Legend = new DemoLegend() };
             Gallery.Update(model, mode, 0);

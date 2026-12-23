@@ -8,7 +8,10 @@ namespace Vizora.Charts.Samples;
 public class RangeBandSeries : SeriesBase
 {
     private byte opacity = 56;
-    public byte FillOpacity { get => opacity; set => Set(ref opacity, value); }
+    public byte FillOpacity
+    {
+        get => opacity; set => Set(ref opacity, value);
+    }
 
     // A run contains no missing samples. Both drawing and hit testing consume the same vertices.
     private readonly struct Slice
@@ -28,16 +31,23 @@ public class RangeBandSeries : SeriesBase
     public override void Draw(SeriesContext context)
     {
         if (context.Canvas is not IPolygonCanvas canvas)
+        {
             throw new NotSupportedException("RangeBandSeries requires IPolygonCanvas.");
+        }
 
         var run = new List<Slice>();
         foreach (var group in Items.GroupBy(p => (p.Category, p.X)).OrderBy(g => context.X(g.First())))
         {
             var point = group.First();
-            double min = double.PositiveInfinity, max = double.NegativeInfinity;
+            var min = double.PositiveInfinity;
+            var max = double.NegativeInfinity;
             foreach (var sample in group)
             {
-                if (!sample.Y.HasValue) continue;
+                if (!sample.Y.HasValue)
+                {
+                    continue;
+                }
+
                 min = Math.Min(min, sample.Y.Value);
                 max = Math.Max(max, sample.Y.Value);
             }
@@ -49,7 +59,9 @@ public class RangeBandSeries : SeriesBase
             }
             var text = $"{context.FormatLabel(point)}  ·  {context.SeriesName}   " +
                 $"{context.FormatValue(min)} – {context.FormatValue(max)}";
-            double x = context.X(point), top = context.Y(max), bottom = context.Y(min);
+            var x = context.X(point);
+            var top = context.Y(max);
+            var bottom = context.Y(min);
             run.Add(new Slice(x, top, bottom, text));
             context.RegisterPoint(group.First(p => p.Y == max),
                 new BarGeometry(x - 2, (top + bottom) / 2 - 2, 4, 4), text);
@@ -59,7 +71,11 @@ public class RangeBandSeries : SeriesBase
 
     private void DrawRun(IPolygonCanvas canvas, SeriesContext context, List<Slice> run)
     {
-        if (run.Count == 0) return;
+        if (run.Count == 0)
+        {
+            return;
+        }
+
         if (run.Count == 1)
         {
             var only = run[0];
@@ -90,13 +106,24 @@ public class RangeBandSeries : SeriesBase
 
     private static string? HitTest(Slice[] slices, double x, double y)
     {
-        int left = 0, right = slices.Length - 1;
-        if (x < slices[left].X || x > slices[right].X) return null;
+        var left = 0;
+        var right = slices.Length - 1;
+        if (x < slices[left].X || x > slices[right].X)
+        {
+            return null;
+        }
+
         while (right - left > 1)
         {
             var middle = left + (right - left) / 2;
-            if (slices[middle].X <= x) left = middle;
-            else right = middle;
+            if (slices[middle].X <= x)
+            {
+                left = middle;
+            }
+            else
+            {
+                right = middle;
+            }
         }
         var a = slices[left];
         var b = slices[right];
@@ -105,7 +132,11 @@ public class RangeBandSeries : SeriesBase
         var bottom = a.Bottom + (b.Bottom - a.Bottom) * t;
         // Keep a collapsed band (min == max) selectable.
         var tolerance = Math.Max(0, (4 - (bottom - top)) / 2);
-        if (y < top - tolerance || y > bottom + tolerance) return null;
+        if (y < top - tolerance || y > bottom + tolerance)
+        {
+            return null;
+        }
+
         return t <= .5 ? a.Tooltip : b.Tooltip;
     }
 }
