@@ -30,8 +30,9 @@ internal sealed class BarLayout
     public List<BarSegment>[] Segments { get; }
     public string? Error { get; private set; }
 
-    public BarLayout(IList<SeriesBase> series)
+    public BarLayout(IList<SeriesBase> series, ChartLocalization? localization = null)
     {
+        localization ??= new ChartLocalization();
         Slots = new int[series.Count];
         Segments = Enumerable.Range(0, series.Count).Select(_ => new List<BarSegment>()).ToArray();
 
@@ -62,7 +63,8 @@ internal sealed class BarLayout
             }
             if (series[i] is WaterfallSeries waterfall)
             {
-                Error = waterfall.BuildSteps(Segments[i]);
+                var error = waterfall.BuildSteps(Segments[i]);
+                Error = error == null ? null : localization[error.Value];
                 if (Error != null)
                 {
                     return;
@@ -79,7 +81,7 @@ internal sealed class BarLayout
                 if (!p.Y.HasValue) continue;
                 if (!seen.Add((p.Category, p.X)))
                 {
-                    Error = $"Trùng giá trị X trong chuỗi {series[i].Name}";
+                    Error = localization.Format(ChartTextKey.DuplicateX, series[i].Name);
                     return;
                 }
                 var value = p.Y.Value;
@@ -91,7 +93,11 @@ internal sealed class BarLayout
                 var key = (Slots[i], p.Category, p.X, value < 0);
                 if (!sums.TryGetValue(key, out var sum)) sums[key] = sum = new Accumulator();
                 sum.Total += Math.Abs(value);
-                if (double.IsInfinity(sum.Total)) { Error = "Tổng vượt phạm vi hiển thị"; return; }
+                if (double.IsInfinity(sum.Total))
+                {
+                    Error = localization[ChartTextKey.TotalOverflow];
+                    return;
+                }
             }
         }
         for (var i = 0; i < series.Count; i++)

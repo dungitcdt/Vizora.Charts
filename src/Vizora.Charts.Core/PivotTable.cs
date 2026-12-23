@@ -23,7 +23,7 @@ internal static class PivotTable
         internal int Count;
         internal double Value;
 
-        internal void Add(double value, PivotAggregation aggregation)
+        internal void Add(double value, PivotAggregation aggregation, ChartLocalization localization)
         {
             Count++;
             Value = aggregation switch
@@ -36,7 +36,7 @@ internal static class PivotTable
             };
             if (double.IsInfinity(Value) || double.IsNaN(Value))
             {
-                throw new FormatException("Kết quả Pivot vượt phạm vi hiển thị.");
+                throw new FormatException(localization[ChartTextKey.PivotOverflow]);
             }
         }
     }
@@ -45,11 +45,11 @@ internal static class PivotTable
     {
         if (!Supports(series) || series.PointSelector != null || series is IRangeSeries { LowMember.Length: > 0 })
         {
-            throw new FormatException("Pivot cần chuỗi có một trường giá trị, không dùng LowMember hoặc PointSelector.");
+            throw new FormatException(reader.Localization[ChartTextKey.PivotFields]);
         }
         if (series.XMember.Length == 0 || series.YMember.Length == 0)
         {
-            throw new FormatException("Pivot cần XMember và YMember.");
+            throw new FormatException(reader.Localization[ChartTextKey.PivotMembers]);
         }
 
         var groups = new List<string>();
@@ -64,11 +64,11 @@ internal static class PivotTable
                 var group = Convert.ToString(reader.Field(rows[i], series.PivotMember))?.Trim();
                 if (string.IsNullOrEmpty(group))
                 {
-                    throw new FormatException($"Thiếu giá trị {series.PivotMember}.");
+                    throw new FormatException(reader.Localization.Format(ChartTextKey.MissingValue, series.PivotMember));
                 }
                 if (axes.Count > 0 && axes[0].Kind != point.Kind)
                 {
-                    throw new FormatException("Các mốc X phải cùng kiểu dữ liệu.");
+                    throw new FormatException(reader.Localization[ChartTextKey.XType]);
                 }
                 if (!lookup.TryGetValue(group!, out var cells))
                 {
@@ -89,14 +89,14 @@ internal static class PivotTable
                     }
                     if (point.Y is double value)
                     {
-                        cell.Add(value, series.PivotAggregation);
+                        cell.Add(value, series.PivotAggregation, reader.Localization);
                     }
                 }
             }
             catch (Exception e) when (e is ArgumentException or InvalidCastException or FormatException
                 or OverflowException or System.Reflection.TargetInvocationException)
             {
-                throw new FormatException($"Dòng {i + 1} · {e.GetBaseException().Message}", e);
+                throw new FormatException(reader.Localization.Format(ChartTextKey.RowError, i + 1, e.GetBaseException().Message), e);
             }
         }
 
@@ -107,7 +107,7 @@ internal static class PivotTable
         }
         if ((long)groups.Count * axes.Count > 1000000)
         {
-            throw new FormatException("Pivot vượt 1 triệu ô. Hãy giảm số nhóm hoặc số mốc X.");
+            throw new FormatException(reader.Localization[ChartTextKey.PivotLimit]);
         }
         var output = new ChartPoint[groups.Count * axes.Count];
         var index = 0;

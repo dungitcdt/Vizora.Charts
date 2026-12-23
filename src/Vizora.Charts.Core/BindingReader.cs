@@ -11,8 +11,11 @@ internal sealed class BindingReader
     private readonly PropertyDescriptorCollection? schema;
     private readonly Dictionary<(Type, string), PropertyDescriptor> accessors = new();
 
-    internal BindingReader(ITypedList? list)
+    internal ChartLocalization Localization { get; }
+
+    internal BindingReader(ITypedList? list, ChartLocalization localization)
     {
+        Localization = localization;
         schema = list?.GetItemProperties(null);
     }
 
@@ -20,7 +23,7 @@ internal sealed class BindingReader
     {
         if (row == null)
         {
-            throw new FormatException("Dòng dữ liệu trống.");
+            throw new FormatException(Localization[ChartTextKey.EmptyRow]);
         }
         if (series.PointSelector != null)
         {
@@ -30,7 +33,7 @@ internal sealed class BindingReader
         var x = series.XMember.Length == 0 ? index + 1 : Field(row, series.XMember);
         if (x == null)
         {
-            throw new FormatException($"Thiếu giá trị {series.XMember}.");
+            throw new FormatException(Localization.Format(ChartTextKey.MissingValue, series.XMember));
         }
         var value = series.PivotMember.Length != 0 && series.PivotAggregation == PivotAggregation.Count
             ? (Field(row, series.YMember) == null ? (double?)null : 1d)
@@ -75,11 +78,11 @@ internal sealed class BindingReader
         }
         catch (Exception error) when (error is InvalidCastException or FormatException or OverflowException)
         {
-            throw new FormatException($"Trường '{member}' cần giá trị số.");
+            throw new FormatException(Localization.Format(ChartTextKey.NumericField, member));
         }
         if (double.IsNaN(value) || double.IsInfinity(value))
         {
-            throw new FormatException($"Giá trị {member} phải là số hữu hạn.");
+            throw new FormatException(Localization.Format(ChartTextKey.FiniteValue, member));
         }
         return value;
     }
@@ -101,7 +104,7 @@ internal sealed class BindingReader
             if (!accessors.TryGetValue(key, out var property))
             {
                 property = (schema ?? TypeDescriptor.GetProperties(row)).Find(member, true)
-                    ?? throw new FormatException($"Không tìm thấy trường '{member}'.");
+                    ?? throw new FormatException(Localization.Format(ChartTextKey.MissingField, member));
                 if (schema != null || row is not ICustomTypeDescriptor)
                 {
                     accessors.Add(key, property);

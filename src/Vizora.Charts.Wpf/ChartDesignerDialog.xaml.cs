@@ -24,7 +24,14 @@ internal partial class ChartDesignerDialog : Window
     internal ChartDesignerDialog(ChartControl chart)
     {
         InitializeComponent();
-        Design = new ChartDesign(chart.Model ?? throw new InvalidOperationException("Chưa có ChartModel."));
+        Design = new ChartDesign(chart.Model ?? throw new InvalidOperationException("No ChartModel assigned."));
+        Title = Design.Text("Thiết kế biểu đồ");
+        PreviewTitle.Text = Design.Text("Xem trước");
+        XmlTitle.Text = Design.Text("Thiết kế XML");
+        CancelDesign.Content = Design.Text("Hủy");
+        Apply.Content = Design.Text("Áp dụng");
+        CopyXml.Content = Design.Text("Sao chép");
+        Data.Content = Design.Text("Kèm dữ liệu");
         Preview.FontFamily = chart.FontFamily;
         Preview.FontSize = chart.FontSize;
         Preview.FontWeight = chart.FontWeight;
@@ -52,7 +59,7 @@ internal partial class ChartDesignerDialog : Window
             if (page == pages[0] || (!series && page.Index >= 0))
             {
                 series = page.Index >= 0;
-                var caption = Caption(series ? "Chuỗi dữ liệu" : "Thiết lập");
+                var caption = Caption(series ? Design.Text("Chuỗi dữ liệu") : Design.Text("Thiết lập"));
                 caption.Margin = new Thickness(9, series ? 22 : 0, 0, 8);
                 Navigation.Children.Add(caption);
             }
@@ -93,7 +100,7 @@ internal partial class ChartDesignerDialog : Window
             button.BorderBrush = Brushes.Transparent;
             button.Foreground = BrushFor(selected ? 0x204fc0 : 0x273e57);
             var row = new DockPanel();
-            var title = page.Index < 0 ? page.Name : Design.SeriesName(page.Index);
+            var title = page.Index < 0 ? Design.Text(page.Name) : Design.SeriesName(page.Index);
             AutomationProperties.SetName(button, title);
             if (page.Index < 0)
             {
@@ -123,7 +130,7 @@ internal partial class ChartDesignerDialog : Window
             {
                 text.Children.Add(new TextBlock
                 {
-                    Text = page.Name, FontSize = 11, Foreground = BrushFor(0x586e88),
+                    Text = Design.Text(page.Name), FontSize = 11, Foreground = BrushFor(0x586e88),
                     TextTrimming = TextTrimming.CharacterEllipsis
                 });
             }
@@ -137,11 +144,11 @@ internal partial class ChartDesignerDialog : Window
     {
         RefreshNavigation();
         var page = pages[active];
-        Heading.Text = page.Index < 0 ? page.Name : $"Chuỗi {page.Index + 1} · {page.Name}";
+        Heading.Text = Design.Heading(page);
         Fields.Children.Clear();
         foreach (var action in Design.GuideActions(page))
         {
-            var button = new Button { Content = action.Text, Margin = new Thickness(0, 0, 0, 6), Padding = new Thickness(8) };
+            var button = new Button { Content = Design.Text(action.Text), Margin = new Thickness(0, 0, 0, 6), Padding = new Thickness(8) };
             button.Click += (_, _) =>
             {
                 if (Design.CanNavigate)
@@ -156,7 +163,7 @@ internal partial class ChartDesignerDialog : Window
         {
             if (page.Group(field.Key) is string group)
             {
-                Fields.Children.Add(Caption(group));
+                Fields.Children.Add(Caption(Design.Text(group)));
             }
 
             if (field.Key == "Theme" && field.Choices!.Length == 2)
@@ -167,7 +174,7 @@ internal partial class ChartDesignerDialog : Window
                     var dark = choice == "Tối";
                     var button = new Button
                     {
-                        Content = choice, Background = BrushFor(dark ? 0x172d47 : 0xf7faff),
+                        Content = Design.Text(choice), Background = BrushFor(dark ? 0x172d47 : 0xf7faff),
                         Foreground = dark ? Brushes.White : BrushFor(0x213b5d),
                         BorderThickness = new Thickness(2), Height = 53,
                         BorderBrush = BrushFor(field.Value == choice ? 0x3464da : 0xdbe3ef),
@@ -192,13 +199,13 @@ internal partial class ChartDesignerDialog : Window
             var editor = CreateEditor(field);
             editor.Name = field.Key;
             editor.Margin = new Thickness(0, 0, 0, 6);
-            AutomationProperties.SetName(editor, field.Label);
+            AutomationProperties.SetName(editor, Design.Text(field.Label));
             if (editor is not CheckBox)
             {
                 editor.Padding = new Thickness(7, 6, 7, 6);
                 Fields.Children.Add(new TextBlock
                 {
-                    Text = field.Label, Margin = new Thickness(0, 3, 0, 5), TextWrapping = TextWrapping.Wrap
+                    Text = Design.Text(field.Label), Margin = new Thickness(0, 3, 0, 5), TextWrapping = TextWrapping.Wrap
                 });
             }
 
@@ -225,7 +232,7 @@ internal partial class ChartDesignerDialog : Window
 
         if (active == 0 && Design.Preview.Series.Count > 0)
         {
-            Fields.Children.Add(Caption("Bảng màu chuỗi"));
+            Fields.Children.Add(Caption(Design.Text("Bảng màu chuỗi")));
             foreach (var palette in ChartPalette.All)
             {
                 var band = new DockPanel();
@@ -241,13 +248,13 @@ internal partial class ChartDesignerDialog : Window
                 }
 
                 band.Children.Add(chips);
-                band.Children.Add(new TextBlock { Text = palette.Name });
+                band.Children.Add(new TextBlock { Text = Design.Preview.Localization[palette.NameKey] });
                 var pick = new Button
                 {
                     Content = band, Padding = new Thickness(10, 9, 10, 9), Margin = new Thickness(0, 0, 0, 7),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch
                 };
-                AutomationProperties.SetName(pick, palette.Name);
+                AutomationProperties.SetName(pick, Design.Preview.Localization[palette.NameKey]);
                 pick.Click += (_, _) =>
                 {
                     palette.ApplyTo(Design.Preview);
@@ -266,14 +273,14 @@ internal partial class ChartDesignerDialog : Window
         {
             if (choices.SequenceEqual(new[] { "true", "false" }))
             {
-                var check = new CheckBox { Content = field.Label, IsChecked = field.Value == "true" };
+                var check = new CheckBox { Content = Design.Text(field.Label), IsChecked = field.Value == "true" };
                 check.Click += (_, _) => Design.Edit(field, check.IsChecked == true ? "true" : "false");
                 return check;
             }
 
             var combo = new ComboBox
             {
-                ItemsSource = field.Captions, SelectedIndex = Array.IndexOf(choices, field.Value)
+                ItemsSource = field.Captions!.Select(Design.Text).ToArray(), SelectedIndex = Array.IndexOf(choices, field.Value)
             };
             combo.SelectionChanged += (_, _) =>
             {
@@ -290,7 +297,7 @@ internal partial class ChartDesignerDialog : Window
         input.TextChanged += (_, _) =>
         {
             input.Background = Design.Edit(field, input.Text) ? Brushes.White : Brushes.MistyRose;
-            Error.Text = "Kiểm tra ô màu đỏ trước khi chuyển mục.";
+            Error.Text = Design.Text("Kiểm tra ô màu đỏ trước khi chuyển mục.");
             Error.Visibility = Design.CanNavigate ? Visibility.Collapsed : Visibility.Visible;
             if (field.Key == "Name" || field.Key.Contains("Color"))
             {
@@ -345,7 +352,7 @@ internal partial class ChartDesignerDialog : Window
             Body.Visibility = showingXml ? Visibility.Visible : Visibility.Collapsed;
             Data.Visibility = Body.Visibility;
             CopyXml.Visibility = Source.Visibility;
-            Toggle.Content = showingXml ? "XML..." : "Xem trước";
+            Toggle.Content = showingXml ? "XML..." : Design.Text("Xem trước");
             if (!showingXml)
             {
                 Xml.Focus();

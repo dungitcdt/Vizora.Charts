@@ -369,8 +369,13 @@ public sealed partial class ChartModel : ObservableObject
     public ObservableCollection<SeriesBase> Series { get; } = new();
     public event EventHandler? Changed;
 
+    /// <summary>Gets the language and text overrides for this chart and its designer.</summary>
+    [Browsable(false)]
+    public ChartLocalization Localization { get; } = new();
+
     public ChartModel()
     {
+        Localization.PropertyChanged += (_, _) => RaiseChanged(nameof(Localization));
         AxisX = new CategoryAxis(this);
         AxisY = new NumericAxis(this, ValueAxis.Primary);
         AxisY2 = new NumericAxis(this, ValueAxis.Secondary);
@@ -400,6 +405,7 @@ public sealed partial class ChartModel : ObservableObject
     private void OnChanged(object sender, PropertyChangedEventArgs e)
     {
         if ((sender == this && e.PropertyName == nameof(DataSource)) ||
+            (sender == this && e.PropertyName == nameof(Localization) && DataBindingError != null) ||
             (sender is SeriesBase && DataSource != null && e.PropertyName is
                 nameof(SeriesBase.XMember) or nameof(SeriesBase.YMember) or nameof(SeriesBase.PointSelector)
                 or nameof(ColumnSeries.LowMember) or nameof(SeriesBase.PivotMember)
@@ -409,7 +415,8 @@ public sealed partial class ChartModel : ObservableObject
             return;
         }
 
-        if (depth == 0 && (sender == legend || sender == this && e.PropertyName is nameof(Theme) or nameof(Legend) or nameof(PixelSnapping)))
+        if (depth == 0 && (sender == legend || sender == this &&
+            e.PropertyName is nameof(Theme) or nameof(Legend) or nameof(PixelSnapping) or nameof(Localization)))
             Changed?.Invoke(this, EventArgs.Empty);
         else Notify(sender is SeriesBase && e.PropertyName == nameof(SeriesBase.Items));
     }

@@ -10,13 +10,13 @@ public sealed partial class ChartRenderer
     {
         if (model.Series.Count != 1 || model.Series[0] is not FunnelSeries series || series.Axis != ValueAxis.Primary)
         {
-            message("Funnel cần một chuỗi độc lập trên trục chính");
+            message(model.Localization[ChartTextKey.FunnelSeries]);
             return;
         }
 
         if (canvas is not IPolygonCanvas polygons)
         {
-            message("Funnel cần IPolygonCanvas");
+            message(model.Localization[ChartTextKey.FunnelCanvas]);
             return;
         }
 
@@ -28,7 +28,7 @@ public sealed partial class ChartRenderer
                 point.Open != null || point.GroupPath != null || point.Row != null || point.Target != null ||
                 point.WaterfallKind != WaterfallPointKind.Change)
             {
-                message("Funnel cần tên giai đoạn riêng biệt và giá trị không âm");
+                message(model.Localization[ChartTextKey.FunnelStages]);
                 return;
             }
         }
@@ -36,7 +36,7 @@ public sealed partial class ChartRenderer
         var maximum = points.Select(p => p.Y!.Value).DefaultIfEmpty().Max();
         if (maximum == 0)
         {
-            message("Funnel cần ít nhất một giá trị dương");
+            message(model.Localization[ChartTextKey.FunnelPositive]);
             return;
         }
 
@@ -79,7 +79,7 @@ public sealed partial class ChartRenderer
         if (usableHeight < count || plot.Width < 8)
         {
             plot = default;
-            message("Không đủ không gian để hiển thị phễu");
+            message(model.Localization[ChartTextKey.FunnelSpace]);
             return;
         }
 
@@ -128,7 +128,7 @@ public sealed partial class ChartRenderer
             var tooltip = ChartModel.JoinValues(labels[i], "   ·   ", values[i]);
             if (i > 0 && rates[i].Length > 0)
             {
-                tooltip += $"   ·   {rates[i]} so với {labels[i - 1]}";
+                tooltip += "   ·   " + model.Localization.Format(ChartTextKey.Comparison, rates[i], labels[i - 1]);
             }
 
             (double X, double Y)[] Outline(double extra)

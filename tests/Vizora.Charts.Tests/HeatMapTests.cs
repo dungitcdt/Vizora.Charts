@@ -54,7 +54,7 @@ internal static partial class Program
         heat.Items = new[] { ChartPoint.Cell("X", "Y", 5) };
         Check(Draw().Shapes.Single().Color == heat.MiddleColor, "Constant heatmap");
         heat.Items = heat.Items.Concat(heat.Items).ToArray();
-        Check(Draw().Labels.Any(s => s.Contains("trùng")) && renderer.HitTest(x, y) == null, "Duplicate heatmap coordinate");
+        Check(Draw().Labels.Any(s => s.Contains("Duplicate")) && renderer.HitTest(x, y) == null, "Duplicate heatmap coordinate");
         heat.Items = new[] { ChartPoint.Cell("X", "Y", null) };
         Check(Draw().Shapes.Count == 0, "Empty heatmap");
     }

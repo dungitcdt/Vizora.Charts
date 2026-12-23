@@ -45,7 +45,7 @@ internal static partial class Program
         Check(c.Segments[0].Start == 0 && a.Segments[0].End == 100 &&
               probe.Shapes[0].Bounds.X < probe.Shapes[2].Bounds.X, "independent stack groups");
         c.Stacking = StackMode.None;
-        Check(Draw().Labels.Any(t => t.Contains("tách trục")), "reject incompatible units on a shared axis");
+        Check(Draw().Labels.Any(t => t.Contains("separate axes")), "reject incompatible units on a shared axis");
         c.Axis = ValueAxis.Secondary;
         Check(Draw().Shapes.Count == 4, "separate value and percentage axes");
         model.Series.Clear();
@@ -60,7 +60,7 @@ internal static partial class Program
         Check(probe.Labels.Any(t => t.EndsWith("…")) && Hit(left)?.Contains(longName) == true,
             "long axis label shortened, tooltip preserved");
         model.Series.Add(new LineSeries());
-        Check(Draw().Labels.Any(t => t.Contains("thanh ngang")) && Hit(left) == null, "incompatible orientation clears hit data");
+        Check(Draw().Labels.Any(t => t.Contains("Horizontal bars")) && Hit(left) == null, "incompatible orientation clears hit data");
 
         foreach (var mode in new[] { 9, 10, 11, 12 })
         {

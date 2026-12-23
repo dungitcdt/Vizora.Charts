@@ -45,7 +45,7 @@ public class WaterfallSeries : SeriesBase
         set => Set(ref showValues, value);
     }
 
-    internal string? BuildSteps(List<BarSegment> steps)
+    internal ChartTextKey? BuildSteps(List<BarSegment> steps)
     {
         var seen = new HashSet<string>();
         double balance = 0;
@@ -54,7 +54,7 @@ public class WaterfallSeries : SeriesBase
             if (point.Category == null || point.Open != null || point.Row != null ||
                 point.Target != null || point.GroupPath != null || !seen.Add(point.Category))
             {
-                return "Waterfall cần các danh mục riêng biệt theo thứ tự phát sinh";
+                return ChartTextKey.WaterfallCategories;
             }
 
             if (point.Y is not double value)
@@ -67,7 +67,7 @@ public class WaterfallSeries : SeriesBase
             {
                 if (seen.Count != 1)
                 {
-                    return "Số dư đầu kỳ phải nằm ở vị trí đầu tiên";
+                    return ChartTextKey.OpeningBalance;
                 }
                 balance = value;
             }
@@ -77,7 +77,7 @@ public class WaterfallSeries : SeriesBase
                 balance += value;
                 if (double.IsInfinity(balance))
                 {
-                    return "Tổng vượt phạm vi hiển thị";
+                    return ChartTextKey.TotalOverflow;
                 }
             }
 

@@ -52,6 +52,27 @@ Trong **Tính năng → Tương tác**, chọn **Biểu đồ liên kết** rồ
 
 Bấm chuột phải vào biểu đồ chính để xuất model hiện tại, mặc định 1200 × 720 DIP. SVG và PDF chuyển chữ thành đường nét vector nên giữ hình dáng chữ nhưng không tìm kiếm được văn bản. Tệp không bao gồm mức zoom, trạng thái rê chuột hoặc biểu đồ chi tiết bên cạnh. Chạy chương trình kiểm thử với `--vector-preview` để xuất cả 64 cặp tệp vào `artifacts/vector`.
 
+## Ngôn ngữ và nội dung tùy chỉnh
+
+WinForms và WPF mặc định dùng tiếng Anh. Anh có thể đặt ngôn ngữ riêng cho từng biểu đồ trước khi mở cửa sổ thiết kế. Dùng `vi` hoặc `vi-VN` để chọn tiếng Việt. Các mã khác dùng tiếng Anh.
+
+```csharp
+var text = model.Localization;
+text.Language = "vi-VN";
+text[ChartTextKey.Back] = "‹ Về báo cáo";
+text[ChartTextKey.TreeMapBack] = "‹ Nhóm cha";
+text[ChartTextKey.NoData] = "Chưa có giao dịch";
+text[ChartTextKey.DesignerApply] = "Lưu";
+text.Reset(ChartTextKey.Back);
+
+text.SetCustomText("Report.Export", "Xuất báo cáo");
+var caption = text.GetCustomText("Report.Export");
+```
+
+`Back` thay đổi cả hai nút quay lại. Nếu đặt riêng `TreeMapBack`, Treemap ưu tiên nội dung đó. Nội dung tùy chỉnh được giữ khi đổi ngôn ngữ cho đến khi gọi `Reset(key)`. Chọn khóa có sẵn trong [ChartTextKey](src/Vizora.Charts.Core/ChartTextKey.cs). Khóa tự đặt độc lập với các khóa này. `GetCustomText` trả về tên khóa nếu chưa gán nội dung. Truyền `null` vào `SetCustomText` để xóa nội dung.
+
+Cấu hình này thuộc ứng dụng và không lưu trong XML. Áp dụng XML lên model hiện có sẽ giữ cấu hình, tạo model mới từ XML sẽ dùng tiếng Anh. Tiêu đề, tên chuỗi, dữ liệu và định dạng số, ngày do ứng dụng cung cấp vẫn giữ nguyên. Khi tạo Histogram hoặc Pareto, có thể truyền thêm `model.Localization` để đặt tên chuỗi theo ngôn ngữ đã chọn.
+
 ## Thiết kế biểu đồ khi chạy
 
 Nhấp chuột phải trên biểu đồ trong demo WinForms hoặc WPF, chọn **Thiết kế...**. Chỉnh tiêu đề, giao diện, chú thích và từng chuỗi trong bản xem trước. Bấm **XML...** để sửa hoặc **Sao chép** chuỗi XML. Có thể dán XML đã lưu rồi bấm **Xem trước**. **Áp dụng** đọc lại XML vào biểu đồ, còn **Hủy** bỏ bản nháp.

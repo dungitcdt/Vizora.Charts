@@ -56,7 +56,7 @@ internal sealed partial class DesignField
         }
         catch (Exception e) when (e is ArgumentException or OverflowException or FormatException)
         {
-            throw new FormatException($"Giá trị không hợp lệ cho {Label}.", e);
+            throw new FormatException($"Invalid value for {Key}.", e);
         }
     }
 
@@ -78,7 +78,7 @@ internal sealed partial class DesignField
     {
         if (text.Length != 7 || text[0] != '#' || !text.Skip(1).All(Uri.IsHexDigit))
         {
-            throw new FormatException("Dùng màu #RRGGBB.");
+            throw new FormatException("Use #RRGGBB colors.");
         }
 
         return Convert.ToInt32(text.Substring(1), 16);
@@ -111,7 +111,7 @@ internal sealed partial class DesignField
             () => model.ScaleColumns, v => model.ScaleColumns = v);
         var units = Enum.GetValues(typeof(BravoNumericScaleUnitEnum)).Cast<BravoNumericScaleUnitEnum>();
         var captions = units.Select(unit => unit == BravoNumericScaleUnitEnum.None
-            ? "Giữ nguyên" : "Chia cho " + unit.GetDivisor().ToString("N0")).ToArray();
+            ? "Giữ nguyên" : model.Localization.Format(ChartTextKey.DesignerDivisor, unit.GetDivisor())).ToArray();
         yield return Choice(nameof(model.NumericScaleUnit), "Đơn vị hiển thị",
             () => model.NumericScaleUnit, v => model.NumericScaleUnit = v, captions);
         yield return new DesignField(nameof(model.SecondaryNumericScaleUnit), "Đơn vị trục phụ",

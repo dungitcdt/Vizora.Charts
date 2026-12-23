@@ -59,6 +59,7 @@ public sealed class SeriesContext
     public Func<ChartPoint, string> FormatLabel { get; }
     public Func<double, string> FormatValue { get; }
 
+    internal ChartLocalization Localization { get; set; } = null!;
     internal string NumberFormat { get; set; } = "N1";
     public string SeriesName { get; }
 
@@ -100,7 +101,7 @@ public abstract partial class SeriesBase : ObservableObject
     private bool pivotMissingAsZero;
 
     [System.ComponentModel.Category("Pivot")]
-    [System.ComponentModel.Description("Tên trường tách nhóm thành các chuỗi. Để trống để tắt Pivot.")]
+    [System.ComponentModel.Description("Field used to group records into series. Leave blank to disable pivoting.")]
     public string PivotMember
     {
         get => pivotMember;
@@ -108,7 +109,7 @@ public abstract partial class SeriesBase : ObservableObject
     }
 
     [System.ComponentModel.Category("Pivot")]
-    [System.ComponentModel.Description("Cách tổng hợp các giá trị cùng nhóm và cùng mốc X.")]
+    [System.ComponentModel.Description("How to aggregate values in the same group at the same X position.")]
     public PivotAggregation PivotAggregation
     {
         get => aggregation;
@@ -116,7 +117,7 @@ public abstract partial class SeriesBase : ObservableObject
     }
 
     [System.ComponentModel.Category("Pivot")]
-    [System.ComponentModel.Description("Hiển thị ô thiếu dữ liệu bằng 0 thay vì để trống.")]
+    [System.ComponentModel.Description("Show zero for missing values.")]
     public bool PivotMissingAsZero
     {
         get => pivotMissingAsZero;
@@ -127,16 +128,16 @@ public abstract partial class SeriesBase : ObservableObject
     private string yMember = "";
     private Func<object, ChartPoint>? pointSelector;
 
-    [System.ComponentModel.Category("Nguồn dữ liệu")]
-    [System.ComponentModel.Description("Tên trường trục X. Để trống để đánh số thứ tự từ 1.")]
+    [System.ComponentModel.Category("Data source")]
+    [System.ComponentModel.Description("X-axis field. Leave blank to number items starting at 1.")]
     public string XMember
     {
         get => xMember;
         set => Set(ref xMember, value?.Trim() ?? "");
     }
 
-    [System.ComponentModel.Category("Nguồn dữ liệu")]
-    [System.ComponentModel.Description("Tên trường giá trị. Để trống để sử dụng Items.")]
+    [System.ComponentModel.Category("Data source")]
+    [System.ComponentModel.Description("Value field. Leave blank to use Items.")]
     public string YMember
     {
         get => yMember;
@@ -154,7 +155,7 @@ public abstract partial class SeriesBase : ObservableObject
     private int? color;
     private ValueAxis axis;
 
-    [System.ComponentModel.Category("Chuỗi")]
+    [System.ComponentModel.Category("Series")]
     public ValueAxis Axis
     {
         get => axis;
@@ -163,15 +164,15 @@ public abstract partial class SeriesBase : ObservableObject
 
     private IReadOnlyList<ChartPoint> items = Array.Empty<ChartPoint>();
 
-    [System.ComponentModel.Category("Chuỗi")]
+    [System.ComponentModel.Category("Series")]
     public string Name
     {
         get => name;
         set => Set(ref name, value);
     }
 
-    [System.ComponentModel.Category("Chuỗi")]
-    [System.ComponentModel.Description("Mã màu RGB dạng số nguyên. Để trống để dùng màu mặc định.")]
+    [System.ComponentModel.Category("Series")]
+    [System.ComponentModel.Description("Integer RGB color. Leave blank to use the default color.")]
     public int? Color
     {
         get => color;
@@ -210,8 +211,8 @@ public class ColumnSeries : SeriesBase, IRangeSeries
 {
     private string lowMember = "";
 
-    [System.ComponentModel.Category("Nguồn dữ liệu")]
-    [System.ComponentModel.Description("Trường cận dưới của Range. YMember là cận trên.")]
+    [System.ComponentModel.Category("Data source")]
+    [System.ComponentModel.Description("Lower bound field for ranges. YMember supplies the upper bound.")]
     public string LowMember
     {
         get => lowMember;
@@ -220,8 +221,8 @@ public class ColumnSeries : SeriesBase, IRangeSeries
 
     private RangeLabelMode rangeLabels;
 
-    [System.ComponentModel.Category("Cột và thanh")]
-    [System.ComponentModel.Description("Hiển thị hai đầu khoảng hoặc độ chênh lệch khi đủ chỗ.")]
+    [System.ComponentModel.Category("Columns and bars")]
+    [System.ComponentModel.Description("Show range endpoints or their difference when space permits.")]
     public RangeLabelMode RangeLabels
     {
         get => rangeLabels;
@@ -231,8 +232,8 @@ public class ColumnSeries : SeriesBase, IRangeSeries
     private double cornerRadius;
     private bool fillCategoryBand;
 
-    [System.ComponentModel.Category("Cột và thanh")]
-    [System.ComponentModel.Description("Dùng toàn bộ bề rộng nhóm khi chỉ có một vị trí cột.")]
+    [System.ComponentModel.Category("Columns and bars")]
+    [System.ComponentModel.Description("Use the full group width for a single column slot.")]
     public bool FillCategoryBand
     {
         get => fillCategoryBand;
@@ -243,7 +244,7 @@ public class ColumnSeries : SeriesBase, IRangeSeries
     private int? borderColor;
     private double borderWidth;
 
-    [System.ComponentModel.Category("Cột và thanh")]
+    [System.ComponentModel.Category("Columns and bars")]
     public double CornerRadius
     {
         get => cornerRadius;
@@ -251,7 +252,7 @@ public class ColumnSeries : SeriesBase, IRangeSeries
             ? value : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    [System.ComponentModel.Category("Cột và thanh")]
+    [System.ComponentModel.Category("Columns and bars")]
     public double WidthRatio
     {
         get => widthRatio;
@@ -259,14 +260,14 @@ public class ColumnSeries : SeriesBase, IRangeSeries
             ? value : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    [System.ComponentModel.Category("Cột và thanh")]
+    [System.ComponentModel.Category("Columns and bars")]
     public int? BorderColor
     {
         get => borderColor;
         set => Set(ref borderColor, value);
     }
 
-    [System.ComponentModel.Category("Cột và thanh")]
+    [System.ComponentModel.Category("Columns and bars")]
     public double BorderWidth
     {
         get => borderWidth;
@@ -441,7 +442,7 @@ public class BarSeries : ColumnSeries
     private double? bulletTarget;
 
     [System.ComponentModel.Category("Bullet")]
-    [System.ComponentModel.Description("Mốc mục tiêu của thanh. Để trống để ẩn.")]
+    [System.ComponentModel.Description("Bar target value. Leave blank to hide the target.")]
     public double? BulletTarget
     {
         get => bulletTarget;

@@ -92,7 +92,7 @@ public sealed partial class ChartRenderer
             var value = series.Items[i].Y;
             if (value < 0)
             {
-                Empty($"{Name(series, 0)} · Không chấp nhận giá trị âm");
+                Empty(model.Localization.Format(ChartTextKey.NegativeValue, Name(series, 0)));
                 return;
             }
 
@@ -103,13 +103,13 @@ public sealed partial class ChartRenderer
 
         if (total == 0)
         {
-            Empty("Chưa có dữ liệu");
+            Empty(model.Localization[ChartTextKey.NoData]);
             return;
         }
 
         if (double.IsInfinity(total))
         {
-            Empty("Tổng vượt phạm vi hiển thị");
+            Empty(model.Localization[ChartTextKey.TotalOverflow]);
             return;
         }
 
@@ -132,7 +132,7 @@ public sealed partial class ChartRenderer
         var area = new BarGeometry(0, top, width, height - top - 12);
         var legend = model.Legend;
         var layout = legend.Position == LegendPosition.Auto
-            ? legend.ArrangeTable(canvas, theme, area, infos, SelectedSlice, series.Name, Value(total))
+            ? legend.ArrangeTable(model.Localization, canvas, theme, area, infos, SelectedSlice, series.Name, Value(total))
             : legend.Arrange(canvas, theme, area, infos.Select(s =>
                 new LegendItem(s.Label, s.Color, s.Index, s == SelectedSlice)).ToArray());
         var bounds = layout.Remaining;
@@ -211,11 +211,11 @@ public sealed partial class ChartRenderer
             void Center(string text, double y, int size, bool bold, int color)
             {
                 text = Fit(canvas, text, hole * 1.7, size, bold);
-                var point = SelectedSlice?.Point ?? new ChartPoint("Tổng cộng", total);
+                var point = SelectedSlice?.Point ?? new ChartPoint(model.Localization[ChartTextKey.GrandTotal], total);
                 series.DrawLabel(canvas, point, text, cx - canvas.Measure(text, size, bold) / 2, y, size, color, bold);
             }
 
-            Center(SelectedSlice?.Label ?? "Tổng cộng", cy - 23, 13, false, Muted);
+            Center(SelectedSlice?.Label ?? model.Localization[ChartTextKey.GrandTotal], cy - 23, 13, false, Muted);
             Center(SelectedSlice?.ValueText ?? Value(total), cy - 5, hole > 65 ? 23 : 17, true, Ink);
         }
 

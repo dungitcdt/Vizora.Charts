@@ -9,6 +9,9 @@ public static class ChartAnalysis
 {
     // Bins are left-closed, except that the final bin also includes the maximum.
     public static ColumnSeries Histogram(IEnumerable<double> values, int bins = 0)
+        => Histogram(values, bins, new ChartLocalization());
+
+    public static ColumnSeries Histogram(IEnumerable<double> values, int bins, ChartLocalization localization)
     {
         if (values == null)
         {
@@ -52,7 +55,7 @@ public static class ChartAnalysis
         string Label(int i) => edges[i].ToString(format, CultureInfo.CurrentCulture);
         return new ColumnSeries
         {
-            Name = "Tần suất",
+            Name = localization[ChartTextKey.Frequency],
             FillCategoryBand = true,
             WidthRatio = 1,
             CornerRadius = 0,
@@ -62,6 +65,10 @@ public static class ChartAnalysis
     }
 
     public static (ColumnSeries Bars, LineSeries Cumulative) Pareto(IEnumerable<ChartPoint> points)
+        => Pareto(points, new ChartLocalization());
+
+    public static (ColumnSeries Bars, LineSeries Cumulative) Pareto(IEnumerable<ChartPoint> points,
+        ChartLocalization localization)
     {
         if (points == null)
         {
@@ -87,7 +94,7 @@ public static class ChartAnalysis
             sum += point.Y!.Value;
             cumulative.Add(new ChartPoint(point.Category!, sum / total * 100));
         }
-        return (new ColumnSeries { Name = "Số lượng", Items = sorted },
-            new LineSeries { Name = "Tích lũy (%)", Axis = ValueAxis.Secondary, Items = cumulative });
+        return (new ColumnSeries { Name = localization[ChartTextKey.Count], Items = sorted },
+            new LineSeries { Name = localization[ChartTextKey.Cumulative], Axis = ValueAxis.Secondary, Items = cumulative });
     }
 }

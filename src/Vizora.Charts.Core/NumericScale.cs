@@ -72,8 +72,8 @@ public sealed partial class ChartModel
 
     private bool hideZeroValues;
 
-    [Category("Định dạng"), DefaultValue(false)]
-    [Description("Ẩn giá trị dữ liệu bằng 0 trên nhãn, tooltip và bảng số liệu. Giữ nguyên mốc 0 trên trục.")]
+    [Category("Formatting"), DefaultValue(false)]
+    [Description("Hide zero values in labels, tooltips and data tables. Keep zero ticks on axes.")]
     public bool HideZeroValues
     {
         get => hideZeroValues;
@@ -86,29 +86,29 @@ public sealed partial class ChartModel
     private string scaleColumns = "*";
     private HashSet<string>? allowedColumns;
 
-    [Category("Định dạng"), DefaultValue("N1")]
+    [Category("Formatting"), DefaultValue("N1")]
     public string NumberFormat
     {
         get => numberFormat;
         set => Set(ref numberFormat, ValidateFormat(value, "N1", 1234.5));
     }
 
-    [Category("Định dạng"), DefaultValue("d")]
+    [Category("Formatting"), DefaultValue("d")]
     public string DateFormat
     {
         get => dateFormat;
         set => Set(ref dateFormat, ValidateFormat(value, "d", DateTime.Today));
     }
 
-    [Category("Định dạng"), DefaultValue("N2")]
+    [Category("Formatting"), DefaultValue("N2")]
     public string ScaledNumberFormat
     {
         get => scaledNumberFormat;
         set => Set(ref scaledNumberFormat, ValidateFormat(value, "N2", 1234.5));
     }
 
-    [Category("Định dạng"), DefaultValue("*")]
-    [Description("Tên cột Y cách nhau bởi dấu phẩy hoặc chấm phẩy. * chọn tất cả, để trống để không chia.")]
+    [Category("Formatting"), DefaultValue("*")]
+    [Description("Separate Y column names with commas or semicolons. Use * for all columns or leave blank to disable scaling.")]
     public string ScaleColumns
     {
         get => scaleColumns;

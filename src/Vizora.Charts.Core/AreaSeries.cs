@@ -8,8 +8,8 @@ public class AreaSeries : LineSeries, IRangeSeries
 {
     private string lowMember = "";
 
-    [System.ComponentModel.Category("Nguồn dữ liệu")]
-    [System.ComponentModel.Description("Trường cận dưới của Range. YMember là cận trên.")]
+    [System.ComponentModel.Category("Data source")]
+    [System.ComponentModel.Description("Lower bound field for ranges. YMember supplies the upper bound.")]
     public string LowMember
     {
         get => lowMember;
@@ -19,14 +19,14 @@ public class AreaSeries : LineSeries, IRangeSeries
     private byte opacity = 64;
     private StackMode stacking;
 
-    [Category("Vùng"), Description("Độ đậm của vùng từ 0 đến 255.")]
+    [Category("Area"), Description("Area opacity from 0 to 255.")]
     public byte FillOpacity
     {
         get => opacity;
         set => Set(ref opacity, value);
     }
 
-    [Category("Vùng"), Description("Xếp chồng các vùng cùng trục. Chọn Percent cho tất cả các chuỗi trên trục phần trăm.")]
+    [Category("Area"), Description("Stack areas on the same axis. Set all series on a percentage axis to Percent.")]
     public StackMode Stacking
     {
         get => stacking;

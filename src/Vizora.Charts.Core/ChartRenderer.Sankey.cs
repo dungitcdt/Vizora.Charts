@@ -10,13 +10,13 @@ public sealed partial class ChartRenderer
     {
         if (model.Series.Count != 1 || model.Series[0] is not SankeySeries series || series.Axis != ValueAxis.Primary)
         {
-            message("Sankey cần một chuỗi độc lập trên trục chính");
+            message(model.Localization[ChartTextKey.SankeySeries]);
             return;
         }
 
         if (canvas is not IPolygonCanvas polygons)
         {
-            message("Sankey cần IPolygonCanvas");
+            message(model.Localization[ChartTextKey.SankeyCanvas]);
             return;
         }
 
@@ -24,7 +24,7 @@ public sealed partial class ChartRenderer
         var error = graph.Build(series, theme);
         if (error != null)
         {
-            message(error);
+            message(model.Localization[error.Value]);
             return;
         }
 
@@ -52,7 +52,7 @@ public sealed partial class ChartRenderer
         if (!graph.Arrange(series, plot))
         {
             plot = default;
-            message("Không đủ không gian hoặc tổng giá trị quá lớn");
+            message(model.Localization[ChartTextKey.InsufficientSpace]);
             return;
         }
 
@@ -87,11 +87,11 @@ public sealed partial class ChartRenderer
             var outgoingText = Format(node.Outgoing);
             if (incomingText.Length > 0)
             {
-                tooltip += $"   ·   Vào {incomingText}";
+                tooltip += "   ·   " + model.Localization.Format(ChartTextKey.Incoming, incomingText);
             }
             if (outgoingText.Length > 0)
             {
-                tooltip += $"   ·   Ra {outgoingText}";
+                tooltip += "   ·   " + model.Localization.Format(ChartTextKey.Outgoing, outgoingText);
             }
             var hit = new Hit(series, point, bounds, (x, y) => bounds.Contains(x, y) ? tooltip : null);
             hit.Highlight = (overlay, t) =>

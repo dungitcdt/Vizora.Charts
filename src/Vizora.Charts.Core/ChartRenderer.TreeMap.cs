@@ -55,14 +55,14 @@ public sealed partial class ChartRenderer
         return true;
     }
 
-    private double DrawTreeNavigation(IChartCanvas canvas, BarGeometry area, double size)
+    private double DrawTreeNavigation(ChartLocalization localization, IChartCanvas canvas, BarGeometry area, double size)
     {
         if (treePath.Length == 0)
         {
             return 0;
         }
 
-        const string back = "‹ Quay lại";
+        var back = localization[ChartTextKey.TreeMapBack];
         var height = Math.Ceiling(size * 1.5) + 10;
         var width = Math.Min(canvas.Measure(back, size, true) + 22, area.Width - 28);
         var button = new BarGeometry(area.X + 14, area.Y, width, height, 4);
@@ -88,7 +88,7 @@ public sealed partial class ChartRenderer
     {
         if (model.Series.Count != 1 || model.Series[0] is not TreeMapSeries series || series.Axis != ValueAxis.Primary)
         {
-            message("Treemap cần một chuỗi độc lập trên trục chính");
+            message(model.Localization[ChartTextKey.TreeMapSeries]);
             return;
         }
 
@@ -98,7 +98,7 @@ public sealed partial class ChartRenderer
         if (error != null)
         {
             treePath = "";
-            message(error);
+            message(model.Localization[error.Value]);
             return;
         }
 
@@ -114,7 +114,7 @@ public sealed partial class ChartRenderer
         }
 
         double size = (canvas as IChartTextDefaults)?.FontSize ?? 12;
-        var nav = DrawTreeNavigation(canvas, area, size);
+        var nav = DrawTreeNavigation(model.Localization, canvas, area, size);
         if (area.Height <= nav + 20)
         {
             return;

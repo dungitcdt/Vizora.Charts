@@ -7,7 +7,7 @@ namespace Vizora.Charts;
 public partial class ChartLegend
 {
     // Automatic circular legends keep the value and percentage columns.
-    internal Layout ArrangeTable(IChartCanvas canvas, ChartTheme theme, BarGeometry area,
+    internal Layout ArrangeTable(ChartLocalization localization, IChartCanvas canvas, ChartTheme theme, BarGeometry area,
         IReadOnlyList<SliceInfo> slices, SliceInfo? selected, string name, string total)
     {
         var layout = new Layout(area);
@@ -49,13 +49,13 @@ public partial class ChartLegend
             var ink = TextColor ?? theme.Foreground;
             var right = x + width - 9;
             var valueRight = right - width * .26;
-            var valueWidth = Math.Min(width * .32, Math.Max(canvas.Measure("Giá trị", size, true) + 2,
+            var valueWidth = Math.Min(width * .32, Math.Max(canvas.Measure(localization[ChartTextKey.Value], size, true) + 2,
                 Math.Max(canvas.Measure(total, size, true), slices.Max(s => canvas.Measure(s.ValueText, size, isBold)))));
             var labelWidth = valueRight - valueWidth - x - 16;
             var percentageWidth = right - valueRight - 6;
-            Text(string.IsNullOrWhiteSpace(name) ? "Danh mục" : name, x + 9, y, labelWidth, true);
-            Text("Giá trị", valueRight, y, valueWidth, true, true);
-            Text("Tỷ lệ", right, y, percentageWidth, true, true);
+            Text(string.IsNullOrWhiteSpace(name) ? localization[ChartTextKey.Category] : name, x + 9, y, labelWidth, true);
+            Text(localization[ChartTextKey.Value], valueRight, y, valueWidth, true, true);
+            Text(localization[ChartTextKey.Share], right, y, percentageWidth, true, true);
            
             canvas.Line(x, y + band - 3, x + width, y + band - 3, theme.Grid, 1);
          
@@ -75,12 +75,12 @@ public partial class ChartLegend
             var bottom = y + band + visible * rowHeight;
             if (visible < slices.Count)
             {
-                Text($"+ {slices.Count - visible} mục khác", x + 9, bottom, width - 18);
+                Text(localization.Format(ChartTextKey.MoreItems, slices.Count - visible), x + 9, bottom, width - 18);
                 bottom += rowHeight;
             }
 
             canvas.Line(x, bottom, x + width, bottom, theme.Grid, 1);
-            Text("Tổng", x + 9, bottom + 5, labelWidth, true);
+            Text(localization[ChartTextKey.Total], x + 9, bottom + 5, labelWidth, true);
             Text(total, valueRight, bottom + 5, valueWidth, true, true);
             Text("100%", right, bottom + 5, percentageWidth, true, true);
 

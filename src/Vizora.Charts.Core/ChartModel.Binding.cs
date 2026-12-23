@@ -88,7 +88,7 @@ public sealed partial class ChartModel
             {
                 observer?.ObserveRows(rows);
             }
-            var reader = new BindingReader(rows.Length == 0 ? null : list as ITypedList);
+            var reader = new BindingReader(rows.Length == 0 ? null : list as ITypedList, Localization);
             var results = new List<(SeriesBase Series, ChartPoint[] Points)>();
             DataBindingError = null;
             foreach (var series in mapped)
@@ -117,7 +117,7 @@ public sealed partial class ChartModel
                     catch (Exception e) when (e is ArgumentException or InvalidCastException or FormatException
                         or OverflowException or KeyNotFoundException or System.Reflection.TargetInvocationException)
                     {
-                        DataBindingError = $"Dòng {i + 1} · {series.Name} · {e.GetBaseException().Message}";
+                        DataBindingError = Localization.Format(ChartTextKey.BindingError, i + 1, series.Name, e.GetBaseException().Message);
                         break;
                     }
                 }

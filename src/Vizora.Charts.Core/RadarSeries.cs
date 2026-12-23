@@ -15,7 +15,7 @@ public class RadarSeries : SeriesBase
     private RadarGridShape gridShape;
     private MarkerType markerType;
 
-    [System.ComponentModel.Description("Chuỗi Radar đầu tiên quyết định hình dạng lưới chung.")]
+    [System.ComponentModel.Description("The first radar series determines the shared grid shape.")]
     public RadarGridShape GridShape
     {
         get => gridShape;

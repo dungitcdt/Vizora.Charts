@@ -53,7 +53,7 @@ public class BubbleSeries : ScatterSeries
         {
             // A shared denominator keeps the area scale consistent across series.
             var r = Radius * Math.Sqrt(p.Size / context.MaximumSize);
-            var size = SizeFormatter?.Invoke(p.Size) ?? "Size = " + p.Size.ToString(context.NumberFormat);
+            var size = SizeFormatter?.Invoke(p.Size) ?? context.Localization[ChartTextKey.Size] + " = " + p.Size.ToString(context.NumberFormat);
             var text = $"{context.FormatLabel(p)}  ·  {context.SeriesName}   {context.FormatValue(p.Y!.Value)}  ·  {size}";
             DrawPoint(context, p, r, text);
         }

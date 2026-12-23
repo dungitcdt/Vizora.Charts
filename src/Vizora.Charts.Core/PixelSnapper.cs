@@ -14,8 +14,8 @@ public sealed partial class ChartModel
 {
     private PixelSnappingMode pixelSnapping = PixelSnappingMode.Auto;
 
-    [Category("Hiển thị"), DefaultValue(PixelSnappingMode.Auto)]
-    [Description("Căn cạnh và nét thẳng theo pixel vật lý. Auto giữ mượt các cạnh đang chuyển động.")]
+    [Category("Display"), DefaultValue(PixelSnappingMode.Auto)]
+    [Description("Align edges and straight lines to physical pixels. Auto keeps moving edges smooth.")]
     public PixelSnappingMode PixelSnapping
     {
         get => pixelSnapping;

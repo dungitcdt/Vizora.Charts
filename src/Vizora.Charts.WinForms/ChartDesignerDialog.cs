@@ -32,9 +32,9 @@ internal sealed class ChartDesignerDialog : Form
         MaxLength = 0, Dock = DockStyle.Fill, Visible = false, AcceptsReturn = true,
         Font = new Font("Consolas", 10), BackColor = Color.FromArgb(247, 249, 253)
     };
-    private readonly CheckBox data = new() { Text = "Kèm dữ liệu", AutoSize = true, Anchor = AnchorStyles.Left };
+    private readonly CheckBox data = new() { AutoSize = true, Anchor = AnchorStyles.Left };
     private readonly Button toggle = Command("XML...");
-    private readonly Button copy = Command("Sao chép");
+    private readonly Button copy;
     private ChartDesign.Page[] pages = Array.Empty<ChartDesign.Page>();
     private int active;
     private static Color Ink => Rgb(0x172d47);
@@ -46,8 +46,10 @@ internal sealed class ChartDesignerDialog : Form
 
     internal ChartDesignerDialog(ChartControl chart)
     {
-        Design = new ChartDesign(chart.Model ?? throw new InvalidOperationException("Chưa có ChartModel."));
-        Text = "Thiết kế biểu đồ";
+        Design = new ChartDesign(chart.Model ?? throw new InvalidOperationException("No ChartModel assigned."));
+        Text = Design.Text("Thiết kế biểu đồ");
+        copy = Command(Design.Text("Sao chép"));
+        data.Text = Design.Text("Kèm dữ liệu");
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;
         AutoScaleDimensions = new SizeF(96, 96);
@@ -66,12 +68,12 @@ internal sealed class ChartDesignerDialog : Form
         body.Dock = DockStyle.Fill;
         content.Controls.Add(body);
         content.Controls.Add(xml);
-        var apply = Command("Áp dụng");
+        var apply = Command(Design.Text("Áp dụng"));
         apply.BackColor = Accent;
         apply.FlatAppearance.BorderColor = Accent;
         apply.FlatAppearance.MouseOverBackColor = Rgb(0x1846ac);
         apply.ForeColor = Color.White;
-        var cancel = Command("Hủy");
+        var cancel = Command(Design.Text("Hủy"));
         cancel.DialogResult = DialogResult.Cancel;
         CancelButton = cancel;
         AcceptButton = apply;
@@ -160,7 +162,7 @@ internal sealed class ChartDesignerDialog : Form
         error.Dock = DockStyle.Bottom;
         error.Height = Px(46);
         error.ForeColor = Rgb(0xb62a38);
-        error.Text = "Kiểm tra ô màu đỏ trước khi chuyển mục.";
+        error.Text = Design.Text("Kiểm tra ô màu đỏ trước khi chuyển mục.");
         error.Visible = false;
         settings.Dock = DockStyle.Fill;
         properties.Controls.Add(settings);
@@ -174,7 +176,7 @@ internal sealed class ChartDesignerDialog : Form
         var status = new Panel { Dock = DockStyle.Top, Height = Px(57) };
         var caption = new Label
         {
-            Dock = DockStyle.Fill, Text = "Xem trước", Font = new Font("Segoe UI", Px(15), FontStyle.Bold, GraphicsUnit.Pixel),
+            Dock = DockStyle.Fill, Text = Design.Text("Xem trước"), Font = new Font("Segoe UI", Px(15), FontStyle.Bold, GraphicsUnit.Pixel),
             TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(Px(15), 0, 0, 0)
         };
         caption.Paint += (_, args) =>
@@ -231,14 +233,14 @@ internal sealed class ChartDesignerDialog : Form
         pages = Design.Sections().ToArray();
         active = Math.Min(active, pages.Length - 1);
         var table = Stack(navigation, 9, 9);
-        table.Controls.Add(Caption("Thiết lập", 2));
+        table.Controls.Add(Caption(Design.Text("Thiết lập"), 2));
         var series = false;
         foreach (var page in pages)
         {
             if (!series && page.Index >= 0)
             {
                 series = true;
-                table.Controls.Add(Caption("Chuỗi dữ liệu", 22));
+                table.Controls.Add(Caption(Design.Text("Chuỗi dữ liệu"), 22));
             }
 
             var item = Command("");
@@ -274,7 +276,7 @@ internal sealed class ChartDesignerDialog : Form
             using var icons = new Font("Segoe MDL2 Assets", Px(16), FontStyle.Regular, GraphicsUnit.Pixel);
             TextRenderer.DrawText(g, page.Icon, icons, new Rectangle(Px(6), 0, Px(26), button.Height),
                 button.ForeColor, flags);
-            TextRenderer.DrawText(g, page.Name, Font, bounds, button.ForeColor, flags);
+            TextRenderer.DrawText(g, Design.Text(page.Name), Font, bounds, button.ForeColor, flags);
             return;
         }
 
@@ -285,7 +287,7 @@ internal sealed class ChartDesignerDialog : Form
         TextRenderer.DrawText(g, Design.SeriesName(page.Index), Font, bounds, button.ForeColor, flags);
         bounds.Y = bounds.Height - Px(3);
         using var small = new Font("Segoe UI", Px(11), FontStyle.Regular, GraphicsUnit.Pixel);
-        TextRenderer.DrawText(g, page.Name, small, bounds, Muted, flags);
+        TextRenderer.DrawText(g, Design.Text(page.Name), small, bounds, Muted, flags);
     }
 
     private void RefreshNavigation()
@@ -294,7 +296,7 @@ internal sealed class ChartDesignerDialog : Form
         foreach (var item in navigation.Controls[0].Controls.OfType<Button>())
         {
             var page = (ChartDesign.Page)item.Tag;
-            item.AccessibleName = page.Index < 0 ? page.Name : Design.SeriesName(page.Index);
+            item.AccessibleName = page.Index < 0 ? Design.Text(page.Name) : Design.SeriesName(page.Index);
             item.BackColor = page == pages[active] ? Rgb(0xe2ecff) : navigation.BackColor;
             item.ForeColor = page == pages[active] ? Accent : Ink;
             item.Invalidate();
@@ -305,11 +307,11 @@ internal sealed class ChartDesignerDialog : Form
     {
         RefreshNavigation();
         var page = pages[active];
-        heading.Text = page.Index < 0 ? page.Name : $"Chuỗi {page.Index + 1} · {page.Name}";
+        heading.Text = Design.Heading(page);
         var table = Stack(settings, 0, 16);
         foreach (var action in Design.GuideActions(page))
         {
-            var button = Command(action.Text);
+            var button = Command(Design.Text(action.Text));
             button.Dock = DockStyle.Top;
             button.Click += (_, _) =>
             {
@@ -325,7 +327,7 @@ internal sealed class ChartDesignerDialog : Form
         {
             if (page.Group(field.Key) is string group)
             {
-                table.Controls.Add(Caption(group, table.Controls.Count == 0 ? 4 : 16));
+                table.Controls.Add(Caption(Design.Text(group), table.Controls.Count == 0 ? 4 : 16));
             }
 
             if (field.Key == "Theme" && field.Choices!.Length == 2)
@@ -336,14 +338,14 @@ internal sealed class ChartDesignerDialog : Form
 
             var editor = CreateEditor(field);
             editor.Name = field.Key;
-            editor.AccessibleName = field.Label;
+            editor.AccessibleName = Design.Text(field.Label);
             editor.Dock = DockStyle.Top;
             editor.Margin = new Padding(2, 0, 2, Px(8));
             if (editor is not CheckBox)
             {
                 table.Controls.Add(new Label
                 {
-                    Text = field.Label, AutoSize = true, Margin = new Padding(1, Px(3), 0, Px(5))
+                    Text = Design.Text(field.Label), AutoSize = true, Margin = new Padding(1, Px(3), 0, Px(5))
                 });
             }
 
@@ -389,10 +391,10 @@ internal sealed class ChartDesignerDialog : Form
 
         if (active == 0 && Design.Preview.Series.Count > 0)
         {
-            table.Controls.Add(Caption("Bảng màu chuỗi"));
+            table.Controls.Add(Caption(Design.Text("Bảng màu chuỗi")));
             foreach (var palette in ChartPalette.All)
             {
-                var pick = Command(palette.Name);
+                var pick = Command(Design.Preview.Localization[palette.NameKey]);
                 pick.Dock = DockStyle.Top;
                 pick.TextAlign = ContentAlignment.MiddleLeft;
                 pick.AutoSize = false;
@@ -426,7 +428,7 @@ internal sealed class ChartDesignerDialog : Form
         {
             themes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             var dark = choice == "Tối";
-            var button = Command(choice);
+            var button = Command(Design.Text(choice));
             button.AutoSize = false;
             button.Height = Px(53);
             button.Dock = DockStyle.Top;
@@ -456,13 +458,13 @@ internal sealed class ChartDesignerDialog : Form
         {
             if (choices.SequenceEqual(new[] { "true", "false" }))
             {
-                var check = new CheckBox { Text = field.Label, Checked = field.Value == "true", AutoSize = true };
+                var check = new CheckBox { Text = Design.Text(field.Label), Checked = field.Value == "true", AutoSize = true };
                 check.CheckedChanged += (_, _) => Design.Edit(field, check.Checked ? "true" : "false");
                 return check;
             }
 
             var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-            combo.Items.AddRange(field.Captions!);
+            combo.Items.AddRange(field.Captions!.Select(Design.Text).ToArray());
             combo.SelectedIndex = Array.IndexOf(choices, field.Value);
             combo.SelectedIndexChanged += (_, _) =>
             {
@@ -520,7 +522,7 @@ internal sealed class ChartDesignerDialog : Form
             xml.Visible = !xml.Visible;
             copy.Visible = xml.Visible;
             body.Visible = data.Visible = !xml.Visible;
-            toggle.Text = xml.Visible ? "Xem trước" : "XML...";
+            toggle.Text = xml.Visible ? Design.Text("Xem trước") : "XML...";
             if (xml.Visible)
             {
                 xml.Focus();

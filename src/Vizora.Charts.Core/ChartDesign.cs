@@ -68,12 +68,19 @@ internal sealed class ChartDesign
         };
     }
 
-    internal string Summary => $"{Preview.Series.Count} chuỗi   ·   {Preview.Series.Sum(s => (long)s.Items.Count):N0} điểm";
+    internal string Text(string caption) => source.Localization.DesignerText(caption);
+
+    internal string Heading(Page page) => page.Index < 0
+        ? Text(page.Name)
+        : source.Localization.Format(ChartTextKey.DesignerHeading, page.Index + 1, Text(page.Name));
+
+    internal string Summary => source.Localization.Format(ChartTextKey.DesignerSummary,
+        Preview.Series.Count, Preview.Series.Sum(s => (long)s.Items.Count));
 
     internal string SeriesName(int index)
     {
         var name = Preview.Series[index].Name;
-        return string.IsNullOrWhiteSpace(name) ? $"Chuỗi {index + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? source.Localization.Format(ChartTextKey.DesignerSeries, index + 1) : name;
     }
 
     internal string SeriesType(int index)
@@ -156,7 +163,7 @@ internal sealed class ChartDesign
             {
                 var labels = fields.Where(f => f.Key is "LabelPosition" or "ShowLabels" or
                     "ShowLeaderLines" or "ShowValues" or "ShowPercentages" or "ShowGroupLabels").ToList();
-                var name = Preview.Series.Count == 1 ? "Nhãn dữ liệu" : $"Nhãn chuỗi {i + 1}";
+                var name = Preview.Series.Count == 1 ? "Nhãn dữ liệu" : source.Localization.Format(ChartTextKey.DesignerLabels, i + 1);
                 yield return new Page(name, "\uE8EC", labels);
                 fields.RemoveAll(f => labels.Contains(f) || (series is not HeatMapSeries && f.Key == "Color"));
                 if (series is HeatMapSeries)
@@ -179,14 +186,14 @@ internal sealed class ChartDesign
             }
             for (int i = 0; i < Preview.ConstantLines.Count; i++)
             {
-                yield return new Page($"Đường mốc {i + 1}", "\uE738", DesignField.Guide(Preview.ConstantLines[i]))
+                yield return new Page(source.Localization.Format(ChartTextKey.DesignerLine, i + 1), "\uE738", DesignField.Guide(Preview.ConstantLines[i]))
                 {
                     Guide = Preview.ConstantLines[i]
                 };
             }
             for (int i = 0; i < Preview.StripLines.Count; i++)
             {
-                yield return new Page($"Dải giá trị {i + 1}", "\uE91B", DesignField.Guide(Preview.StripLines[i]))
+                yield return new Page(source.Localization.Format(ChartTextKey.DesignerBand, i + 1), "\uE91B", DesignField.Guide(Preview.StripLines[i]))
                 {
                     Guide = Preview.StripLines[i]
                 };
@@ -215,7 +222,7 @@ internal sealed class ChartDesign
         {
             yield return ("+ Đường mốc", () =>
             {
-                var line = new ConstantLine { Text = "Trung bình {value}", Statistic = LineStatistic.Average };
+                var line = new ConstantLine { Text = Text("Trung bình {value}"), Statistic = LineStatistic.Average };
                 Preview.ConstantLines.Add(line);
                 return Sections().TakeWhile(p => p.Guide != line).Count();
             });
@@ -250,7 +257,7 @@ internal sealed class ChartDesign
     {
         if (invalid.Count != 0)
         {
-            throw new FormatException($"Kiểm tra lại {invalid.First().Label}. Dùng dấu chấm cho số thập phân.");
+            throw new FormatException(source.Localization.Format(ChartTextKey.DesignerCheck, Text(invalid.First().Label)));
         }
 
         return ChartXml.Serialize(Preview, IncludeData);
@@ -273,7 +280,7 @@ internal sealed class ChartDesign
         {
             if (series is HeatMapSeries heat && heat.Minimum >= heat.Maximum)
             {
-                throw new FormatException("Cận dưới của Heatmap phải nhỏ hơn cận trên.");
+                throw new FormatException(Text("Cận dưới của Heatmap phải nhỏ hơn cận trên."));
             }
 
             double? limit = series switch
@@ -285,7 +292,7 @@ internal sealed class ChartDesign
 
             if (limit.HasValue && series.Items.Any(p => p.Y > limit))
             {
-                throw new FormatException("Giới hạn phải lớn hơn hoặc bằng giá trị lớn nhất trong dữ liệu.");
+                throw new FormatException(Text("Giới hạn phải lớn hơn hoặc bằng giá trị lớn nhất trong dữ liệu."));
             }
         }
 

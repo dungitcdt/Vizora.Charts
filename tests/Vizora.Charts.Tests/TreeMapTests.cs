@@ -67,7 +67,7 @@ internal static partial class Program
         tree.Items = new[] { new ChartPoint("A", 0), new ChartPoint("B", null) };
         Check(Draw().Shapes.Count == 0, "Empty treemap");
         model.Series.Add(new LineSeries());
-        Check(Draw().Labels.Any(t => t.Contains("độc lập")), "Reject mixed treemap");
+        Check(Draw().Labels.Any(t => t.Contains("single series")), "Reject mixed treemap");
     }
 
     private static void TestTreeMapNavigation()

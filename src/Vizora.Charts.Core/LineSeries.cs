@@ -42,49 +42,49 @@ public class LineSeries : SeriesBase
     private DashStyle dashStyle;
     private MarkerType markerType;
 
-    [Category("Đường"), Description("Kiểu nối giữa các điểm dữ liệu.")]
+    [Category("Line"), Description("How to connect data points.")]
     public LineType LineType
     {
         get => lineType;
         set => Set(ref lineType, value);
     }
 
-    [Category("Đường"), Description("Độ căng của Spline từ 0 đến 1. Giá trị cao làm phẳng tiếp tuyến tại điểm dữ liệu.")]
+    [Category("Line"), Description("Spline tension from 0 to 1. Higher values flatten tangents at data points.")]
     public double Tension
     {
         get => tension;
         set => Set(ref tension, value >= 0 && value <= 1 ? value : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    [Category("Đường")]
+    [Category("Line")]
     public DashStyle DashStyle
     {
         get => dashStyle;
         set => Set(ref dashStyle, value);
     }
 
-    [Category("Điểm")]
+    [Category("Markers")]
     public MarkerType MarkerType
     {
         get => markerType;
         set => Set(ref markerType, value);
     }
 
-    [Category("Điểm"), Description("Kích thước điểm tính bằng pixel độc lập với DPI.")]
+    [Category("Markers"), Description("Marker size in device-independent pixels.")]
     public double MarkerSize
     {
         get => markerSize;
         set => Set(ref markerSize, value > 0 && value <= 256 ? value : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    [Category("Điểm")]
+    [Category("Markers")]
     public bool ShowMarkers
     {
         get => markers;
         set => Set(ref markers, value);
     }
 
-    [Category("Đường")]
+    [Category("Line")]
     public double StrokeWidth
     {
         get => stroke;

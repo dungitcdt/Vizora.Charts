@@ -104,14 +104,14 @@ internal static partial class Program
                 pages[2].PerformClick();
                 Check(Descendants(dialog).Any(c => c.Name == "Color"), "WinForms series page");
                 pages[0].PerformClick();
-                Descendants(dialog).OfType<Forms.Button>().Single(b => b.Text == "+ Đường mốc").PerformClick();
+                Descendants(dialog).OfType<Forms.Button>().Single(b => b.Text == "+ Reference line").PerformClick();
                 Check(dialog.Design.Preview.ConstantLines.Count == 1, "WinForms add line");
-                Descendants(dialog).OfType<Forms.Button>().Single(b => b.Text == "Xóa mốc này").PerformClick();
+                Descendants(dialog).OfType<Forms.Button>().Single(b => b.Text == "Remove guide").PerformClick();
                 Check(dialog.Design.Preview.ConstantLines.Count == 0, "WinForms remove line");
                 var controls = Descendants(dialog).ToList();
                 controls.OfType<Forms.Button>().Single(b => b.Text == "Aurora").PerformClick();
                 Check(dialog.Design.Preview.Series[0].Color == ChartPalette.Aurora.Colors[0], "WinForms Aurora palette");
-                controls.OfType<Forms.Button>().Single(b => b.Text == "Đại dương").PerformClick();
+                controls.OfType<Forms.Button>().Single(b => b.Text == "Ocean").PerformClick();
                 Check(dialog.Design.Preview.Series[0].Color == 0x075985, "WinForms palette");
                 controls.OfType<Forms.TextBox>().Single(t => t.Name == "Title").Text = "Design";
                 var toggle = controls.OfType<Forms.Button>().Single(b => b.Text == "XML...");
@@ -153,10 +153,10 @@ internal static partial class Program
                 pages[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(dialog.Fields.Children.OfType<Control>().Any(c => c.Name == "Color"), "WPF series page");
                 pages[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                dialog.Fields.Children.OfType<Button>().Single(b => Equals(b.Content, "+ Dải giá trị"))
+                dialog.Fields.Children.OfType<Button>().Single(b => Equals(b.Content, "+ Range band"))
                     .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(dialog.Design.Preview.StripLines.Count == 1, "WPF add strip");
-                dialog.Fields.Children.OfType<Button>().Single(b => Equals(b.Content, "Xóa mốc này"))
+                dialog.Fields.Children.OfType<Button>().Single(b => Equals(b.Content, "Remove guide"))
                     .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(dialog.Design.Preview.StripLines.Count == 0, "WPF remove strip");
                 var neon = dialog.Fields.Children.OfType<Button>().Single(b =>
@@ -164,7 +164,7 @@ internal static partial class Program
                 neon.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(dialog.Design.Preview.Series[0].Color == ChartPalette.Neon.Colors[0], "WPF Neon palette");
                 dialog.Fields.Children.OfType<Button>().Single(b =>
-                    System.Windows.Automation.AutomationProperties.GetName(b) == "Cổ điển")
+                    System.Windows.Automation.AutomationProperties.GetName(b) == "Classic")
                     .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(dialog.Design.Preview.Series[0].Color == 0x3464da, "WPF palette");
                 dialog.Fields.Children.OfType<TextBox>().Single(t => t.Name == "Title").Text = "Design";

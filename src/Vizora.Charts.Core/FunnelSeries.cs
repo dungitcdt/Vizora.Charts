@@ -21,7 +21,7 @@ public class FunnelSeries : SeriesBase
         set => Set(ref shape, value);
     }
 
-    [System.ComponentModel.Description("Tỷ lệ chiều rộng cổ phễu từ 0 đến 1. Đặt cả hai tỷ lệ bằng 0 để dùng độ rộng theo dữ liệu.")]
+    [System.ComponentModel.Description("Funnel neck width ratio from 0 to 1. Set both ratios to zero to derive widths from the data.")]
     public double NeckWidth
     {
         get => neckWidth;
@@ -29,7 +29,7 @@ public class FunnelSeries : SeriesBase
             ? value : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    [System.ComponentModel.Description("Tỷ lệ chiều cao cổ phễu từ 0 đến dưới 1.")]
+    [System.ComponentModel.Description("Funnel neck height ratio from 0 up to but excluding 1.")]
     public double NeckHeight
     {
         get => neckHeight;

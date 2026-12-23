@@ -43,7 +43,7 @@ public class CandlestickSeries : SeriesBase
             ? value : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    internal string? Validate()
+    internal ChartTextKey? Validate()
     {
         var seen = new HashSet<(string?, double)>();
 
@@ -56,12 +56,12 @@ public class CandlestickSeries : SeriesBase
 
             if (point.Open == null)
             {
-                return "Nến cần đủ giá mở, cao nhất, thấp nhất và đóng";
+                return ChartTextKey.CandlePrices;
             }
 
             if (!seen.Add((point.Category, point.X)))
             {
-                return "Mỗi thời điểm chỉ có một nến trong một chuỗi";
+                return ChartTextKey.CandleTime;
             }
         }
 
@@ -112,9 +112,9 @@ public class CandlestickSeries : SeriesBase
                 var amount = format(value);
                 return amount.Length == 0 ? "" : key + " " + amount;
             }
-            var prices = ChartModel.JoinValues(Price("O", open), "   ", Price("H", high));
-            prices = ChartModel.JoinValues(prices, "   ", Price("L", low));
-            prices = ChartModel.JoinValues(prices, "   ", Price("C", close));
+            var prices = ChartModel.JoinValues(Price(context.Localization[ChartTextKey.CandleOpen], open), "   ", Price(context.Localization[ChartTextKey.CandleHigh], high));
+            prices = ChartModel.JoinValues(prices, "   ", Price(context.Localization[ChartTextKey.CandleLow], low));
+            prices = ChartModel.JoinValues(prices, "   ", Price(context.Localization[ChartTextKey.CandleClose], close));
             var text = ChartModel.JoinValues($"{context.FormatLabel(point)}  ·  {context.SeriesName}", "  ", prices);
             context.RegisterPoint(point, hit, text);
         }

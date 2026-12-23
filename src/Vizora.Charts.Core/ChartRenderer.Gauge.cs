@@ -22,7 +22,7 @@ public sealed partial class ChartRenderer
 
             if (value < 0 || value > series.Maximum)
             {
-                empty($"Giá trị Gauge phải nằm trong khoảng 0 đến {model.FormatSeriesValue(series.Maximum, series)}");
+                empty(model.Localization.Format(ChartTextKey.GaugeRange, model.FormatSeriesValue(series.Maximum, series)));
                 return;
             }
 
@@ -41,7 +41,7 @@ public sealed partial class ChartRenderer
 
         if (entries.Count == 0)
         {
-            empty("Chưa có dữ liệu");
+            empty(model.Localization[ChartTextKey.NoData]);
             return;
         }
 
@@ -63,7 +63,7 @@ public sealed partial class ChartRenderer
 
         if (pitch < 2)
         {
-            empty("Không đủ chỗ hiển thị các vòng Gauge");
+            empty(model.Localization[ChartTextKey.GaugeSpace]);
             return;
         }
 

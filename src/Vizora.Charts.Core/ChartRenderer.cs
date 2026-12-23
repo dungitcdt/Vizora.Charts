@@ -47,21 +47,26 @@ public sealed partial class ChartRenderer
     }
 
     private int Color(SeriesBase s, int i) => s.Color ?? theme.Palette[i % theme.Palette.Count];
-    private static string Name(SeriesBase s, int i) => string.IsNullOrWhiteSpace(s.Name) ? $"Series {i + 1}" : s.Name;
+    private string Name(SeriesBase s, int i) => string.IsNullOrWhiteSpace(s.Name)
+        ? cachedModel!.Localization.Format(ChartTextKey.Series, i + 1)
+        : s.Name;
 
     private BarGeometry Header(IChartCanvas canvas, ChartModel model, double width, double height,
         LegendItem[]? customEntries = null)
     {
         double top = 12;
+        double titleX = 16;
         if (model.DrillDepth > 0)
         {
-            upButton = new BarGeometry(12, top, 74, 27, 4);
-            canvas.Fill(12, top, 74, 27, 4, theme.Highlight);
-            canvas.Text("‹ Trở lại", 18, top + 4, 12, Ink, true);
+            var back = model.Localization[ChartTextKey.Back];
+            var buttonWidth = Math.Min(canvas.Measure(back, 12, true) + 16, Math.Max(0, width - 24));
+            upButton = new BarGeometry(12, top, buttonWidth, 27, 4);
+            canvas.Fill(12, top, buttonWidth, 27, 4, theme.Highlight);
+            canvas.Text(Fit(canvas, back, buttonWidth - 12, 12, true), 18, top + 4, 12, Ink, true);
+            titleX = 22 + buttonWidth;
         }
         if (!string.IsNullOrEmpty(model.DisplayTitle) || model.DrillDepth > 0)
         {
-            var titleX = model.DrillDepth > 0 ? 96 : 16;
             canvas.Text(Fit(canvas, model.DisplayTitle, width - titleX - 16, 19, true), titleX, top, 19, Ink, true);
             top += 36;
         }
@@ -74,16 +79,16 @@ public sealed partial class ChartRenderer
             var suffix = s.Axis switch
             {
                 ValueAxis.Primary => "",
-                ValueAxis.Secondary => " (phải)",
+                ValueAxis.Secondary => model.Localization[ChartTextKey.SecondaryAxis],
                 _ => $" (Y{(int)s.Axis + 1})"
             };
             var label = Name(s, i) + suffix;
 
             if (s is WaterfallSeries waterfall)
             {
-                entries.Add(new LegendItem("Tăng", waterfall.IncreaseColor, i));
-                entries.Add(new LegendItem("Giảm", waterfall.DecreaseColor, i));
-                entries.Add(new LegendItem("Tổng", Color(s, i), i));
+                entries.Add(new LegendItem(model.Localization[ChartTextKey.Increase], waterfall.IncreaseColor, i));
+                entries.Add(new LegendItem(model.Localization[ChartTextKey.Decrease], waterfall.DecreaseColor, i));
+                entries.Add(new LegendItem(model.Localization[ChartTextKey.Total], Color(s, i), i));
             }
             else if (s is CandlestickSeries candles)
             {
@@ -159,7 +164,7 @@ public sealed partial class ChartRenderer
         if (series.Count == 0 && model.CurrentSeries.Count > 0)
         {
             Header(canvas, model, width, height);
-            Message("Chưa có chuỗi hiển thị");
+            Message(model.Localization[ChartTextKey.NoSeries]);
             return;
         }
         foreach (var item in series)
@@ -170,7 +175,7 @@ public sealed partial class ChartRenderer
             }
             if (item.Items.Any(p => p.IsRange))
             {
-                Message("Dữ liệu khoảng cần Area, Column hoặc Bar không xếp chồng");
+                Message(model.Localization[ChartTextKey.RangeSeries]);
                 return;
             }
         }
@@ -214,7 +219,7 @@ public sealed partial class ChartRenderer
             if (series.Count != 1 || series[0].Axis != ValueAxis.Primary)
             {
                 ClearSelection();
-                Message("Pie và Doughnut chỉ dùng một chuỗi, không ghép với trục Cartesian");
+                Message(model.Localization[ChartTextKey.PieSeries]);
                 return;
             }
 
@@ -231,13 +236,13 @@ public sealed partial class ChartRenderer
             {
                 Header(canvas, model, width, height);
             }
-            Message("Chưa có dữ liệu");
+            Message(model.Localization[ChartTextKey.NoData]);
             return;
         }
 
         if (all.Any(p => p.Kind != all[0].Kind))
         {
-            Message("Cần cùng kiểu trục X");
+            Message(model.Localization[ChartTextKey.MixedX]);
             return;
         }
 
@@ -247,13 +252,13 @@ public sealed partial class ChartRenderer
         var secondary = series.Any(s => s.Axis != ValueAxis.Primary);
         if (series.Any(s => s.IsHorizontal != horizontal))
         {
-            Message("Không thể ghép thanh ngang với biểu đồ đứng");
+            Message(model.Localization[ChartTextKey.MixedOrientation]);
             return;
         }
 
         if (horizontal && secondary)
         {
-            Message("Thanh ngang chỉ dùng trục chính");
+            Message(model.Localization[ChartTextKey.BarAxis]);
             return;
         }
 
@@ -261,20 +266,20 @@ public sealed partial class ChartRenderer
             s is ColumnSeries { Stacking: StackMode.Percent } or AreaSeries { Stacking: StackMode.Percent })
             .Distinct().Count() > 1))
         {
-            Message("Cần tách trục cho tỷ lệ 100% và giá trị thường");
+            Message(model.Localization[ChartTextKey.MixedPercent]);
             return;
         }
 
         foreach (var candles in series.OfType<CandlestickSeries>())
         {
-            if (candles.Validate() is string error)
+            if (candles.Validate() is ChartTextKey error)
             {
-                Message(error);
+                Message(model.Localization[error]);
                 return;
             }
         }
 
-        var bars = new BarLayout(series);
+        var bars = new BarLayout(series, model.Localization);
         if (bars.Error != null)
         {
             Message(bars.Error);
@@ -322,7 +327,7 @@ public sealed partial class ChartRenderer
             var scale = ValueScale.Create(model, bars, key, target);
             if (scale == null)
             {
-                Message(model.GetAxis(key).Logarithmic ? "Trục logarit cần giá trị dương" : "Ngoài phạm vi hiển thị");
+                Message(model.GetAxis(key).Logarithmic ? model.Localization[ChartTextKey.LogPositive] : model.Localization[ChartTextKey.OutOfRange]);
                 return;
             }
             scales.Add(key, scale);
@@ -479,6 +484,7 @@ public sealed partial class ChartRenderer
                     slotWidth, offset, Name(s, originalIndex), domain.Format, v => model.FormatSeriesValue(v, s),
                     read => hits.Add(new Hit(s, null, default, read)), bars.Segments[i], maximumSize, plot, theme,
                     (p, bounds, read) => hits.Add(new Hit(s, p, bounds, read)));
+                context.Localization = model.Localization;
                 context.NumberFormat = model.NumberFormat;
                 if (s is AreaSeries { Stacking: not StackMode.None } current)
                 {

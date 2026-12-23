@@ -95,6 +95,27 @@ In **Tính năng → Tương tác**, choose **Biểu đồ liên kết** and sel
 
 Right-click the main chart to export its current model at 1200 × 720 DIP by default. Both formats outline text to preserve glyph shapes. Text is not searchable. Zoom, hover and adjacent controls are excluded. Run the test executable with `--vector-preview` to generate all 64 pairs under `artifacts/vector`.
 
+## Chart language and custom text
+
+WinForms and WPF use English by default. Set the UI language on each model before opening its designer. Vietnamese language tags such as `vi` and `vi-VN` select Vietnamese. Other tags fall back to English.
+
+```csharp
+var text = model.Localization;
+text.Language = "vi-VN";
+text[ChartTextKey.Back] = "‹ Về báo cáo";
+text[ChartTextKey.TreeMapBack] = "‹ Nhóm cha";
+text[ChartTextKey.NoData] = "Chưa có giao dịch";
+text[ChartTextKey.DesignerApply] = "Lưu";
+text.Reset(ChartTextKey.Back);
+
+text.SetCustomText("Report.Export", "Xuất báo cáo");
+var caption = text.GetCustomText("Report.Export");
+```
+
+`Back` overrides both navigation buttons unless you set `TreeMapBack` separately. Overrides survive language changes until you call `Reset(key)`. Choose a built-in key from [ChartTextKey](src/Vizora.Charts.Core/ChartTextKey.cs). Application-defined keys are independent. `GetCustomText` returns the key when no value is set. Pass `null` to `SetCustomText` to remove a value.
+
+These settings belong to the host application. Applying XML preserves them, while deserializing a new model starts in English. User titles, series names, data, number formats and dates remain independent. Pass `model.Localization` to the histogram or Pareto overload when generating localized series names.
+
 ## Runtime chart designer
 
 Right-click the chart in either demo and choose **Thiết kế...**. Edit the title, theme, legend and series in the live preview. **XML...** opens the editable XML. Use **Sao chép** to copy it or paste a saved design and choose **Xem trước**. **Áp dụng** applies the XML to the chart. **Hủy** discards the draft.

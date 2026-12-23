@@ -51,11 +51,11 @@ internal static partial class Program
         Check(series.NodeWidth == 21 && !series.ShowValues && series.Colors[0] == 0x075985 &&
             series.Items.Count == 5, "Sankey designer and XML settings retain data");
         series.Items = new[] { new ChartPoint("A", "B", 1), new ChartPoint("B", "A", 2) };
-        Check(Draw().Labels.Any(t => t.Contains("vòng lặp")) && renderer.HitTest(x, y) == null,
+        Check(Draw().Labels.Any(t => t.Contains("cycles")) && renderer.HitTest(x, y) == null,
             "Sankey rejects cycles without stale hits");
         series.Items = Array.Empty<ChartPoint>();
         Check(Draw().Polygons.Count == 0, "Empty Sankey");
         model.Series.Add(new LineSeries());
-        Check(Draw().Labels.Any(t => t.Contains("độc lập")), "Sankey rejects mixed series");
+        Check(Draw().Labels.Any(t => t.Contains("single series")), "Sankey rejects mixed series");
     }
 }

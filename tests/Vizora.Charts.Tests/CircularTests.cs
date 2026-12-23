@@ -70,10 +70,10 @@ internal static partial class Program
         Check(renderer.HitTest(first.X + 70, first.Y) == "Label A  ·  1 đ  (25 pct)", "custom slice formats");
         pie.Items = new[] { new ChartPoint("A", -1), new ChartPoint("B", 10) };
         probe = Draw();
-        Check(probe.Sectors.Count == 0 && probe.Labels.Any(s => s.Contains("Chi phí") && s.Contains("âm")) &&
+        Check(probe.Sectors.Count == 0 && probe.Labels.Any(s => s.Contains("Chi phí") && s.Contains("Negative")) &&
             renderer.HitTest(first.X + 70, first.Y) == null, "negative values report series name and clear regions");
         pie.Items = new[] { new ChartPoint("A", 0), new ChartPoint("B", double.NaN) };
-        Check(Draw().Labels.Contains("Chưa có dữ liệu"), "zero and missing pie values");
+        Check(Draw().Labels.Contains("No data"), "zero and missing pie values");
         model.Series.Add(new LineSeries());
         Check(Draw().Labels.Any(s => s.Contains("Cartesian")), "mixed circular and Cartesian validation");
         model.Series.Clear();

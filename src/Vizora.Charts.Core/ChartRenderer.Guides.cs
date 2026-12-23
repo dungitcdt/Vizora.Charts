@@ -147,7 +147,7 @@ public sealed partial class ChartRenderer
         {
             TableNext = new BarGeometry(bounds.X, y, firstWidth, rowHeight);
         }
-        canvas.Text(pages > 1 ? $"{tablePage + 1}/{pages}  ›" : "Series", bounds.X + 6, y + 3, size, Ink, true);
+        canvas.Text(pages > 1 ? $"{tablePage + 1}/{pages}  ›" : model.Localization[ChartTextKey.SeriesHeader], bounds.X + 6, y + 3, size, Ink, true);
         for (int i = 0; i < count; i++)
         {
             canvas.Text(Fit(canvas, domain.Format(columns[i]), cell - 8, size, true), x + i * cell, y + 3, size, Ink, true);

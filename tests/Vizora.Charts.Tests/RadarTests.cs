@@ -61,9 +61,9 @@ internal static partial class Program
         a.Items = new[] { new ChartPoint("X", 1), new ChartPoint("Y", 2) };
         Check(Draw().Labels.Single().Contains("3"), "radar needs three axes");
         a.Items = new[] { new ChartPoint("X", 1), new ChartPoint("Y", 2), new ChartPoint("Z", -1) };
-        Check(Draw().Labels.Single().Contains("âm"), "radar rejects negative scores");
+        Check(Draw().Labels.Single().Contains("negative"), "radar rejects negative scores");
         a.Items = new[] { new ChartPoint("X", 1), new ChartPoint("Y", 2), new ChartPoint("Z", 101) };
-        Check(Draw().Labels.Single().Contains("giới hạn"), "radar validates fixed maximum");
+        Check(Draw().Labels.Single().Contains("limit"), "radar validates fixed maximum");
         model.RadarMaximum = null;
         a.FillOpacity = 40;
         Check(Draw().Polygons.Count == 1, "radar automatically scales");

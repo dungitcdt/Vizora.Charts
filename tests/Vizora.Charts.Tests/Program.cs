@@ -361,6 +361,7 @@ internal static partial class Program
             TestChartXml();
             TestPalettes();
             TestNumericScale();
+            TestLocalization();
             TestDisplayFormats();
             TestXAxisLabelLength();
             TestSeriesLabelStyle();

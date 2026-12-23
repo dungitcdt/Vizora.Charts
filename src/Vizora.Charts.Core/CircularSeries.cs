@@ -190,7 +190,7 @@ public abstract class CircularSeries : SeriesBase
             : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
-    [System.ComponentModel.Description("Khoảng tách các lát theo hướng từ tâm ra ngoài.")]
+    [System.ComponentModel.Description("Radial distance to offset slices from the center.")]
     public double ExplodeDistance
     {
         get => explodeDistance;

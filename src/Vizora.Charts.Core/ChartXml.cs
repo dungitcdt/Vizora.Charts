@@ -156,6 +156,7 @@ public static class ChartXml
 
     internal static ChartModel Read(string xml, ChartModel source, out bool data)
     {
+        var localization = source.Localization;
         var settings = new XmlReaderSettings
         {
             DtdProcessing = DtdProcessing.Prohibit,
@@ -164,103 +165,104 @@ public static class ChartXml
         };
 
         using var reader = XmlReader.Create(new StringReader(xml), settings);
-        var root = XDocument.Load(reader).Root ?? throw new FormatException("Thiếu Chart.");
+        var root = XDocument.Load(reader).Root ?? throw new FormatException(localization[ChartTextKey.XmlMissingChart]);
         var axisNames = Axes(source).Keys;
-        if (root.Name != "Chart" || Required(root, "Version") != "1" ||
+        if (root.Name != "Chart" || Required(localization, root, "Version") != "1" ||
             root.Elements("Legend").Count() != 1 || root.Elements("Theme").Count() != 1 ||
             root.Elements().Any(e => e.Name != "Series" && e.Name != "Theme" && e.Name != "Legend" &&
                 e.Name != "ConstantLine" && e.Name != "StripLine" && !axisNames.Contains(e.Name.ToString())) ||
             axisNames.Any(key => root.Elements(key).Count() > 1) ||
             root.Elements().Any(e => e.Name != "Series" && e.HasElements))
         {
-            throw new FormatException("Cấu trúc hoặc phiên bản XML không hợp lệ.");
+            throw new FormatException(localization[ChartTextKey.XmlInvalidVersion]);
         }
 
-        data = XmlConvert.ToBoolean(Required(root, "Data"));
+        data = XmlConvert.ToBoolean(Required(localization, root, "Data"));
         var result = new ChartModel
         {
             Legend = (ChartLegend)source.Legend.CopyForDesign(),
-            Theme = ReadTheme(root.Element("Theme")!),
+            Theme = ReadTheme(localization, root.Element("Theme")!),
             LabelFormatter = source.LabelFormatter,
             ValueFormatter = source.ValueFormatter,
             YAxisMinimumProvider = source.YAxisMinimumProvider,
             YAxisMaximumProvider = source.YAxisMaximumProvider,
             SecondaryValueFormatter = source.SecondaryValueFormatter
         };
+        result.Localization.CopyFrom(source.Localization);
         foreach (var axis in Axes(result))
         {
             if (root.Element(axis.Key) is XElement node)
             {
-                ReadFields(node, AxisFields(axis.Key, axis.Value));
+                ReadFields(localization, node, AxisFields(axis.Key, axis.Value));
             }
         }
         foreach (var node in root.Elements("ConstantLine"))
         {
             var line = new ConstantLine();
-            ReadFields(node, DesignField.Guide(line));
+            ReadFields(localization, node, DesignField.Guide(line));
             result.ConstantLines.Add(line);
         }
         foreach (var node in root.Elements("StripLine"))
         {
             var strip = new StripLine();
-            ReadFields(node, DesignField.Guide(strip));
+            ReadFields(localization, node, DesignField.Guide(strip));
             result.StripLines.Add(strip);
         }
         var nodes = root.Elements("Series").ToArray();
 
         if (source.Series.Count != 0 && nodes.Length != source.Series.Count)
         {
-            throw new FormatException("Số chuỗi dữ liệu không khớp với biểu đồ.");
+            throw new FormatException(localization[ChartTextKey.XmlSeriesCount]);
         }
 
         for (int i = 0; i < nodes.Length; i++)
         {
             var node = nodes[i];
-            var type = Required(node, "Type");
-            var series = source.Series.Count == 0 ? Create(type)
+            var type = Required(localization, node, "Type");
+            var series = source.Series.Count == 0 ? Create(localization, type)
                 : (SeriesBase)source.Series[i].CopyForDesign();
 
             if (series.GetType().Name != type)
             {
-                throw new FormatException($"Chuỗi {i + 1} cần kiểu {series.GetType().Name}.");
+                throw new FormatException(localization.Format(ChartTextKey.XmlSeriesType, i + 1, series.GetType().Name));
             }
 
-            ReadFields(node, DesignField.Series(series), "Type");
+            ReadFields(localization, node, DesignField.Series(series), "Type");
             if (node.Elements().Any(e => e.Name != "Point") || (!data && node.HasElements))
             {
-                throw new FormatException("Dữ liệu không khớp với thuộc tính Data.");
+                throw new FormatException(localization[ChartTextKey.XmlDataMismatch]);
             }
 
             if (data)
             {
-                series.Items = node.Elements("Point").Select(point => ReadSeriesPoint(point, series)).ToArray();
+                series.Items = node.Elements("Point").Select(point => ReadSeriesPoint(localization, point, series)).ToArray();
                 if (series is not WaterfallSeries && series.Items.Any(p => p.WaterfallKind != WaterfallPointKind.Change))
                 {
-                    throw new FormatException("Mốc số dư cần thuộc chuỗi Waterfall.");
+                    throw new FormatException(localization[ChartTextKey.XmlWaterfallRequired]);
                 }
                 if (series is not TreeMapSeries && series.Items.Any(p => p.GroupPath != null))
                 {
-                    throw new FormatException("Dữ liệu phân cấp cần thuộc chuỗi Treemap.");
+                    throw new FormatException(localization[ChartTextKey.XmlTreeMapRequired]);
                 }
                 if (series.Items.Any(p => (p.Row != null) != (series is HeatMapSeries)))
                 {
-                    throw new FormatException("Ô dữ liệu cần thuộc chuỗi HeatMap.");
+                    throw new FormatException(localization[ChartTextKey.XmlHeatMapRequired]);
                 }
                 if (series.Items.Any(p => (p.Target != null) != (series is SankeySeries)))
                 {
-                    throw new FormatException("Dữ liệu luồng phải thuộc chuỗi Sankey.");
+                    throw new FormatException(localization[ChartTextKey.XmlSankeyRequired]);
                 }
             }
 
             if (series is not IRangeSeries { Stacking: StackMode.None } && series.Items.Any(p => p.IsRange))
             {
-                throw new FormatException("Dữ liệu khoảng cần Area, Column hoặc Bar không xếp chồng.");
+                throw new FormatException(localization[ChartTextKey.XmlRangeSeries]);
             }
             result.Series.Add(series);
         }
 
-        ReadFields(root, DesignField.General(result), "Version", "Data");
-        ReadFields(root.Element("Legend")!, DesignField.Legend(result.Legend));
+        ReadFields(localization, root, DesignField.General(result), "Version", "Data");
+        ReadFields(localization, root.Element("Legend")!, DesignField.Legend(result.Legend));
         if (source.DataSource != null)
         {
             result.BindPreview(source.DataSource);
@@ -268,7 +270,7 @@ public static class ChartXml
         return result;
     }
 
-    private static void ReadFields(XElement node, IEnumerable<DesignField> options, params string[] skip)
+    private static void ReadFields(ChartLocalization localization, XElement node, IEnumerable<DesignField> options, params string[] skip)
     {
         var fields = options.ToDictionary(f => f.Key);
         foreach (var attribute in node.Attributes())
@@ -281,14 +283,22 @@ public static class ChartXml
 
             if (!fields.TryGetValue(key, out var field))
             {
-                throw new FormatException($"Thuộc tính không được hỗ trợ: {key}");
+                throw new FormatException(localization.Format(ChartTextKey.XmlAttribute, key));
             }
 
-            field.Set(attribute.Value);
+            try
+            {
+                field.Set(attribute.Value);
+            }
+            catch (FormatException ex)
+            {
+                var label = localization.DesignerText(field.Label);
+                throw new FormatException(localization.Format(ChartTextKey.InvalidField, label), ex);
+            }
         }
     }
 
-    private static SeriesBase Create(string type) => type switch
+    private static SeriesBase Create(ChartLocalization localization, string type) => type switch
     {
         nameof(LineSeries) => new LineSeries(),
         nameof(AreaSeries) => new AreaSeries(),
@@ -306,11 +316,11 @@ public static class ChartXml
         nameof(FunnelSeries) => new FunnelSeries(),
         nameof(HeatMapSeries) => new HeatMapSeries(),
         nameof(TreeMapSeries) => new TreeMapSeries(),
-        _ => throw new FormatException($"Dùng Apply trên biểu đồ đã có chuỗi {type}.")
+        _ => throw new FormatException(localization.Format(ChartTextKey.XmlApply, type))
     };
 
-    private static string Required(XElement node, string name)
-        => (string?)node.Attribute(name) ?? throw new FormatException($"Thiếu {name} trong {node.Name}.");
+    private static string Required(ChartLocalization localization, XElement node, string name)
+        => (string?)node.Attribute(name) ?? throw new FormatException(localization.Format(ChartTextKey.XmlMissing, name, node.Name));
 
     private static XElement WriteTheme(ChartTheme theme)
     {
@@ -324,7 +334,7 @@ public static class ChartXml
         return new XElement("Theme", string.Join(",", colors.Select(DesignField.Hex)));
     }
 
-    private static ChartTheme ReadTheme(XElement node)
+    private static ChartTheme ReadTheme(ChartLocalization localization, XElement node)
     {
         if (node.Value == "Light" || node.Value == "Dark")
         {
@@ -334,7 +344,7 @@ public static class ChartXml
         var rgb = node.Value.Split(',').Select(DesignField.ParseColor).ToArray();
         if (rgb.Length < 7)
         {
-            throw new FormatException("Bảng màu không đầy đủ.");
+            throw new FormatException(localization[ChartTextKey.XmlPalette]);
         }
 
         return new ChartTheme(rgb[0], rgb[1], rgb[2], rgb[3], rgb[4], rgb[5], rgb.Skip(6).ToArray());
@@ -401,60 +411,60 @@ public static class ChartXml
         return node;
     }
 
-    private static ChartPoint ReadSeriesPoint(XElement node, SeriesBase series)
+    private static ChartPoint ReadSeriesPoint(ChartLocalization localization, XElement node, SeriesBase series)
     {
         var key = (string?)node.Attribute("PivotKey");
         if (series.PivotMember.Length == 0 && key == null)
         {
-            return ReadPoint(node);
+            return ReadPoint(localization, node);
         }
         if (string.IsNullOrWhiteSpace(key) || series.PivotMember.Length == 0 || !PivotTable.Supports(series) ||
             node.Attributes().Any(a => a.Name.ToString() is not ("Category" or "Date" or "X" or "Y" or "PivotKey")))
         {
-            throw new FormatException("Điểm Pivot không hợp lệ.");
+            throw new FormatException(localization[ChartTextKey.XmlPivotPoint]);
         }
         var copy = new XElement(node);
         copy.Attribute("PivotKey")!.Remove();
-        return new ChartPoint(ReadPoint(copy), key!);
+        return new ChartPoint(ReadPoint(localization, copy), key!);
     }
 
-    private static ChartPoint ReadPoint(XElement node)
+    private static ChartPoint ReadPoint(ChartLocalization localization, XElement node)
     {
         if (!node.HasElements && node.Attribute("Waterfall") is XAttribute marker)
         {
-            var name = Required(node, "Label");
+            var name = Required(localization, node, "Label");
             var count = node.Attributes().Count();
             return marker.Value switch
             {
-                "Start" when count == 3 => ChartPoint.WaterfallStart(name, XmlConvert.ToDouble(Required(node, "Value"))),
+                "Start" when count == 3 => ChartPoint.WaterfallStart(name, XmlConvert.ToDouble(Required(localization, node, "Value"))),
                 "Subtotal" when count == 2 => ChartPoint.WaterfallSubtotal(name),
                 "Total" when count == 2 => ChartPoint.WaterfallTotal(name),
-                _ => throw new FormatException("Mốc Waterfall không hợp lệ.")
+                _ => throw new FormatException(localization[ChartTextKey.XmlWaterfallPoint])
             };
         }
 
         if (!node.HasElements && node.Attributes().Count() == 3 && node.Attribute("Group") != null)
         {
-            return ChartPoint.Tile(Required(node, "Group"), Required(node, "Label"),
-                XmlConvert.ToDouble(Required(node, "Value")));
+            return ChartPoint.Tile(Required(localization, node, "Group"), Required(localization, node, "Label"),
+                XmlConvert.ToDouble(Required(localization, node, "Value")));
         }
 
         if (!node.HasElements && node.Attribute("Row") != null &&
             node.Attributes().All(a => a.Name.ToString() is "Column" or "Row" or "Value"))
         {
-            return ChartPoint.Cell(Required(node, "Column"), Required(node, "Row"), (double?)node.Attribute("Value"));
+            return ChartPoint.Cell(Required(localization, node, "Column"), Required(localization, node, "Row"), (double?)node.Attribute("Value"));
         }
 
         if (!node.HasElements && node.Attributes().Count() == 3 && node.Attribute("Target") != null)
         {
-            return new ChartPoint(Required(node, "Source"), Required(node, "Target"),
-                XmlConvert.ToDouble(Required(node, "Value")));
+            return new ChartPoint(Required(localization, node, "Source"), Required(localization, node, "Target"),
+                XmlConvert.ToDouble(Required(localization, node, "Value")));
         }
 
         if (node.HasElements || node.Attributes().Any(a => a.Name.ToString() is not
             ("Category" or "Date" or "X" or "Y" or "Size" or "Open" or "High" or "Low")))
         {
-            throw new FormatException("Thuộc tính Point không hợp lệ.");
+            throw new FormatException(localization[ChartTextKey.XmlPointAttribute]);
         }
 
         var label = (string?)node.Attribute("Category");
@@ -470,14 +480,14 @@ public static class ChartXml
             (size.HasValue && (!x.HasValue || open.HasValue)) ||
             (y.HasValue && (double.IsNaN(y.Value) || double.IsInfinity(y.Value))))
         {
-            throw new FormatException("Điểm dữ liệu không hợp lệ.");
+            throw new FormatException(localization[ChartTextKey.XmlPoint]);
         }
 
         if (open == null && y == null && size == null && low is double start && high is double end)
         {
             if (!(start <= end) || double.IsInfinity(start) || double.IsInfinity(end))
             {
-                throw new FormatException("Khoảng giá trị không hợp lệ.");
+                throw new FormatException(localization[ChartTextKey.XmlRange]);
             }
             return label != null ? ChartPoint.Range(label, start, end)
                 : date.HasValue ? ChartPoint.Range(date.Value, start, end)
@@ -488,7 +498,7 @@ public static class ChartXml
         {
             if (open is not double o || high is not double h || low is not double l || y is not double c)
             {
-                throw new FormatException("Nến cần đủ bốn giá OHLC.");
+                throw new FormatException(localization[ChartTextKey.XmlCandlePrices]);
             }
 
             return label != null ? new ChartPoint(label, o, h, l, c)

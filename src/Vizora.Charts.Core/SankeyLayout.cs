@@ -64,7 +64,7 @@ internal sealed class SankeyLayout
         private set;
     }
 
-    internal string? Build(SankeySeries series, ChartTheme theme)
+    internal ChartTextKey? Build(SankeySeries series, ChartTheme theme)
     {
         var map = new Dictionary<string, Node>(StringComparer.Ordinal);
 
@@ -73,7 +73,7 @@ internal sealed class SankeyLayout
         {
             if (point.Source == null || point.Target == null || !point.Y.HasValue)
             {
-                return "Sankey cần nguồn, đích và giá trị của mỗi luồng";
+                return ChartTextKey.SankeyFields;
             }
 
             if (point.Y == 0)
@@ -88,7 +88,7 @@ internal sealed class SankeyLayout
 
             if (double.IsInfinity(from.Outgoing) || double.IsInfinity(to.Incoming))
             {
-                return "Tổng giá trị Sankey quá lớn";
+                return ChartTextKey.SankeyOverflow;
             }
 
             if (pairs.TryGetValue((from, to), out var existing))
@@ -107,7 +107,7 @@ internal sealed class SankeyLayout
 
         if (Links.Count == 0)
         {
-            return "Chưa có luồng dữ liệu";
+            return ChartTextKey.NoFlow;
         }
 
         // Longest paths in topological order place every destination after its sources.
@@ -129,7 +129,7 @@ internal sealed class SankeyLayout
 
         if (Nodes.Any(n => n.Pending != 0))
         {
-            return "Sankey không hỗ trợ luồng có vòng lặp";
+            return ChartTextKey.SankeyCycle;
         }
 
         layers = Nodes.GroupBy(n => n.Level).OrderBy(g => g.Key).Select(g => g.ToList()).ToArray();

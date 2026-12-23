@@ -10,7 +10,7 @@ public sealed partial class ChartRenderer
     {
         if (model.RenderSeries.Any(s => s is not RadarSeries || s.Axis != ValueAxis.Primary))
         {
-            message("Radar chỉ dùng các chuỗi Radar trên cùng một thang đo");
+            message(model.Localization[ChartTextKey.RadarSeries]);
             return;
         }
 
@@ -29,13 +29,13 @@ public sealed partial class ChartRenderer
             {
                 if (point.Kind != AxisKind.Category || string.IsNullOrWhiteSpace(point.Category) || points.ContainsKey(point.Category!))
                 {
-                    message("Mỗi tiêu chí Radar cần một tên riêng trong từng chuỗi");
+                    message(model.Localization[ChartTextKey.RadarNames]);
                     return;
                 }
 
                 if (point.Y < 0)
                 {
-                    message("Radar không hỗ trợ giá trị âm");
+                    message(model.Localization[ChartTextKey.RadarNegative]);
                     return;
                 }
 
@@ -58,19 +58,19 @@ public sealed partial class ChartRenderer
 
         if (!hasValue)
         {
-            message("Chưa có dữ liệu");
+            message(model.Localization[ChartTextKey.NoData]);
             return;
         }
 
         if (axes.Count < 3)
         {
-            message("Radar cần ít nhất 3 tiêu chí");
+            message(model.Localization[ChartTextKey.RadarCount]);
             return;
         }
 
         if (model.RadarMaximum < peak)
         {
-            message("Giá trị vượt giới hạn Radar");
+            message(model.Localization[ChartTextKey.RadarLimit]);
             return;
         }
 

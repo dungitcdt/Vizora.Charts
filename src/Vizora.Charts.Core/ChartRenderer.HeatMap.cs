@@ -10,7 +10,7 @@ public sealed partial class ChartRenderer
     {
         if (model.Series.Count != 1 || model.Series[0] is not HeatMapSeries series || series.Axis != ValueAxis.Primary)
         {
-            message("Heatmap cần một chuỗi độc lập trên trục chính");
+            message(model.Localization[ChartTextKey.HeatMapSeries]);
             return;
         }
 
@@ -23,13 +23,13 @@ public sealed partial class ChartRenderer
         {
             if (point.Column is not string column || point.Row is not string row)
             {
-                message("Heatmap cần tên cột và hàng cho từng ô");
+                message(model.Localization[ChartTextKey.HeatMapNames]);
                 return;
             }
 
             if (!keys.Add((column, row)))
             {
-                message("Heatmap có ô trùng hàng và cột");
+                message(model.Localization[ChartTextKey.HeatMapDuplicate]);
                 return;
             }
 
@@ -52,7 +52,7 @@ public sealed partial class ChartRenderer
 
         if (low > high)
         {
-            message("Chưa có dữ liệu");
+            message(model.Localization[ChartTextKey.NoData]);
             return;
         }
 
@@ -60,7 +60,7 @@ public sealed partial class ChartRenderer
         var max = series.Maximum ?? Math.Max(high, series.Minimum ?? high);
         if (min > max || (min == max && series.Minimum.HasValue && series.Maximum.HasValue))
         {
-            message("Giới hạn dưới phải nhỏ hơn giới hạn trên");
+            message(model.Localization[ChartTextKey.Bounds]);
             return;
         }
 
@@ -84,7 +84,7 @@ public sealed partial class ChartRenderer
         var h = (area.Height - size * 1.6 - 23) / rows.Count;
         if (w < 1 || h < 1)
         {
-            message("Không đủ không gian hiển thị Heatmap");
+            message(model.Localization[ChartTextKey.HeatMapSpace]);
             return;
         }
 

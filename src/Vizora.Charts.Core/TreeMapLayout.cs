@@ -27,7 +27,7 @@ internal sealed class TreeMapLayoutEngine
     internal readonly Node Root = new("");
     internal readonly List<(ChartPoint Point, Node Tile)> Leaves = new();
 
-    internal string? Build(TreeMapSeries series)
+    internal ChartTextKey? Build(TreeMapSeries series)
     {
         var nodes = new Dictionary<(Node Parent, string Name), Node>();
         var peak = series.Items.Select(p => p.Y ?? 0).DefaultIfEmpty().Max();
@@ -36,7 +36,7 @@ internal sealed class TreeMapLayoutEngine
             if (point.Kind != AxisKind.Category || point.Row != null || point.Target != null ||
                 point.Open != null || string.IsNullOrWhiteSpace(point.Category) || point.Y < 0)
             {
-                return "Treemap cần tên và giá trị không âm cho mỗi ô";
+                return ChartTextKey.TreeMapFields;
             }
 
             if (point.Y is not double value || value == 0)
@@ -65,7 +65,7 @@ internal sealed class TreeMapLayoutEngine
                     }
                     else if (node.Children.Count == 0)
                     {
-                        return "Tên ô Treemap trùng tên nhóm";
+                        return ChartTextKey.TreeMapConflict;
                     }
 
                     node.Weight += weight;
@@ -76,7 +76,7 @@ internal sealed class TreeMapLayoutEngine
             var key = (parent, point.Category!);
             if (nodes.ContainsKey(key))
             {
-                return "Tên ô phải duy nhất trong mỗi nhóm Treemap";
+                return ChartTextKey.TreeMapDuplicate;
             }
 
             var leaf = new Node(point.Category!)
@@ -90,7 +90,7 @@ internal sealed class TreeMapLayoutEngine
             Leaves.Add((point, leaf));
         }
 
-        return Leaves.Count == 0 ? "Chưa có giá trị dương cho Treemap" : null;
+        return Leaves.Count == 0 ? ChartTextKey.TreeMapPositive : null;
     }
 
     // Display only the current level of groups. Each leaf retains its full

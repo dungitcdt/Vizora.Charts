@@ -90,7 +90,9 @@ Vizora.Charts.CategoryAxis public Void set_LabelMaxLength(Int32)
 Vizora.Charts.CategoryAxis public Void set_WrapLabels(Boolean)
 Vizora.Charts.ChartAnalysis : System.Object
 Vizora.Charts.ChartAnalysis public static System.ValueTuple`2[Vizora.Charts.ColumnSeries,Vizora.Charts.LineSeries] Pareto(System.Collections.Generic.IEnumerable`1[Vizora.Charts.ChartPoint])
+Vizora.Charts.ChartAnalysis public static System.ValueTuple`2[Vizora.Charts.ColumnSeries,Vizora.Charts.LineSeries] Pareto(System.Collections.Generic.IEnumerable`1[Vizora.Charts.ChartPoint], Vizora.Charts.ChartLocalization)
 Vizora.Charts.ChartAnalysis public static Vizora.Charts.ColumnSeries Histogram(System.Collections.Generic.IEnumerable`1[System.Double], Int32)
+Vizora.Charts.ChartAnalysis public static Vizora.Charts.ColumnSeries Histogram(System.Collections.Generic.IEnumerable`1[System.Double], Int32, Vizora.Charts.ChartLocalization)
 Vizora.Charts.ChartAxis : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ChartAxis protected Void .ctor()
 Vizora.Charts.ChartAxis public Boolean get_Reversed()
@@ -160,6 +162,15 @@ Vizora.Charts.ChartLink : System.Object System.IDisposable
 Vizora.Charts.ChartLink public Void .ctor(Vizora.Charts.IChartSelectionSource, Vizora.Charts.ChartModel, System.Action`2[Vizora.Charts.ChartModel,Vizora.Charts.PointInfo])
 Vizora.Charts.ChartLink public Void Refresh()
 Vizora.Charts.ChartLink public virtual Void Dispose()
+Vizora.Charts.ChartLocalization : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
+Vizora.Charts.ChartLocalization public System.String GetCustomText(System.String)
+Vizora.Charts.ChartLocalization public System.String get_Item(Vizora.Charts.ChartTextKey)
+Vizora.Charts.ChartLocalization public System.String get_Language()
+Vizora.Charts.ChartLocalization public Void .ctor()
+Vizora.Charts.ChartLocalization public Void Reset(Vizora.Charts.ChartTextKey)
+Vizora.Charts.ChartLocalization public Void SetCustomText(System.String, System.String)
+Vizora.Charts.ChartLocalization public Void set_Item(Vizora.Charts.ChartTextKey, System.String)
+Vizora.Charts.ChartLocalization public Void set_Language(System.String)
 Vizora.Charts.ChartModel : Vizora.Charts.ObservableObject System.ComponentModel.INotifyPropertyChanged
 Vizora.Charts.ChartModel public Boolean DrillDown(Vizora.Charts.PointInfo)
 Vizora.Charts.ChartModel public Boolean DrillUp()
@@ -196,6 +207,7 @@ Vizora.Charts.ChartModel public System.String get_Title()
 Vizora.Charts.ChartModel public Vizora.Charts.BravoNumericScaleUnitEnum get_NumericScaleUnit()
 Vizora.Charts.ChartModel public Vizora.Charts.CategoryAxis get_AxisX()
 Vizora.Charts.ChartModel public Vizora.Charts.ChartLegend get_Legend()
+Vizora.Charts.ChartModel public Vizora.Charts.ChartLocalization get_Localization()
 Vizora.Charts.ChartModel public Vizora.Charts.ChartTheme get_Theme()
 Vizora.Charts.ChartModel public Vizora.Charts.NumericAxis GetAxis(Vizora.Charts.ValueAxis)
 Vizora.Charts.ChartModel public Vizora.Charts.NumericAxis get_AxisY()
@@ -323,6 +335,343 @@ Vizora.Charts.ChartRenderer public Void add_SelectionChanged(System.EventHandler
 Vizora.Charts.ChartRenderer public Void add_ViewChanged(System.EventHandler)
 Vizora.Charts.ChartRenderer public Void remove_SelectionChanged(System.EventHandler)
 Vizora.Charts.ChartRenderer public Void remove_ViewChanged(System.EventHandler)
+Vizora.Charts.ChartTextKey : System.Enum System.IComparable,System.IConvertible,System.IFormattable
+Vizora.Charts.ChartTextKey public Int32 value__
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Aurora = 98
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Back = 54
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey BarAxis = 63
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey BindingError = 49
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Bounds = 23
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey CandleClose = 97
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey CandleHigh = 95
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey CandleLow = 96
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey CandleOpen = 94
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey CandlePrices = 0
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey CandleTime = 1
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Category = 26
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Classic = 83
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Comparison = 35
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Count = 76
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Cumulative = 77
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Decrease = 57
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAddRangeBand = 155
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAddReferenceLine = 154
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAggregation = 246
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAllowOverlappingLabels = 179
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAlongXAxis = 206
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAlwaysOn = 221
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerApply = 213
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerArea = 137
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAtOrAboveThreshold = 244
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAutoRotate = 186
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAutomatic = 166
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAverage = 203
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAverageTemplate = 334
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAxis = 200
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAxisAndDisplay = 134
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerAxisPrefix = 151
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBackground = 181
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBand = 91
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBelowThreshold = 243
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBold = 236
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBorderColor = 289
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBorderWidth = 290
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBottom = 172
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerBulletTarget = 282
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCancel = 212
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCandles = 319
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCellGap = 258
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCellShape = 144
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCenter = 167
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCheck = 93
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCheckFields = 162
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCircle = 307
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerClickToToggleSeries = 232
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerColor = 201
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerColorFormat = 218
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerColorScale = 150
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerColors = 133
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerColumnsAndBars = 139
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerConditionalColors = 124
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerConnector = 317
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerContent = 121
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCopy = 214
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCornerRadius = 178
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCount = 250
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCross = 310
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCrosshair = 222
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerCustom = 147
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDark = 146
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDash = 303
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDashDot = 304
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDashDotDot = 305
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDashed = 197
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDataLabels = 125
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDataPoints = 136
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDataSeries = 159
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDataSource = 131
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDataTable = 223
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDateFormat = 225
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDecreaseColor = 278
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDifference = 286
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDisplay = 140
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDisplayStyle = 318
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDisplayUnit = 229
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDivisor = 86
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerDotted = 198
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerEnableDrilldown = 262
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerEndpoints = 285
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerFillGroup = 287
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerFillOpacity = 330
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerFont = 234
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerFontSize = 235
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerFormatsAndUnits = 123
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerFrom = 207
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerFunnel = 267
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerGrid = 126
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerGridlines = 193
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerGroup = 295
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerGroupField = 245
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerGroupNames = 265
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerHeading = 92
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerHeatMapBounds = 156
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerHidden = 284
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerHideZeroValues = 224
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerHighColor = 255
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerHoleRatio = 329
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerIncludeData = 215
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerIncreaseColor = 259
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerInside = 327
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerInsideBase = 168
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerInsideEnd = 169
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerInteraction = 122
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerItalic = 237
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLabel = 199
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLabelInterval = 185
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLabelPosition = 326
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLabels = 89
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLayout = 128
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLayoutAndInteraction = 132
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLayoutType = 261
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLeft = 173
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLegend = 149
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLevel = 205
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLight = 145
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLine = 90
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLineAndMarkers = 141
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLineSection = 135
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLineType = 296
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLinkOpacity = 276
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLowColor = 253
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLowerBound = 256
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerLowerBoundField = 252
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMarkerShape = 306
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMarkerSize = 312
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMaximum = 189
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMaximumAggregation = 249
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMaximumValue = 322
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMedian = 204
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMiddleColor = 254
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMinimum = 188
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMinimumAggregation = 248
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerMissingModel = 158
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNeckHeight = 270
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNeckWidth = 269
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNodeGap = 275
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNodeNames = 277
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNodeWidth = 274
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNodesAndLinks = 143
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNone = 292
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerNumberFormat = 175
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerOff = 217
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerOn = 216
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerOpacity = 209
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerOutside = 328
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerOutsideEnd = 170
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerOverview = 148
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPadding = 177
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPalette = 263
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPercent = 294
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPixelSnapping = 220
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPlus = 311
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPolygon = 316
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPosition = 165
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPreview = 163
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPrimary = 280
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerPyramid = 268
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRadarGrid = 315
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRadarLimit = 231
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRadius = 314
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRangeLabels = 283
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRatioToPreviousStage = 273
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRemoveGuide = 152
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerReverseDirection = 184
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRight = 174
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerRotation = 176
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerScale = 142
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerScaledColumns = 227
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerScaledNumberFormat = 226
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSecondary = 281
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSecondaryAxisUnit = 230
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSeries = 88
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSeriesDetails = 130
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSeriesName = 239
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSeriesPalette = 161
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSettings = 160
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerShape = 138
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerShareOfTotal = 266
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSharedTooltip = 120
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerShowAxis = 182
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerShowLabels = 321
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerShowLegend = 233
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerShowMarkers = 313
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerShowValues = 164
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSliceOffset = 325
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSolid = 196
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSquare = 308
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStacked = 293
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStacking = 291
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStageGap = 271
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStageNames = 272
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStartAngle = 320
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStepCenter = 298
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStepEnd = 300
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStepStart = 299
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStraight = 297
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStrokeStyle = 195
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerStrokeWidth = 302
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSummary = 87
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerSweepAngle = 323
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTension = 301
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerText = 180
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTextColor = 238
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTheme = 127
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerThickness = 194
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerThreshold = 242
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTickInterval = 190
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTileNames = 264
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTitle = 183
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTitleBar = 210
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTo = 208
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTop = 171
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTotal = 247
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTotalColor = 260
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTrackColor = 324
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTreatBlanksAsZero = 251
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTriangle = 309
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerTypography = 129
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerUnit = 191
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerUnscaled = 228
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerUpperBound = 257
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerUseChartSetting = 192
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerValue = 202
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerValueField = 241
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerValueLimit = 157
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerWidth = 288
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerWrapText = 187
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerXAxis = 153
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerXAxisCharacters = 219
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerXAxisField = 240
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerXmlTitle = 211
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerY2Axis = 331
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerY3Axis = 332
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerY4Axis = 333
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DesignerYAxis = 279
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey DuplicateX = 11
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey EmptyRow = 67
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey FiniteValue = 69
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Frequency = 75
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey FunnelCanvas = 31
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey FunnelPositive = 33
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey FunnelSeries = 30
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey FunnelSpace = 34
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey FunnelStages = 32
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey GaugeRange = 43
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey GaugeSpace = 44
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey GrandTotal = 37
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey HeatMapDuplicate = 21
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey HeatMapNames = 20
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey HeatMapSeries = 19
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey HeatMapSpace = 24
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Incoming = 7
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Increase = 56
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey InsufficientSpace = 6
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey InvalidField = 82
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Lagoon = 99
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey LogPositive = 65
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey MissingField = 70
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey MissingValue = 15
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey MixedOrientation = 62
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey MixedPercent = 64
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey MixedX = 61
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey MoreItems = 28
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey NegativeValue = 36
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Neon = 103
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey NoData = 22
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey NoFlow = 47
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey NoSeries = 58
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Nordic = 102
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey NumericField = 68
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Ocean = 84
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey OpeningBalance = 9
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey OutOfRange = 66
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Outgoing = 71
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey PieSeries = 60
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey PivotFields = 13
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey PivotLimit = 18
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey PivotMembers = 14
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey PivotOverflow = 12
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey RadarCount = 41
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey RadarLimit = 42
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey RadarNames = 39
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey RadarNegative = 40
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey RadarSeries = 38
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey RangeSeries = 59
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey RowError = 17
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey SankeyCanvas = 5
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey SankeyCycle = 48
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey SankeyFields = 45
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey SankeyOverflow = 46
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey SankeySeries = 4
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey SecondaryAxis = 55
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Series = 72
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey SeriesHeader = 73
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Share = 27
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Size = 74
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Sorbet = 101
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Sunset = 85
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Terra = 100
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Total = 29
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey TotalOverflow = 10
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey TreeMapBack = 2
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey TreeMapConflict = 51
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey TreeMapDuplicate = 52
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey TreeMapFields = 50
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey TreeMapPositive = 53
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey TreeMapSeries = 3
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey Value = 25
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey WaterfallCategories = 8
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XType = 16
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlApply = 80
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlAttribute = 79
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlCandlePrices = 119
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlDataMismatch = 107
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlHeatMapRequired = 110
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlInvalidVersion = 105
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlMissing = 81
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlMissingChart = 104
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlPalette = 113
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlPivotPoint = 114
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlPoint = 117
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlPointAttribute = 116
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlRange = 118
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlRangeSeries = 112
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlSankeyRequired = 111
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlSeriesCount = 106
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlSeriesType = 78
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlTreeMapRequired = 109
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlWaterfallPoint = 115
+Vizora.Charts.ChartTextKey public static Vizora.Charts.ChartTextKey XmlWaterfallRequired = 108
 Vizora.Charts.ChartTheme : System.Object
 Vizora.Charts.ChartTheme public Int32 get_Background()
 Vizora.Charts.ChartTheme public Int32 get_Baseline()
