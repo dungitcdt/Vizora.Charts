@@ -12,3 +12,4 @@ Circular-*.png
 Interactive-*.png
 artifacts/
 .packages/
+node_modules/

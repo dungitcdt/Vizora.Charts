@@ -43,13 +43,14 @@ public sealed partial class ChartRenderer
         var cx = bounds.X + bounds.Width / 2;
         var height = Math.Ceiling(size * 1.5);
         var capacity = Math.Max(1, (int)(bounds.Height / height));
-        var available = bounds.Width / 2 - radius - 32;
+        var extra = Math.Max(0, pushOut - 12);
+        var available = bounds.Width / 2 - radius - 32 - extra;
         var labels = slices.Select(slice =>
         {
             var shape = slice.Shape;
             var angle = shape.StartAngle + shape.SweepAngle / 2;
             var anchor = shape.At(angle, shape.OuterRadius);
-            var elbow = shape.At(angle, shape.OuterRadius + 14);
+            var elbow = shape.At(angle, shape.OuterRadius + 14 + extra);
             return (anchor, elbow, slice.Info);
         });
 
@@ -62,7 +63,7 @@ public sealed partial class ChartRenderer
                .ToArray();
 
             var next = bounds.Y + height / 2;
-            var edge = cx + side.Key * (radius + 23);
+            var edge = cx + side.Key * (radius + 23 + extra);
 
             for (var i = 0; i < ordered.Length; i++)
             {

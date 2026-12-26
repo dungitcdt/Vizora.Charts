@@ -176,6 +176,13 @@ public sealed class SliceInfo
     }
 }
 
+public enum PieHoverMode
+{
+    PushOut,
+    Outline,
+    None
+}
+
 public enum PieLabelPosition
 {
     Inside,
@@ -192,6 +199,26 @@ public abstract class CircularSeries : SeriesBase
     private double sweepAngle = 360;
     private double cornerRadius;
     private double explodeDistance;
+    private PieHoverMode hoverMode = PieHoverMode.PushOut;
+    private double pushOutDistance = 10;
+
+    [System.ComponentModel.Description("Hover effect for pie and doughnut slices.")]
+    [System.ComponentModel.DefaultValue(PieHoverMode.PushOut)]
+    public PieHoverMode HoverMode
+    {
+        get => hoverMode;
+        set => Set(ref hoverMode, value is PieHoverMode.PushOut or PieHoverMode.Outline or PieHoverMode.None
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
+    [System.ComponentModel.Description("Radial hover offset in device-independent pixels, limited by the available space.")]
+    [System.ComponentModel.DefaultValue(10d)]
+    public double PushOutDistance
+    {
+        get => pushOutDistance;
+        set => Set(ref pushOutDistance, value >= 0 && !double.IsInfinity(value)
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
 
     public double SweepAngle
     {
@@ -272,7 +299,7 @@ public abstract class CircularSeries : SeriesBase
 
     public virtual void DrawSlice(ICircularCanvas canvas, SliceGeometry geometry, SliceInfo slice, bool selected)
     {
-        if (canvas is MotionScene scene)
+        if (canvas is ISeriesMotionCanvas scene)
         {
             scene.FillGauge(geometry, slice.Color, CornerRadius);
             return;

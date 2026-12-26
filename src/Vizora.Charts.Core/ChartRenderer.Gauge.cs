@@ -74,7 +74,7 @@ public sealed partial class ChartRenderer
         var background = series.TrackColor ?? (theme.Background == 0xffffff ? 0xf6f6f6 : theme.Grid);
         canvas.FillSector(track, background);
 
-        (canvas as MotionScene)?.Begin(series, default, start);
+        (canvas as ISeriesMotionCanvas)?.Begin(series, default, start);
 
         for (var i = 0; i < entries.Count; i++)
         {
@@ -88,7 +88,7 @@ public sealed partial class ChartRenderer
             series.DrawSlice(canvas, shape, info, info == SelectedSlice);
         }
 
-        (canvas as MotionScene)?.End();
+        (canvas as ISeriesMotionCanvas)?.End();
 
         if (inline && pitch > size * 1.4)
         {

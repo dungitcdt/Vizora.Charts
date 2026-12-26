@@ -118,7 +118,7 @@ public sealed partial class ChartRenderer
             canvas.Text(label, x, top + (row.Value + .5) * h - size * .7, size, Muted, bold);
         }
 
-        var motion = canvas as MotionScene;
+        var motion = canvas as ISeriesMotionCanvas;
         motion?.Begin(series, plot, 0);
         foreach (var point in series.Items)
         {

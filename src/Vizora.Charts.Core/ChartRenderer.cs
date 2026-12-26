@@ -534,7 +534,7 @@ public sealed partial class ChartRenderer
             {
                 var s = series[i];
                 var axis = scales[s.Axis];
-                (canvas as MotionScene)?.Begin(s, plot, s.UsesColumnSlot && s.RequiresZero ? Project(axis, 0) : 0);
+                (canvas as ISeriesMotionCanvas)?.Begin(s, plot, s.UsesColumnSlot && s.RequiresZero ? Project(axis, 0) : 0);
 
                 var offset = s.UsesColumnSlot ? (bars.Slots[i] - (bars.SlotCount - 1) / 2.0) * slotWidth : 0;
 
@@ -562,7 +562,7 @@ public sealed partial class ChartRenderer
             {
                 pixels.SmoothLines = false;
             }
-            (canvas as MotionScene)?.End();
+            (canvas as ISeriesMotionCanvas)?.End();
             DrawGuides(canvas, model, scales, Project, key => ViewDomain(domain.PositionAt(key)), size, false);
             if (model.SharedTooltip)
             {

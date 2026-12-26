@@ -114,6 +114,19 @@ internal static partial class Program
             var grown = last.Sectors.Count > 0
                 ? last.Sectors.Last().Geometry.OuterRadius > first.Sectors.Last().Geometry.OuterRadius
                 : last.Shapes.Count > 0 && last.Shapes[0].Bounds.Width > first.Shapes[0].Bounds.Width;
+            if (model.Series.FirstOrDefault() is CircularSeries circular && circular is not GaugeSeries)
+            {
+                if (last.Polygons.Count > 0)
+                {
+                    grown = last.Polygons.Last()[0] != first.Polygons.Last()[0];
+                }
+                else
+                {
+                    var a1 = first.Sectors.Last().Geometry;
+                    var a2 = last.Sectors.Last().Geometry;
+                    grown = a1.OuterRadius == a2.OuterRadius && (a1.X != a2.X || a1.Y != a2.Y);
+                }
+            }
             if (mode is Gallery.FunnelMode or Gallery.NeckMode or Gallery.PyramidMode)
             {
                 grown = last.Polygons[0][1].X > first.Polygons[0][1].X;
@@ -147,6 +160,30 @@ internal static partial class Program
         renderer.LeaveHover(270, 0);
         Check(!renderer.HasHighlight, "zero duration switches immediately");
         TestHoverHosts(model, pie.Sectors[0].Geometry);
+        var series = (CircularSeries)model.Series[0];
+        Check(series.HoverMode == PieHoverMode.PushOut && series.PushOutDistance == 10, "default pie hover");
+        series.PushOutDistance = 17;
+        var sample = new Probe();
+        renderer.Draw(sample, model, 820, 420);
+        var sourceSlice = sample.Sectors[0].Geometry;
+        var angle = sourceSlice.StartAngle + sourceSlice.SweepAngle / 2;
+        var pointer = sourceSlice.At(angle, (sourceSlice.InnerRadius + sourceSlice.OuterRadius) / 2);
+        var expected = sourceSlice.At(angle, 17);
+        renderer.HoverAt(pointer.X, pointer.Y, 0, 0);
+        var moved = Overlay(0).Sectors.Last().Geometry;
+        Check(Math.Abs(moved.X - expected.X) < .001 && Math.Abs(moved.Y - expected.Y) < .001 &&
+            moved.OuterRadius == sourceSlice.OuterRadius, "push along bisector without resizing");
+        var edge = moved.At(angle, moved.OuterRadius - 1);
+        Check(renderer.SliceAt(edge.X, edge.Y)?.Index == 0, "pushed slice remains clickable");
+        series.HoverMode = PieHoverMode.Outline;
+        var copy = (CircularSeries)ChartXml.Deserialize(ChartXml.Serialize(model)).Series[0];
+        Check(copy.HoverMode == PieHoverMode.Outline && copy.PushOutDistance == 17, "pie hover XML");
+        renderer.Draw(new Probe(), model, 820, 420);
+        renderer.HoverAt(pointer.X, pointer.Y, 0, 0);
+        Check(Overlay(0).Sectors.Last().Geometry.OuterRadius > sourceSlice.OuterRadius, "legacy outline");
+        series.HoverMode = PieHoverMode.None;
+        renderer.Draw(new Probe(), model, 820, 420);
+        Check(renderer.HoverAt(pointer.X, pointer.Y, 0, 0) != null && !renderer.HasHighlight, "tooltip without highlight");
         return;
 
         Probe Overlay(double now)
@@ -191,7 +228,7 @@ internal static partial class Program
         };
         timer.Start();
         Dispatcher.PushFrame(frame);
-        Check(Colored(true), "both native hover timers draw a larger slice");
+        Check(Colored(true), "both native hover timers push the slice outward");
         wf.HoverAnimationEnabled = wpf.HoverAnimationEnabled = false;
         Check(label == wf.TrackPointer(p.X, p.Y) && label == wpf.TrackPointer(p.X, p.Y) && Colored(false),
             "disabling hover preserves tooltips and clears overlay");

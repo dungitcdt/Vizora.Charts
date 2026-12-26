@@ -1,12 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Vizora.Charts</RootNamespace>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Vizora.Charts.WinForms" />
     <InternalsVisibleTo Include="Vizora.Charts.Wpf" />
+    <InternalsVisibleTo Include="Vizora.Charts.Web" />
     <InternalsVisibleTo Include="Vizora.Charts.Tests" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Drawing" />
     <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <Compile Remove="ChartExport.cs" />
   </ItemGroup>
 </Project>

@@ -118,9 +118,15 @@ public sealed partial class ChartRenderer
         {
             foreach (var slice in slices)
             {
-                if (!slice.Shape.Contains(x, y) && slice.Row?.Contains(x, y) != true)
+                if (!ContainsSlice(slice.Shape, slice.Info, x, y) && slice.Row?.Contains(x, y) != true)
                 {
                     continue;
+                }
+
+                if (currentSeries is { HoverMode: PieHoverMode.None } and not GaugeSeries)
+                {
+                    LeaveHover(now, milliseconds);
+                    return slice.Info.Tooltip;
                 }
 
                 if (incoming?.Key != slice.Info)
@@ -264,9 +270,67 @@ public sealed partial class ChartRenderer
         }
     }
 
-    private static void DrawSliceHover(IHoverCanvas canvas, SliceGeometry g, BarGeometry? row, SliceInfo info, double t)
+    private bool ContainsSlice(SliceGeometry g, SliceInfo info, double x, double y)
+    {
+        // The original target stays active even when the slice moves away from the pointer.
+        if (g.Contains(x, y))
+        {
+            return true;
+        }
+
+        if (pushOut <= 0 || incoming?.Key != info)
+        {
+            return false;
+        }
+
+        var offset = SliceOffset(g, incoming.Strength);
+        return g.Contains(x - offset.X, y - offset.Y);
+    }
+
+    private (double X, double Y) SliceOffset(SliceGeometry g, double strength)
+    {
+        var angle = (g.StartAngle + g.SweepAngle / 2) * Math.PI / 180;
+        var distance = pushOut * strength;
+        return (distance * Math.Cos(angle), distance * Math.Sin(angle));
+    }
+
+    private void DrawSliceHover(IHoverCanvas canvas, SliceGeometry g, BarGeometry? row, SliceInfo info, double t)
     {
         canvas.Opacity = .16 * t;
+        if (row.HasValue)
+        {
+            var r = row.Value;
+            canvas.Fill(r.X, r.Y, r.Width, r.Height, 5, info.Color);
+        }
+
+        if (currentSeries is { HoverMode: PieHoverMode.PushOut } series && series is not GaugeSeries)
+        {
+            if (pushOut <= 0)
+            {
+                return;
+            }
+
+            var (dx, dy) = SliceOffset(g, t);
+            if (canvas is IPieLayerCanvas layers)
+            {
+                layers.PushOut(info.Index, dx, dy);
+                return;
+            }
+
+            // Native controls retain a static base layer below the hover canvas.
+            canvas.Opacity = 1;
+            GaugeSeries.PaintArc(canvas, g, theme.Background, series.CornerRadius);
+            var moved = new SliceGeometry(g.X + dx, g.Y + dy, g.InnerRadius, g.OuterRadius,
+                g.StartAngle, g.SweepAngle, canvas is IPolygonCanvas ? series.CornerRadius : 0);
+            series.DrawSlice(canvas, moved, info, info == SelectedSlice);
+            if (series.ShowLabels && series.LabelPosition == PieLabelPosition.Inside)
+            {
+                DrawPercentage(canvas, series, moved, info);
+            }
+
+            return;
+        }
+
         if (g.Outline != null && canvas is IPolygonCanvas layer)
         {
             layer.FillPolygon(g.Outline, 0xffffff, 255);
@@ -275,12 +339,6 @@ public sealed partial class ChartRenderer
         {
             canvas.FillSector(g, 0xffffff);
         }
-        if (row.HasValue)
-        {
-            var r = row.Value;
-            canvas.Fill(r.X, r.Y, r.Width, r.Height, 5, info.Color);
-        }
-
         canvas.Opacity = t;
         canvas.FillSector(new SliceGeometry(g.X, g.Y, g.OuterRadius - .5, g.OuterRadius + 5 * t,
             g.StartAngle, g.SweepAngle), info.Color);

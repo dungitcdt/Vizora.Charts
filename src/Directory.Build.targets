@@ -1,11 +1,11 @@
 <Project>
   <PropertyGroup>
-    <Version>1.24.0</Version>
-    <PackageVersion>1.24.0</PackageVersion>
+    <Version>1.25.0</Version>
+    <PackageVersion>1.25.0</PackageVersion>
     <Authors>Vizora.Charts</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Description>$(MSBuildProjectName) for .NET Framework 4.8. Animated Cartesian and circular charts with data transitions, hover, selection, pan and zoom.</Description>
-    <PackageTags>chart;net48;desktop</PackageTags>
+    <Description>$(MSBuildProjectName) charting library with a shared model for WinForms, WPF and D3.js on the web.</Description>
+    <PackageTags>charts;winforms;wpf;blazor;d3</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageOutputPath>$(MSBuildThisFileDirectory)..\artifacts\packages</PackageOutputPath>
   </PropertyGroup>

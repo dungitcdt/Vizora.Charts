@@ -1,0 +1,255 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Vizora.Charts.Web
+
+<header>
+    <div class="brand">
+        <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#4846c7"/>
+            <path d="M8 10L16 26L20 18" stroke="white" stroke-width="4" fill="none" stroke-linejoin="round"/>
+            <path d="M20 18L26 7" stroke="#7ff0db" stroke-width="4"/>
+        </svg>
+        Vizora Charts
+    </div>
+    <span class="edition">Web · D3.js</span>
+    <a href="https://github.com/dungitcdt/Vizora.Charts" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+<div class="workspace">
+    <nav aria-label="Thư viện biểu đồ">
+        <div class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>
+            </svg>
+            <input type="search" placeholder="Tìm trong 64 mẫu" aria-label="Tìm biểu đồ"
+                   @bind="query" @bind:event="oninput" />
+        </div>
+        <div class="catalog">
+            @foreach (var group in Groups)
+            {
+                var matches = group.Ids.Where(id => Match(id, group.Name)).ToArray();
+                if (matches.Length == 0)
+                {
+                    continue;
+                }
+
+                var open = query.Length > 0 || expanded.Contains(group.Name);
+                <button class="group" aria-expanded="@(open ? "true" : "false")" @onclick="() => Toggle(group.Name)">
+                    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+                        <path d="@group.Icon" />
+                    </svg>
+                    @group.Name
+                    <span class="count">@matches.Length</span>
+                    <span class="arrow">›</span>
+                </button>
+                @if (open)
+                {
+                    @foreach (var id in matches)
+                    {
+                        <button class="sample @(id == mode ? "active" : "")" aria-current="@(id == mode ? "true" : null)"
+                                @onclick="() => Choose(id)">@Name(id)</button>
+                    }
+                }
+            }
+            @if (!Groups.Any(g => g.Ids.Any(i => Match(i, g.Name))))
+            {
+                <p>Không tìm thấy mẫu phù hợp.</p>
+            }
+        </div>
+    </nav>
+    <main>
+        <div class="toolbar">
+            <div>
+                <span class="crumb">Thư viện biểu đồ &nbsp;/&nbsp; @Groups.First(g => g.Ids.Contains(mode)).Name</span>
+                <h1>@Name(mode)</h1>
+            </div>
+            <div class="actions">
+                <button @onclick="Replay">
+                    <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+                    Phát lại
+                </button>
+                <button @onclick="Update">
+                    <svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg>
+                    Đổi dữ liệu
+                </button>
+                <button class="primary" @onclick="Save">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+                    Tải SVG
+                </button>
+            </div>
+        </div>
+        <section>
+            <div class="settings">
+                <div class="swatches" aria-label="Bảng màu">
+                    @foreach (var color in palette.Colors.Take(5))
+                    {
+                        <i style="@($"background:#{color:X6}")"></i>
+                    }
+                </div>
+                <select @onchange="SetPalette" value="@palette.Name" aria-label="Bảng màu">
+                    @foreach (var item in ChartPalette.All)
+                    {
+                        <option value="@item.Name">@item.Name</option>
+                    }
+                </select>
+                <label><input type="checkbox" @bind="model.Legend.Visible" /> Chú thích</label>
+                @if (model.Series.FirstOrDefault() is CircularSeries pie && pie is not GaugeSeries)
+                {
+                    <label>Rê chuột
+                        <select @bind="pie.HoverMode" aria-label="Hiệu ứng rê chuột">
+                            <option value="PushOut">PushOut</option>
+                            <option value="Outline">Tô viền</option>
+                            <option value="None">Không</option>
+                        </select>
+                    </label>
+                    @if (pie.HoverMode == PieHoverMode.PushOut)
+                    {
+                        <label>
+                            <input type="range" min="0" max="32" step="1" @bind="pie.PushOutDistance"
+                                   aria-label="Khoảng đẩy lát" />
+                            @pie.PushOutDistance px
+                        </label>
+                    }
+                    <label><input type="checkbox" checked="@(pie.LabelPosition == PieLabelPosition.Outside)"
+                                  @onchange="e => Gallery.SetPieLabels(model, e.Value is true, true)" /> Nhãn ngoài</label>
+                    @if (pie.LabelPosition == PieLabelPosition.Outside)
+                    {
+                        <label><input type="checkbox" @bind="pie.ShowLeaderLines" /> Đường nối</label>
+                    }
+                }
+                @if (Gallery.SupportsZoom(mode))
+                {
+                    <div class="zoom">
+                        <button title="Thu nhỏ" @onclick="() => view?.Execute(ChartCommand.ZoomOut)">−</button>
+                        <button title="Phóng to" @onclick="() => view?.Execute(ChartCommand.ZoomIn)">+</button>
+                        <button title="Đặt lại khung nhìn" @onclick="() => view?.Execute(ChartCommand.Reset)">
+                            <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+                        </button>
+                    </div>
+                }
+            </div>
+            <ChartControl @ref="view" Model="model" PointSelected="Selected" Class="plot" Style="" />
+            @if (mode == Gallery.LinkedMode)
+            {
+                <ChartControl Model="detail" Style="height:260px" />
+            }
+            @if (range != null)
+            {
+                <div class="range">
+                    <span>Tháng @(range.Start + 1) – @(range.End + 1)</span>
+                    <input type="range" aria-label="Tháng đầu" min="0" max="@(range.Count - 12)"
+                           value="@range.Start" @oninput="MoveRange" />
+                </div>
+            }
+            <footer>
+                <svg viewBox="0 0 24 24"><path d="M5 3l15 10-7 1-3 7z"/></svg>
+                @Instruction
+            </footer>
+        </section>
+    </main>
+</div>
+
+@code {
+    private static readonly (string Name, string Icon, int[] Ids)[] Groups =
+    {
+        ("Kết hợp", "M3 21V13H7V21M11 21V10H15V21M19 21V8H22V21M2 9L8 5L14 7L22 2", new[] { 2, 16, 6, 7, 59 }),
+        ("Cột", "M3 21V12H7V21ZM10 21V4H14V21ZM17 21V8H21V21Z", new[] { 1, 52, 3, 9, 10, 17, 40, 49, 58 }),
+        ("Đường", "M2 18L8 7L14 13L22 3", new[] { 0, 35, 36, 4, 5 }),
+        ("Thanh", "M4 4H19V7H4ZM4 11H13V14H4ZM4 18H22V21H4Z", new[] { 8, 11, 12, 41, 48, 60 }),
+        ("Vùng", "M2 20V14L8 5L15 12L22 8V20Z", new[] { 13, 37, 38, 39, 57 }),
+        ("Tròn và vòng", "M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22A9 9 0 0 0 14 2Z", new[] { 19, 20, 44, 22, 18, 21, 45 }),
+        ("Điểm và bong bóng", "M3 17a2 2 0 1 0 4 0a2 2 0 0 0-4 0M9 7a3 3 0 1 0 6 0a3 3 0 0 0-6 0M16 14a2 2 0 1 0 4 0a2 2 0 0 0-4 0", new[] { 14, 15 }),
+        ("Radar và Gauge", "M12 2L22 10L18 21H6L2 10ZM12 7L17 11L15 17H9L7 11Z", new[] { 25, 47, 27 }),
+        ("Tài chính", "M6 3V9M4 9H8V16H4ZM6 16V21M16 2V6M14 6H18V14H14ZM16 14V19", new[] { 26, 46, 33 }),
+        ("Phễu", "M2 4H22L14 14V20H10V14ZM6 9H18", new[] { 34, 42, 43 }),
+        ("Bản đồ và phân cấp", "M3 3H21V21H3ZM12 3V21M12 12H21", new[] { 29, 30, 31, 32 }),
+        ("Luồng Sankey", "M3 3V21M21 3V10M21 14V21M3 8C14 8 9 5 21 5M3 12C14 12 9 17 21 17", new[] { 28 }),
+        ("Dữ liệu và tương tác", "M3 4H21V20H3ZM3 10H21M10 10V20", new[] { 50, 51, 53, 54, 55, 56, 23, 24, 61, 62, 63 })
+    };
+
+    private readonly HashSet<string> expanded = new() { "Kết hợp", "Cột" };
+    private readonly ChartModel detail = new();
+    private ChartModel model = new();
+    private ChartPalette palette = ChartPalette.Aurora;
+    private ChartControl? view;
+    private ChartRangeSelector? range;
+    private int mode;
+    private int revision;
+    private string query = "";
+
+    protected override void OnInitialized() => Choose(Gallery.DefaultMode);
+
+    private string Instruction => mode switch
+    {
+        Gallery.DrillMode => "Chọn một cột để xem chi tiết. Dùng nút quay lại để trở về cấp trước.",
+        Gallery.LinkedMode => "Chọn một quý để xem cơ cấu doanh thu theo kênh bên dưới.",
+        Gallery.SelectorMode => "Kéo thanh thời gian để dịch cửa sổ 12 tháng.",
+        30 or 31 or 32 => "Chọn một nhóm để xem chi tiết bên trong.",
+        _ when Gallery.SupportsZoom(mode) => "Di chuột để xem giá trị. Giữ Shift và cuộn để thu phóng, kéo để di chuyển.",
+        _ => "Di chuột để xem giá trị của từng phần."
+    };
+
+    private static string Name(int id) => id == Gallery.ExportMode ? "Xuất SVG" : Gallery.Modes[id];
+
+    private bool Match(int id, string group) => (group + " " + Name(id)).Contains(query.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private void Toggle(string name)
+    {
+        if (!expanded.Remove(name))
+        {
+            expanded.Add(name);
+        }
+    }
+
+    private void Choose(int id)
+    {
+        mode = id;
+        revision = 0;
+        model = new ChartModel();
+        model.Localization.Language = "vi-VN";
+        Gallery.Update(model, mode, revision);
+        ApplySettings();
+    }
+
+    private void Update()
+    {
+        Gallery.UpdateData(model, mode, ++revision);
+        ApplySettings();
+    }
+
+    private void ApplySettings()
+    {
+        model.Legend.Interactive = true;
+        if (model.Series.FirstOrDefault() is CircularSeries pie && pie is not GaugeSeries)
+        {
+            pie.ShowLabels = true;
+        }
+        palette.ApplyTo(model);
+        range = mode == Gallery.SelectorMode ? new ChartRangeSelector(model) : null;
+        range?.Select(0, 11);
+        Selected(null);
+    }
+
+    private void Selected(PointInfo? point)
+    {
+        if (mode == Gallery.LinkedMode)
+        {
+            Gallery.Detail(model, detail, point);
+        }
+    }
+
+    private void MoveRange(ChangeEventArgs e)
+    {
+        var start = int.Parse(e.Value!.ToString()!);
+        range!.Select(start, start + 11);
+    }
+
+    private void SetPalette(ChangeEventArgs e)
+    {
+        palette = ChartPalette.All.First(p => p.Name == e.Value?.ToString());
+        palette.ApplyTo(model);
+    }
+
+    private Task Replay() => view?.ReplayAsync() ?? Task.CompletedTask;
+
+    private Task Save() => view?.DownloadSvgAsync($"vizora-{mode}.svg") ?? Task.CompletedTask;
+}

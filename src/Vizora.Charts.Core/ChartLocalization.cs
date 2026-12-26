@@ -497,6 +497,10 @@ public sealed class ChartLocalization : ObservableObject
         Register(ChartTextKey.DesignerMaximumValue, "Giá trị tối đa", "Maximum value");
         Register(ChartTextKey.DesignerSweepAngle, "Góc quét (°)", "Sweep angle (°)");
         Register(ChartTextKey.DesignerTrackColor, "Màu nền cung", "Track color");
+        Register(ChartTextKey.DesignerPieHoverMode, "Hiệu ứng rê chuột", "Hover effect");
+        Register(ChartTextKey.DesignerPushOutDistance, "Khoảng đẩy lát", "Push-out distance");
+        Register(ChartTextKey.DesignerPushOut, "Đẩy lát", "Push out");
+        Register(ChartTextKey.DesignerOutline, "Tô viền", "Outline");
         Register(ChartTextKey.DesignerSliceOffset, "Khoảng tách lát", "Slice offset");
         Register(ChartTextKey.DesignerLabelPosition, "Vị trí nhãn", "Label position");
         Register(ChartTextKey.DesignerInside, "Bên trong", "Inside");

@@ -165,11 +165,11 @@ public sealed partial class ChartRenderer
                 hits.Add(new Hit(s, point, bounds, (x, y) => bounds.Contains(x, y) ? text : null));
             }
 
-            (canvas as MotionScene)?.Begin(s, plot, 0);
+            (canvas as ISeriesMotionCanvas)?.Begin(s, plot, 0);
             s.DrawRadar(canvas, vertices, Color(s, model.CurrentSeries.IndexOfSeries(s)), theme);
         }
 
-        (canvas as MotionScene)?.End();
+        (canvas as ISeriesMotionCanvas)?.End();
         // Put tick labels between spokes and keep the markers unobstructed.
 
         for (var level = 1; level <= levels; level++)

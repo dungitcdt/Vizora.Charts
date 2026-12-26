@@ -108,7 +108,7 @@ public sealed partial class ChartRenderer
             }
             widths[i] = shaped ? Profile(edges[i]) : points[Math.Min(i, count - 1)].Y!.Value / maximum * plot.Width / 2;
         }
-        var motion = canvas as MotionScene;
+        var motion = canvas as ISeriesMotionCanvas;
         motion?.Begin(series, plot, 0);
         for (var i = 0; i < count; i++)
         {

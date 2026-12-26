@@ -1,0 +1,235 @@
+@using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components
+@implements IAsyncDisposable
+@implements IChartSelectionSource
+@inject IJSRuntime JS
+
+<div @ref="host" class="vizora-chart @Class" style="@Style" tabindex="0"
+     role="group" aria-label="@(Label ?? Model.Title)"></div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ChartModel Model { get; set; } = null!;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string Style { get; set; } = "width:100%;height:420px";
+
+    [Parameter]
+    public bool Animate { get; set; } = true;
+
+    [Parameter]
+    public EventCallback<PointInfo?> PointSelected { get; set; }
+
+    private readonly ChartRenderer renderer = new();
+    private ElementReference host;
+    private IJSObjectReference? module;
+    private DotNetObjectReference<ChartControl>? reference;
+    private ChartModel? current;
+    private int width;
+    private int height;
+    private bool disposed;
+    private bool animateNext;
+    private bool firstFrame;
+    private bool dirty;
+    private int version;
+
+    public PointInfo? SelectedPoint => renderer.SelectedPoint;
+    public SliceInfo? SelectedSlice => renderer.SelectedSlice;
+    public event EventHandler? SelectionChanged;
+
+    protected override void OnInitialized()
+    {
+        renderer.SelectionChanged += Selection;
+    }
+
+    protected override void OnParametersSet()
+    {
+        ArgumentNullException.ThrowIfNull(Model);
+        if (current != Model)
+        {
+            if (current != null)
+            {
+                current.Changed -= Changed;
+            }
+
+            current = Model;
+            current.Changed += Changed;
+            dirty = animateNext = firstFrame = true;
+        }
+    }
+
+    private void Selection(object? sender, EventArgs args)
+    {
+        SelectionChanged?.Invoke(this, args);
+        _ = InvokeAsync(() => PointSelected.InvokeAsync(SelectedPoint));
+    }
+
+    private void Changed(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (!disposed)
+            {
+                animateNext = true;
+                Refresh();
+            }
+        });
+    }
+
+    public void Refresh()
+    {
+        dirty = true;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var imported = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Vizora.Charts.Web/vizora.js");
+            if (disposed)
+            {
+                await imported.DisposeAsync();
+                return;
+            }
+
+            module = imported;
+            reference = DotNetObjectReference.Create(this);
+            await module.InvokeVoidAsync("connect", host, reference);
+        }
+
+        if (disposed || module == null || !dirty || width == 0)
+        {
+            return;
+        }
+
+        var frame = ChartFrame.Draw(renderer, Model, width, height);
+        var animate = Animate && animateNext;
+        var entering = firstFrame;
+        dirty = animateNext = firstFrame = false;
+        await module.InvokeVoidAsync("render", host, frame, animate, ++version, entering);
+    }
+
+    [JSInvokable]
+    public void Resize(int w, int h)
+    {
+        if (disposed || w <= 0 || h <= 0)
+        {
+            return;
+        }
+
+        w = Math.Clamp(w, 150, 8192);
+        h = Math.Clamp(h, 110, 8192);
+        if (width == w && height == h)
+        {
+            return;
+        }
+
+        width = w;
+        height = h;
+        Refresh();
+    }
+
+    [JSInvokable]
+    public object? Hover(int frame, double x, double y)
+    {
+        if (disposed || frame != version || !double.IsFinite(x) || !double.IsFinite(y))
+        {
+            return null;
+        }
+
+        var text = renderer.HoverAt(x, y, ChartRenderer.Now, 0);
+        var canvas = new D3Canvas();
+        renderer.DrawHover(canvas);
+        return new { text, shapes = canvas.Shapes, offset = canvas.HoverOffset };
+    }
+
+    [JSInvokable]
+    public void Input(int frame, string action, double x, double y, double dx, double dy)
+    {
+        if (disposed || frame != version || !double.IsFinite(x) || !double.IsFinite(y)
+            || !double.IsFinite(dx) || !double.IsFinite(dy))
+        {
+            return;
+        }
+
+        switch (action)
+        {
+            case "click":
+                if (!renderer.ClickControl(x, y) && !renderer.ActivateAt(x, y) &&
+                    !renderer.SelectSliceAt(x, y) && renderer.BeginDrag(x, y))
+                {
+                    renderer.EndDrag(x, y);
+                }
+                break;
+            case "pan":
+                renderer.Pan(dx, dy);
+                break;
+            case "zoom":
+                renderer.ZoomAt(dy < 0 ? 1.25 : .8, x, y);
+                break;
+            default:
+                if (Enum.TryParse<ChartCommand>(action, out var command))
+                {
+                    Execute(command);
+                }
+                return;
+        }
+
+        Refresh();
+    }
+
+    public void Execute(ChartCommand command)
+    {
+        if (renderer.Execute(command))
+        {
+            Refresh();
+        }
+    }
+
+    /// <summary>Replays the entry animation in response to an explicit user action.</summary>
+    public async Task ReplayAsync()
+    {
+        if (module != null && Animate && !disposed)
+        {
+            await module.InvokeVoidAsync("replay", host);
+        }
+    }
+
+    public async Task DownloadSvgAsync(string name = "chart.svg")
+    {
+        if (module != null)
+        {
+            await module.InvokeVoidAsync("download", host, name);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        renderer.SelectionChanged -= Selection;
+        if (current != null)
+        {
+            current.Changed -= Changed;
+        }
+
+        reference?.Dispose();
+        if (module != null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The browser has already closed this circuit.
+            }
+        }
+    }
+}

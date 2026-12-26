@@ -1,5 +1,11 @@
 # Lịch sử thay đổi Vizora.Charts
 
+## 1.25.0
+
+- Thêm Vizora.Charts.Web cho Blazor Interactive Server và module D3.js để vẽ SVG từ JSON.
+- Core hỗ trợ net48 và net8.0. Giữ phần xuất file dùng GDI+ trên net48.
+- Thêm bộ sưu tập 64 mẫu web và kiểm thử trình duyệt.
+
 ## 1.24.0
 
 - Thêm NumberFormat, DateFormat, ScaledNumberFormat và ScaleColumns vào ChartModel, Designer và XML.

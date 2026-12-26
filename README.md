@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](README.vi.md) · [WinForms](#winforms) · [WPF](#wpf) · [Chart gallery](#chart-gallery) · [Animation](#animation) · [MIT license](LICENSE)
 
-Build interactive charts for **WinForms and WPF on .NET Framework 4.8**. Both controls use the same C# model, so you can share data, formatting, and custom series across desktop applications.
+Build charts for **WinForms and WPF on .NET Framework 4.8** and **the web on .NET 8 with D3.js**. Share models, data binding, formatting and custom series across all three platforms.
 
 ![Monthly sales in blue columns with a green target line, rendered by the WinForms control](docs/images/winforms-sales.png)
 
@@ -21,9 +21,62 @@ The chart above compares six months of sales against a target. [Create the model
 | Relative sizes in a hierarchy | `TreeMapSeries` |
 | Shares of a total | `PieSeries`, `DoughnutSeries` |
 
+## Web with D3.js
+
+Run the [web gallery](samples/Vizora.Charts.Samples.Web) with the .NET 8 SDK and runtime. Open [localhost:5247](http://127.0.0.1:5247/) to explore 64 samples. The D3 module is bundled locally. Running the demo requires no Node.js or CDN.
+
+```powershell
+dotnet run --project samples/Vizora.Charts.Samples.Web -- --urls http://127.0.0.1:5247
+```
+
+### Blazor Interactive Server
+
+Reference [Vizora.Charts.Web](src/Vizora.Charts.Web) from an ASP.NET Core application with static files and interactive server components enabled. See [Program.cs](samples/Vizora.Charts.Samples.Web/Program.cs) for registration. Create the model inside the interactive component. Use one instance per user.
+
+```razor
+@page "/sales"
+@using Vizora.Charts
+@using Vizora.Charts.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@rendermode InteractiveServer
+
+<ChartControl Model="sales" Style="height:400px;width:100%" />
+
+@code {
+    private readonly ChartModel sales = new() { Title = "Sales" };
+
+    protected override void OnInitialized()
+    {
+        sales.Series.Add(new ColumnSeries
+        {
+            Name = "Revenue",
+            Items = new[] { new ChartPoint("Q1", 18), new ChartPoint("Q2", 27) }
+        });
+    }
+}
+```
+
+The component observes model changes and container resizing. Click to select or drill down, drag to pan, hold Shift while scrolling to zoom, and press Home to reset. The control also supports `PointSelected`, `Execute(ChartCommand)`, and `DownloadSvgAsync()`. The server computes layout and hit tests. D3 animates each series on entry (1 second) and interpolates compatible geometry on updates (720 ms). Set `Animate="false"` to disable motion. Automatic playback respects the browser's reduced-motion setting. Use `ReplayAsync()` or the standalone module's `replay(host)` for an explicit replay. SVG downloads always capture the final state. Text measurement is approximate, so wrapping can differ from desktop. The desktop designer and `ChartExport.Pdf` remain specific to .NET Framework 4.8.
+
+### Plain HTML or MVC
+
+Return `Results.Ok(ChartFrame.Create(model, width, height))` from a Minimal API endpoint using ASP.NET Core's default camel-case JSON. The demo provides the following working endpoint. This standalone mode renders a snapshot. Fetch and render again on data changes. Use Blazor for interactive hit testing.
+
+```html
+<div id="sales" style="height:400px"></div>
+<script type="module">
+    import { render, download } from "./_content/Vizora.Charts.Web/vizora.js";
+    const response = await fetch("/api/charts/2?width=960&height=400");
+    if (!response.ok) throw new Error("Chart request failed");
+    render(document.querySelector("#sales"), await response.json());
+</script>
+```
+
+See [browser tests and D3 build instructions](tools/web/README.md).
+
 ## Try the demos
 
-On Windows, install the .NET Framework 4.8 Developer Pack and a .NET SDK with C# 10 support. In Visual Studio, select the **.NET desktop development** workload. Open [Vizora.Charts.sln](Vizora.Charts.sln) and choose either sample as the startup project, or run these commands from PowerShell.
+On Windows, install the .NET Framework 4.8 Developer Pack and the .NET 8 SDK or newer with the .NET 8 runtime. In Visual Studio, select the **.NET desktop development** workload. Open [Vizora.Charts.sln](Vizora.Charts.sln) and choose either sample as the startup project, or run these commands from PowerShell.
 
 ```powershell
 git clone https://github.com/dungitcdt/Vizora.Charts.git
@@ -362,16 +415,16 @@ In the Pie demo, enable **Nhãn ngoài** (outside labels) and **Đường nối*
 
 **From source**, reference [Core](src/Vizora.Charts.Core) and either [WinForms](src/Vizora.Charts.WinForms) or [WPF](src/Vizora.Charts.Wpf). The Core assembly exposes the `Vizora.Charts` namespace.
 
-**From local NuGet packages**, run `.\release.ps1` in the repository root. The script builds and tests the solution and creates three packages in `artifacts\packages`. Both UI packages depend on Core. Run the matching command for your application, adjusting the project path.
+**From local NuGet packages**, run `.\release.ps1` in the repository root. The script builds and tests the solution and creates four packages in `artifacts\packages`. All three UI packages depend on Core. Run the matching command for your application, adjusting the project path.
 
 ```powershell
 $feed = (Resolve-Path .\artifacts\packages).Path
 
 # WinForms
-dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.24.0 --source $feed
+dotnet add ..\SalesForms\SalesForms.csproj package Vizora.Charts.WinForms --version 1.25.0 --source $feed
 
 # WPF
-dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.24.0 --source $feed
+dotnet add ..\SalesDesktop\SalesDesktop.csproj package Vizora.Charts.Wpf --version 1.25.0 --source $feed
 ```
 
 ## Create the model
@@ -638,6 +691,8 @@ progress.Series.Add(new GaugeSeries
 ```
 
 For PieSeries and DoughnutSeries, set `LabelPosition = PieLabelPosition.Outside` to move percentages outside. Set `ShowLeaderLines = false` to hide connectors while keeping labels visible. Labels default to Inside and connectors default to enabled for outside labels.
+
+Pie and doughnut slices move outward on hover by default. Set `HoverMode = PieHoverMode.PushOut` and `PushOutDistance = 10` to adjust the offset in device-independent pixels. The chart limits the distance to fit the available space. Use `PieHoverMode.Outline` for the original highlight or `PieHoverMode.None` to keep only the tooltip. `ExplodeDistance` controls permanent separation independently.
 
 ## Line and area styles
 

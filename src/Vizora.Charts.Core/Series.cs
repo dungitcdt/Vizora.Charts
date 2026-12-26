@@ -391,7 +391,7 @@ public class ColumnSeries : SeriesBase, IRangeSeries
 
             if (bar is { Width: > 0, Height: > 0 })
             {
-                var scene = context.Canvas as MotionScene;
+                var scene = context.Canvas as ISeriesMotionCanvas;
                 if (scene != null && point.IsRange)
                 {
                     scene.BarOrigin = start;

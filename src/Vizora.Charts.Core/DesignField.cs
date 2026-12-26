@@ -351,6 +351,9 @@ internal sealed partial class DesignField
             else
             {
                 yield return Number("SweepAngle", "Góc quét (°)", () => pie.SweepAngle, v => pie.SweepAngle = v);
+                yield return Choice("HoverMode", "Hiệu ứng rê chuột", () => pie.HoverMode, v => pie.HoverMode = v,
+                    "Đẩy lát", "Tô viền", "Không");
+                yield return Number("PushOutDistance", "Khoảng đẩy lát", () => pie.PushOutDistance, v => pie.PushOutDistance = v);
                 yield return Number("ExplodeDistance", "Khoảng tách lát", () => pie.ExplodeDistance, v => pie.ExplodeDistance = v);
                 yield return Number("CornerRadius", "Bo góc", () => pie.CornerRadius, v => pie.CornerRadius = v);
                 yield return Choice("LabelPosition", "Vị trí nhãn", () => pie.LabelPosition, v => pie.LabelPosition = v,

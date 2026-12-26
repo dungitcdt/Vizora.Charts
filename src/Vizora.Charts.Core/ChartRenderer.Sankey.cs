@@ -56,7 +56,7 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        var motion = canvas as MotionScene;
+        var motion = canvas as ISeriesMotionCanvas;
         motion?.Begin(series, plot, 0);
         foreach (var edge in graph.Links)
         {

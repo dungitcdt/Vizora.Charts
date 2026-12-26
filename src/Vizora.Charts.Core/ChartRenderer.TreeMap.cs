@@ -126,7 +126,7 @@ public sealed partial class ChartRenderer
             ? Math.Min(plot.Width * .24, level.Children.Max(n => canvas.Measure(n.Name, size, true)) + 20)
             : size * 1.5 + 10;
         TreeMapLayoutEngine.Arrange(level, plot, series.Layout, series.ShowGroupLabels ? headerSize : 0);
-        var motion = canvas as MotionScene;
+        var motion = canvas as ISeriesMotionCanvas;
         motion?.Begin(series, plot, 0);
         foreach (var (point, tile) in layout.Leaves)
         {

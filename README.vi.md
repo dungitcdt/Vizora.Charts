@@ -1,10 +1,63 @@
-# Vizora.Charts 1.24.0
+# Vizora.Charts 1.25.0
 
 [English](README.md) · **Tiếng Việt** · [Thư viện hình ảnh](#thư-viện-hình-ảnh)
 
-Thư viện biểu đồ Cartesian, Radar, Pie, Doughnut và Gauge cho WinForms và WPF trên .NET Framework 4.8. Hai nền tảng dùng chung Core, không cần package đồ họa ngoài.
+Vizora.Charts hỗ trợ WinForms và WPF trên .NET Framework 4.8 cùng nền tảng web trên .NET 8 với D3.js. Cả ba dùng chung ChartModel, cấu hình hiển thị và dữ liệu.
 
 ![Hiệu ứng hiển thị và đổi dữ liệu của Vizora.Charts](Motion.gif)
+
+## Web với D3.js
+
+Chạy [demo web](samples/Vizora.Charts.Samples.Web) với SDK và runtime .NET 8 rồi mở [localhost:5247](http://127.0.0.1:5247/). Có 64 mẫu dùng chung dữ liệu với desktop. D3 được đóng gói sẵn, chạy demo không cần Node.js hay CDN.
+
+```powershell
+dotnet run --project samples/Vizora.Charts.Samples.Web -- --urls http://127.0.0.1:5247
+```
+
+### Blazor Interactive Server
+
+Thêm tham chiếu [Vizora.Charts.Web](src/Vizora.Charts.Web) vào dự án ASP.NET Core. Bật static files và Interactive Server theo [Program.cs](samples/Vizora.Charts.Samples.Web/Program.cs). Khởi tạo model riêng cho từng người dùng bên trong component tương tác.
+
+```razor
+@page "/sales"
+@using Vizora.Charts
+@using Vizora.Charts.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@rendermode InteractiveServer
+
+<ChartControl Model="sales" Style="height:400px;width:100%" />
+
+@code {
+    private readonly ChartModel sales = new() { Title = "Sales" };
+
+    protected override void OnInitialized()
+    {
+        sales.Series.Add(new ColumnSeries
+        {
+            Name = "Revenue",
+            Items = new[] { new ChartPoint("Q1", 18), new ChartPoint("Q2", 27) }
+        });
+    }
+}
+```
+
+Biểu đồ tự cập nhật theo model và kích thước vùng chứa. Nhấp để chọn hoặc đi sâu vào nhóm, kéo để di chuyển, giữ Shift và cuộn để thu phóng, nhấn Home để đặt lại. Component hỗ trợ `PointSelected`, `Execute(ChartCommand)` và `DownloadSvgAsync()`. Server tính bố cục và xác định điểm dữ liệu dưới con trỏ. D3 tạo chuyển động cho từng chuỗi khi mở (1 giây) và chuyển từ hình cũ sang hình mới khi cập nhật dữ liệu tương thích (720 ms). Đặt `Animate="false"` để tắt. Biểu đồ không tự chạy hiệu ứng khi trình duyệt bật chế độ giảm chuyển động. Dùng nút **Phát lại**, `ReplayAsync()` hoặc `replay(host)` trong JavaScript để chủ động phát lại. Tệp SVG tải xuống luôn chứa trạng thái cuối. Độ rộng chữ được ước tính nên ngắt dòng có thể khác desktop. Designer và `ChartExport.Pdf` vẫn dành cho .NET Framework 4.8.
+
+### HTML hoặc MVC
+
+Trả về `Results.Ok(ChartFrame.Create(model, width, height))` từ Minimal API với JSON camelCase mặc định của ASP.NET Core. Ví dụ dưới đây dùng API của demo. Bản HTML này vẽ ảnh chụp dữ liệu tại thời điểm gọi API. Khi dữ liệu thay đổi, gọi lại API và `render`. Dùng Blazor để tương tác với điểm dữ liệu.
+
+```html
+<div id="sales" style="height:400px"></div>
+<script type="module">
+    import { render, download } from "./_content/Vizora.Charts.Web/vizora.js";
+    const response = await fetch("/api/charts/2?width=960&height=400");
+    if (!response.ok) throw new Error("Chart request failed");
+    render(document.querySelector("#sales"), await response.json());
+</script>
+```
+
+Xem [hướng dẫn kiểm thử và đóng gói D3](tools/web/README.md).
 
 ## Căn theo pixel (1.23)
 
@@ -312,10 +365,10 @@ Trong demo Pie, bật **Nhãn ngoài** rồi chọn **Đường nối**. Bỏ ch
 
 ## Cài từ gói NuGet cục bộ
 
-Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.24.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
+Tại thư mục solution, chạy `.\release.ps1` để tạo các gói trong `artifacts/packages`. Thêm thư mục này vào nguồn NuGet của Visual Studio. Cài Vizora.Charts.WinForms hoặc Vizora.Charts.Wpf phiên bản 1.25.0. NuGet tự cài Vizora.Charts.Core từ cùng thư mục. Ví dụ PowerShell khi thư mục ứng dụng WinForms nằm cạnh thư mục Vizora.Charts
 
 ~~~powershell
-dotnet add package Vizora.Charts.WinForms --version 1.24.0 --source "..\Vizora.Charts\artifacts\packages"
+dotnet add package Vizora.Charts.WinForms --version 1.25.0 --source "..\Vizora.Charts\artifacts\packages"
 ~~~
 
 Ứng dụng WPF dùng lệnh tương tự với tên Vizora.Charts.Wpf. Để chuyển gói sang máy khác, sao chép cả ba tệp .nupkg. Hai ứng dụng kiểm tra trong tests/Smoke.WinForms và tests/Smoke.Wpf chỉ tham chiếu gói UI.
@@ -572,6 +625,8 @@ progress.Series.Add(new GaugeSeries
 ```
 
 Với PieSeries và DoughnutSeries, đặt `LabelPosition = PieLabelPosition.Outside` để đưa phần trăm ra ngoài. Đặt `ShowLeaderLines = false` để ẩn đường nối mà vẫn giữ nhãn. Mặc định nhãn nằm bên trong và đường nối được bật khi chuyển ra ngoài.
+
+Mặc định khi rê chuột, lát Pie và Doughnut dịch ra ngoài 10 px. Đặt `HoverMode = PieHoverMode.PushOut` và chỉnh `PushOutDistance` theo đơn vị pixel độc lập với DPI. Chart giới hạn khoảng đẩy theo không gian còn trống. Chọn `PieHoverMode.Outline` để dùng hiệu ứng viền cũ hoặc `PieHoverMode.None` để chỉ hiện tooltip. `ExplodeDistance` vẫn điều chỉnh khoảng tách cố định giữa các lát.
 
 ## Đường, vùng và bảng thuộc tính
 

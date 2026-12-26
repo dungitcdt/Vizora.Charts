@@ -494,7 +494,7 @@ public sealed partial class ChartModel : ObservableObject
         };
     }
 
-    private void OnChanged(object sender, PropertyChangedEventArgs e)
+    private void OnChanged(object? sender, PropertyChangedEventArgs e)
     {
         if ((sender == this && e.PropertyName == nameof(DataSource)) ||
             (sender == this && e.PropertyName == nameof(Localization) && DataBindingError != null) ||

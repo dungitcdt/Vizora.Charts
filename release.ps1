@@ -18,7 +18,7 @@ try {
     $diff = Compare-Object -CaseSensitive (Get-Content -Encoding utf8 PublicAPI.txt) $api
     if ($diff) { $diff | Format-Table; throw 'API differs from PublicAPI.txt' }
     Write-Output "Public API verified: $($api.Count)"
-    foreach ($name in 'Core','WinForms','Wpf') {
+    foreach ($name in 'Core','WinForms','Wpf','Web') {
         Invoke-VizoraSdk pack "src\Vizora.Charts.$name\Vizora.Charts.$name.csproj" -c Release --no-build --disable-build-servers --verbosity minimal
     }
     $feed = (Resolve-Path 'artifacts\packages').Path

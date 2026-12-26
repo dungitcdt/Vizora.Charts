@@ -4,9 +4,22 @@ using System.Linq;
 
 namespace Vizora.Charts;
 
+// Optional drawing hooks shared by the desktop recorder and browser animation renderer.
+internal interface ISeriesMotionCanvas
+{
+    double? BarOrigin
+    {
+        get; set;
+    }
+
+    void Begin(SeriesBase series, BarGeometry plot, double baseline);
+    void End();
+    void FillGauge(SliceGeometry sector, int color, double corner);
+}
+
 // Record one layout, including native text measurements. Frames only replay geometry.
 // Nothing here owns a Graphics, DrawingContext, control or timer.
-internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
+internal sealed class MotionScene : ISeriesMotionCanvas, IPolygonCanvas, ICircularCanvas, IClipCanvas, IChartFontCanvas, IChartTextDefaults, IRotatedTextCanvas
 {
     private enum Kind
     {
@@ -342,7 +355,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     private readonly List<Action<IHoverCanvas>> before = new(), after = new();
     private readonly List<Track> tracks = new();
     private Track? active;
-    internal double? BarOrigin
+    public double? BarOrigin
     {
         get; set;
     }
@@ -359,7 +372,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         measuring = null;
     }
 
-    internal void Begin(SeriesBase series, BarGeometry plot, double baseline)
+    public void Begin(SeriesBase series, BarGeometry plot, double baseline)
     {
         fadeLabels |= series.DataLabel.Visible || series is CircularSeries or SankeySeries or HeatMapSeries or TreeMapSeries
             or WaterfallSeries or FunnelSeries or ColumnSeries { RangeLabels: not RangeLabelMode.None };
@@ -368,7 +381,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
         tracks.Add(active);
     }
 
-    internal void End() => active = null;
+    public void End() => active = null;
     internal bool Matches(MotionScene previous) => tracks.Count == previous.tracks.Count && tracks.Select((track, i) => track.SameType(previous.tracks[i])).All(same => same);
 
     internal void ContinueFrom(MotionScene previous)
@@ -523,7 +536,7 @@ internal sealed class MotionScene : IPolygonCanvas, ICircularCanvas, IClipCanvas
     public void FillSector(SliceGeometry sector, int color)
         => FillGauge(sector, color, 0);
 
-    internal void FillGauge(SliceGeometry sector, int color, double corner)
+    public void FillGauge(SliceGeometry sector, int color, double corner)
         => Add(new Shape
         {
             Kind = Kind.Sector,

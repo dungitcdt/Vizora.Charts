@@ -338,4 +338,8 @@ public enum ChartTextKey
     DesignerY3Axis = 332,
     DesignerY4Axis = 333,
     DesignerAverageTemplate = 334,
+    DesignerPieHoverMode = 335,
+    DesignerPushOutDistance = 336,
+    DesignerPushOut = 337,
+    DesignerOutline = 338,
 }

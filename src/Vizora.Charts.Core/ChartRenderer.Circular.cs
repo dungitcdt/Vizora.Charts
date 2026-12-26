@@ -4,11 +4,20 @@ using System.Linq;
 
 namespace Vizora.Charts;
 
+// Retained renderers can move the original slice and its label as a unit.
+internal interface IPieLayerCanvas
+{
+    void BeginSlice(int index);
+    void EndSlice();
+    void PushOut(int index, double dx, double dy);
+}
+
 public sealed partial class ChartRenderer
 {
     private readonly List<(SliceGeometry Shape, SliceInfo Info, BarGeometry? Row)> slices = new();
     private CircularSeries? selectedSeries;
     private CircularSeries? currentSeries;
+    private double pushOut;
     public SliceInfo? SelectedSlice
     {
         get; private set;
@@ -19,7 +28,7 @@ public sealed partial class ChartRenderer
     {
         foreach (var item in slices)
         {
-            if (item.Shape.Contains(x, y) || item.Row?.Contains(x, y) == true)
+            if (ContainsSlice(item.Shape, item.Info, x, y) || item.Row?.Contains(x, y) == true)
             {
                 return item.Info;
             }
@@ -92,6 +101,7 @@ public sealed partial class ChartRenderer
     private void DrawCircular(ICircularCanvas canvas, ChartModel model, CircularSeries series, double width, double height)
     {
         currentSeries = series;
+        pushOut = 0;
         var top = 12d;
         if (!string.IsNullOrWhiteSpace(model.Title))
         {
@@ -193,8 +203,16 @@ public sealed partial class ChartRenderer
         {
             return;
         }
+        // Keep room for the selected slice (+8) as well as the hover offset.
+        if (series.HoverMode == PieHoverMode.PushOut)
+        {
+            pushOut = Math.Min(series.PushOutDistance, Math.Min(radius * .35, radius - 18 + 6));
+            radius -= Math.Max(0, pushOut - 6);
+        }
+
+        var layers = pushOut > 0 ? canvas as IPieLayerCanvas : null;
         var hole = radius * series.InnerRadiusRatio;
-        (canvas as MotionScene)?.Begin(series, default, start);
+        (canvas as ISeriesMotionCanvas)?.Begin(series, default, start);
         var sum = 0d;
         var angle = start;
         for (var n = 0; n < indexes.Count; n++)
@@ -211,13 +229,15 @@ public sealed partial class ChartRenderer
             slices.Add((geometry, info, row));
             if (end > angle)
             {
+                layers?.BeginSlice(info.Index);
                 series.DrawSlice(canvas, geometry, info, selected);
+                layers?.EndSlice();
             }
 
             angle = end;
         }
 
-        (canvas as MotionScene)?.End();
+        (canvas as ISeriesMotionCanvas)?.End();
         for (var i = 0; i < slices.Count; i++)
         {
             var item = slices[i];
@@ -233,7 +253,9 @@ public sealed partial class ChartRenderer
 
             if (series.ShowLabels && !outside)
             {
+                layers?.BeginSlice(item.Info.Index);
                 DrawPercentage(canvas, series, g, item.Info);
+                layers?.EndSlice();
             }
         }
 

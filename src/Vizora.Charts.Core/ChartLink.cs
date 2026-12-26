@@ -31,7 +31,7 @@ public sealed class ChartLink : IDisposable
         source.SelectionChanged += Changed;
     }
 
-    private void Changed(object sender, EventArgs args) => Refresh();
+    private void Changed(object? sender, EventArgs args) => Refresh();
 
     public void Refresh()
     {

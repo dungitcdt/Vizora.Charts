@@ -176,7 +176,7 @@ public sealed partial class ChartModel
             }
         }
 
-        public bool Equals(INotifyPropertyChanged x, INotifyPropertyChanged y) => ReferenceEquals(x, y);
+        public bool Equals(INotifyPropertyChanged? x, INotifyPropertyChanged? y) => ReferenceEquals(x, y);
         public int GetHashCode(INotifyPropertyChanged item) => RuntimeHelpers.GetHashCode(item);
 
         internal void ObserveRows(object[] rows)
@@ -212,11 +212,11 @@ public sealed partial class ChartModel
             ObserveRows(Array.Empty<object>());
         }
 
-        private void ListChanged(object sender, ListChangedEventArgs e) => Update(sender);
-        private void CollectionChanged(object sender, NotifyCollectionChangedEventArgs e) => Update(sender);
-        private void ItemChanged(object sender, PropertyChangedEventArgs e) => Update(sender, false);
+        private void ListChanged(object? sender, ListChangedEventArgs e) => Update(sender);
+        private void CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Update(sender);
+        private void ItemChanged(object? sender, PropertyChangedEventArgs e) => Update(sender, false);
 
-        private void Update(object sender, bool updateSubscriptions = true)
+        private void Update(object? sender, bool updateSubscriptions = true)
         {
             if (target.TryGetTarget(out var model))
             {
