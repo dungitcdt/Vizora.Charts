@@ -501,6 +501,8 @@ public sealed class ChartLocalization : ObservableObject
         Register(ChartTextKey.DesignerPushOutDistance, "Khoảng đẩy lát", "Push-out distance");
         Register(ChartTextKey.DesignerPushOut, "Đẩy lát", "Push out");
         Register(ChartTextKey.DesignerOutline, "Tô viền", "Outline");
+        Register(ChartTextKey.DesignerSeparatorWidth, "Độ rộng đường phân cách", "Separator width");
+        Register(ChartTextKey.DesignerSeparatorColor, "Màu đường phân cách", "Separator color");
         Register(ChartTextKey.DesignerSliceOffset, "Khoảng tách lát", "Slice offset");
         Register(ChartTextKey.DesignerLabelPosition, "Vị trí nhãn", "Label position");
         Register(ChartTextKey.DesignerInside, "Bên trong", "Inside");

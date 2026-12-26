@@ -354,6 +354,8 @@ internal sealed partial class DesignField
                 yield return Choice("HoverMode", "Hiệu ứng rê chuột", () => pie.HoverMode, v => pie.HoverMode = v,
                     "Đẩy lát", "Tô viền", "Không");
                 yield return Number("PushOutDistance", "Khoảng đẩy lát", () => pie.PushOutDistance, v => pie.PushOutDistance = v);
+                yield return Number("SeparatorWidth", "Độ rộng đường phân cách", () => pie.SeparatorWidth, v => pie.SeparatorWidth = v);
+                yield return Color("SeparatorColor", "Màu đường phân cách", () => pie.SeparatorColor, v => pie.SeparatorColor = v);
                 yield return Number("ExplodeDistance", "Khoảng tách lát", () => pie.ExplodeDistance, v => pie.ExplodeDistance = v);
                 yield return Number("CornerRadius", "Bo góc", () => pie.CornerRadius, v => pie.CornerRadius = v);
                 yield return Choice("LabelPosition", "Vị trí nhãn", () => pie.LabelPosition, v => pie.LabelPosition = v,

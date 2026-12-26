@@ -243,12 +243,15 @@ public sealed partial class ChartRenderer
             var item = slices[i];
             var g = item.Shape;
             var previous = slices[(i + slices.Count - 1) % slices.Count].Shape;
-            var separator = Math.Min(2, Math.Min(previous.SweepAngle, g.SweepAngle) * radius * Math.PI / 540);
-            if (slices.Count > 1 && separator >= .75 && explode == 0 && (i > 0 || sweep == 360))
+            // Limit the stroke to one third of the smaller adjacent arc.
+            var limit = Math.Min(previous.SweepAngle, g.SweepAngle) * radius * Math.PI / 540;
+            if (series.SeparatorWidth > 0 && slices.Count > 1 && limit >= .75 && explode == 0 &&
+                (i > 0 || sweep == 360))
             {
                 var a = g.At(g.StartAngle, hole);
                 var b = g.At(g.StartAngle, Math.Max(g.OuterRadius, previous.OuterRadius));
-                canvas.Line(a.X, a.Y, b.X, b.Y, theme.Background, separator);
+                canvas.Line(a.X, a.Y, b.X, b.Y, series.SeparatorColor ?? theme.Background,
+                    Math.Min(series.SeparatorWidth, limit));
             }
 
             if (series.ShowLabels && !outside)

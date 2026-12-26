@@ -1,0 +1,255 @@
+<header>
+    <div class="brand"><i></i>Vizora<span>Charts</span></div>
+    <small>Angular 21 &nbsp; / &nbsp; D3.js</small>
+</header>
+<main>
+    <div class="heading">
+        <div>
+            <small>THƯ VIỆN BIỂU ĐỒ</small>
+            <h1>{{info[0]}}</h1>
+        </div>
+        <div class="actions">
+            <button (click)="chart.download(type + '.svg')">Tải SVG</button>
+            <button class="primary" (click)="data = generate(); change()">Đổi dữ liệu</button>
+        </div>
+    </div>
+    <section>
+        <div class="sections">
+            @for (name of sections;track name;let i=$index) {
+            <button [class.selected]="section===i" (click)="choose(i,i?scenarios[i-1][0]:'')">{{name}}</button>
+            }
+        </div>
+        <nav [class.samples]="section>0">
+            @if(section){ @for (item of scenarios[section-1];track item) {
+            <button [class.active]="sample===item" (click)="choose(section,item)">{{item}}</button>
+            } } @else { @for (item of types; track item) {
+            <button [class.active]="type === item" (click)="change(item)">{{item}}</button>
+            } }
+        </nav>
+        <div class="panel">
+            <article>
+                <div class="crumb">
+                    @if (detail) {
+                    <button (click)="chart.drillUp(); detail = selection = ''">‹ Tất cả</button>
+                    <b>{{detail}}</b>
+                    } @else {
+                    <b><span class="kind">{{type}}</span></b>
+                    }
+                    <span>{{info[1]}}</span>
+                </div>
+                <vizora-chart
+                    #chart
+                    [attr.aria-label]="info[0]"
+                    [options]="options"
+                    [class.linked]="sample==='Linked Charts'"
+                    [series]="series"
+                    [dataSource]="data"
+                    [animation]="animation"
+                    (pointClick)="select($event)"
+                />
+                @if (sample==='Linked Charts'){
+                <vizora-chart
+                    class="linked"
+                    aria-label="Đại lý"
+                    [options]="peerOptions"
+                    [series]="peerSeries"
+                    [dataSource]="data"
+                    [animation]="animation"
+                />
+                }
+                <footer aria-live="polite">{{selection || info[2]}}</footer>
+            </article>
+            <aside>
+                <h2>Tùy chỉnh</h2>
+                @if (type==='pie' || type==='doughnut') {
+                    @if (series[0].explodeDistance) {
+                        <p>Đặt Tách lát về 0 để hiện đường phân cách.</p>
+                    } @else {
+                        <label>Phân cách · {{separatorWidth}} px
+                            <input #separator type="range" min="0" max="12" step="0.5" aria-label="Độ rộng đường phân cách"
+                                [value]="separatorWidth" (change)="separatorWidth=separator.valueAsNumber;change()">
+                        </label>
+                        <label class="check">
+                            <input #tint type="color" aria-label="Màu đường phân cách"
+                                [value]="separatorColor ?? '#ffffff'" (change)="separatorColor=tint.value;change()">
+                            Màu phân cách
+                        </label>
+                        @if (separatorColor) {
+                            <button (click)="separatorColor=null;change()">Theo màu nền</button>
+                        }
+                    }
+                }
+                @if(sample==='Histogram'){
+                <label
+                    >Số khoảng · {{settings.bins}}
+                    <input
+                        #bins
+                        type="range"
+                        min="4"
+                        max="24"
+                        [value]="settings.bins"
+                        (change)="settings.bins=bins.valueAsNumber;change()"
+                    />
+                </label>
+                } @if(sample==='Outside Pie'||sample==='Exploded Pie'||sample==='Half Doughnut'){
+                <label
+                    >Tách lát · {{settings.explode}} px
+                    <input
+                        #explode
+                        type="range"
+                        min="0"
+                        max="30"
+                        [value]="settings.explode"
+                        (input)="settings.explode=explode.valueAsNumber;change()"
+                    />
+                </label>
+                } @if(sample==='Outside Pie'){
+                <label class="check"
+                    ><input
+                        type="checkbox"
+                        [checked]="settings.connectors"
+                        (change)="settings.connectors=!settings.connectors;change()"
+                    />Đường nối</label
+                >
+                } @if(sample==='Pivot'){
+                <label
+                    >Tổng hợp<select
+                        #aggregate
+                        [value]="settings.aggregate"
+                        (change)="settings.aggregate=$any(aggregate.value);change()"
+                    >
+                        <option value="sum">Tổng</option>
+                        <option value="average">Trung bình</option>
+                        <option value="count">Đếm</option>
+                        <option value="min">Nhỏ nhất</option>
+                        <option value="max">Lớn nhất</option>
+                    </select></label
+                >
+                } @if(sample==='Numeric Scale'){
+                <label
+                    >Đơn vị<select
+                        #unit
+                        [value]="settings.scale"
+                        (change)="settings.scale=$any(unit.value);change()"
+                    >
+                        <option value="none">Gốc</option>
+                        <option value="thousand">Nghìn</option>
+                        <option value="million">Triệu</option>
+                        <option value="billion">Tỷ</option>
+                    </select></label
+                >
+                <label
+                    >Số lẻ · {{settings.decimals}}<input
+                        #dec
+                        type="range"
+                        min="0"
+                        max="4"
+                        [value]="settings.decimals"
+                        (input)="settings.decimals=dec.valueAsNumber;change()"
+                /></label>
+                } @if(sample==='Data Labels'){
+                <label class="check"
+                    ><input
+                        type="checkbox"
+                        [checked]="settings.labels"
+                        (change)="settings.labels=!settings.labels;change()"
+                    />Nhãn dữ liệu</label
+                >
+                } @if(sample==='Legend'){
+                <label class="check"
+                    ><input
+                        type="checkbox"
+                        [checked]="settings.legend"
+                        (change)="settings.legend=!settings.legend;change()"
+                    />Chú thích</label
+                >
+                <label
+                    >Vị trí<select
+                        #pos
+                        [value]="settings.position"
+                        (change)="settings.position=$any(pos.value);change()"
+                    >
+                        <option value="top">Trên</option>
+                        <option value="bottom">Dưới</option>
+                        <option value="left">Trái</option>
+                        <option value="right">Phải</option>
+                    </select></label
+                >
+                } @if(sample==='Reference Lines'){
+                <label class="check"
+                    ><input
+                        type="checkbox"
+                        [checked]="settings.guides"
+                        (change)="settings.guides=!settings.guides;change()"
+                    />Đường và dải chuẩn</label
+                >
+                } @else if(section===4){
+                <label class="check"
+                    ><input
+                        type="checkbox"
+                        [checked]="settings.shared"
+                        (change)="settings.shared=!settings.shared;change()"
+                    />Tooltip chung</label
+                >
+                } @if (['treemap','candlestick','radar','funnel'].includes(type)) {
+                <label
+                    >Kiểu hiển thị
+                    <select #variant [value]="style" (change)="style = variant.value; change()">
+                        @switch (type) { @case ('treemap') {
+                        <option value="">Squarified</option>
+                        <option value="horizontal">Horizontal</option>
+                        <option value="vertical">Vertical</option>
+                        } @case ('candlestick') {
+                        <option value="">Nến</option>
+                        <option value="ohlc">OHLC</option>
+                        } @case ('radar') {
+                        <option value="">Đa giác</option>
+                        <option value="circle">Tròn</option>
+                        } @case ('funnel') {
+                        <option value="">Phễu</option>
+                        <option value="pyramid">Kim tự tháp</option>
+                        } }
+                    </select>
+                </label>
+                } @if (round) {
+                <label
+                    >Rê chuột
+                    <select #mode [value]="hover" (change)="changeHover(mode.value)">
+                        <option value="pushOut">PushOut</option>
+                        <option value="outline">Tô viền</option>
+                        <option value="none">Không</option>
+                    </select>
+                </label>
+                @if (hover === 'pushOut') {
+                <label
+                    >Khoảng đẩy · {{distance}} px
+                    <input
+                        #slider
+                        type="range"
+                        min="0"
+                        max="36"
+                        [value]="distance"
+                        (input)="distance = slider.valueAsNumber; change()"
+                    />
+                </label>
+                } } @else if (canZoom) {
+                <div class="actions">
+                    <button (click)="chart.zoom(0.5)">−</button>
+                    <button (click)="chart.zoom(2)">+</button>
+                    <button (click)="chart.reset(); detail = selection = ''">Đặt lại</button>
+                </div>
+                <p>Giữ Shift và cuộn để thu phóng. Kéo biểu đồ để di chuyển.</p>
+                }
+                <label class="check"
+                    ><input
+                        type="checkbox"
+                        [checked]="animation"
+                        (change)="animation = !animation; detail = selection = ''"
+                    />
+                    Animation</label
+                >
+                <button (click)="chart.replay()">↻ &nbsp; Phát lại</button>
+            </aside>
+        </div>
+    </section>
+</main>

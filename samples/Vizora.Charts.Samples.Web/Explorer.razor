@@ -94,6 +94,22 @@
                 <label><input type="checkbox" @bind="model.Legend.Visible" /> Chú thích</label>
                 @if (model.Series.FirstOrDefault() is CircularSeries pie && pie is not GaugeSeries)
                 {
+                    @if (pie.ExplodeDistance == 0)
+                    {
+                        <label>Phân cách
+                            <input type="range" min="0" max="12" step="0.5" @bind="pie.SeparatorWidth"
+                                   aria-label="Độ rộng đường phân cách" />
+                            @pie.SeparatorWidth px
+                        </label>
+                        <label>Màu phân cách
+                            <input type="color" value="@($"#{(pie.SeparatorColor ?? model.Theme.Background):X6}")"
+                                   @onchange="e => pie.SeparatorColor = Convert.ToInt32(e.Value!.ToString()!.Substring(1), 16)" />
+                        </label>
+                        @if (pie.SeparatorColor.HasValue)
+                        {
+                            <button @onclick="() => pie.SeparatorColor = null">Theo màu nền</button>
+                        }
+                    }
                     <label>Rê chuột
                         <select @bind="pie.HoverMode" aria-label="Hiệu ứng rê chuột">
                             <option value="PushOut">PushOut</option>

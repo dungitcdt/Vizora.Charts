@@ -127,6 +127,8 @@ function paint(layer, shapes, tracks = [], old = [], ticks = null) {
         let node;
         switch (s.kind) {
             case "series": {
+                // Each series starts a geometry pass, even after another series' labels.
+                labels = false;
                 parent = parent || group;
                 group = parent.append("g").attr("data-series", s.type);
                 const prior = old[tracks.length];
@@ -272,6 +274,10 @@ function pushSlice(state, offset) {
 }
 
 export function connect(host, dotnet) {
+    connectClient(host, (method, ...args) => dotnet.invokeMethodAsync(method, ...args));
+}
+
+export function connectClient(host, invoke) {
     const state = view(host);
     const svg = state.svg.style("touch-action", "pan-y").style("user-select", "none");
     const tip = select(host).append("div").attr("role", "tooltip");
@@ -279,7 +285,7 @@ export function connect(host, dotnet) {
         "background:#17213b;color:white;padding:8px 12px;border-radius:6px;white-space:pre-line;" +
         "max-width:min(340px,85vw);font:13px/1.55 'Segoe UI',sans-serif;overflow-wrap:anywhere";
     let pending, press, busy = false, sequence = 0, timer;
-    const send = (method, ...args) => dotnet.invokeMethodAsync(method, ...args).catch(error => {
+    const send = (method, ...args) => Promise.resolve().then(() => invoke(method, ...args)).catch(error => {
         if (host.isConnected) console.error(error);
     });
 
@@ -361,13 +367,21 @@ export function connect(host, dotnet) {
         timer = setTimeout(() => send("Resize", Math.round(width), Math.round(height)), 60);
     });
     resize.observe(host);
-    const cleanup = new MutationObserver(() => {
-        if (host.isConnected) return;
+    function dispose() {
+        if (views.get(host) !== state) return;
         cleanup.disconnect();
         resize.disconnect();
         clearTimeout(timer);
         state.clear();
+        select(host).on("keydown.vizora", null);
+        svg.selectAll("*").interrupt();
+        svg.remove();
+        tip.remove();
         views.delete(host);
+    }
+    const cleanup = new MutationObserver(() => {
+        if (!host.isConnected) dispose();
     });
     cleanup.observe(document.body, { childList: true, subtree: true });
+    return dispose;
 }

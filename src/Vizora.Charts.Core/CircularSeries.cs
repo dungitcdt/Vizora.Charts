@@ -199,6 +199,27 @@ public abstract class CircularSeries : SeriesBase
     private double sweepAngle = 360;
     private double cornerRadius;
     private double explodeDistance;
+    private double separatorWidth = 2;
+    private int? separatorColor;
+
+    [System.ComponentModel.DefaultValue(2d)]
+    [System.ComponentModel.Description("Line width between adjacent pie or doughnut slices. Zero hides the lines.")]
+    public double SeparatorWidth
+    {
+        get => separatorWidth;
+        set => Set(ref separatorWidth, value >= 0 && !double.IsInfinity(value)
+            ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+    }
+
+    [System.ComponentModel.DefaultValue(null)]
+    [System.ComponentModel.Description("RGB separator color. When unset, the chart background is used.")]
+    public int? SeparatorColor
+    {
+        get => separatorColor;
+        set => Set(ref separatorColor, value is < 0 or > 0xffffff
+            ? throw new ArgumentOutOfRangeException(nameof(value)) : value);
+    }
+
     private PieHoverMode hoverMode = PieHoverMode.PushOut;
     private double pushOutDistance = 10;
 

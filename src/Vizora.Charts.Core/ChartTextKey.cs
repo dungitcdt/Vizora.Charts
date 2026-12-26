@@ -342,4 +342,6 @@ public enum ChartTextKey
     DesignerPushOutDistance = 336,
     DesignerPushOut = 337,
     DesignerOutline = 338,
+    DesignerSeparatorWidth = 339,
+    DesignerSeparatorColor = 340,
 }

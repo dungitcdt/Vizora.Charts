@@ -89,7 +89,12 @@ async function check(page) {
         return m && Math.hypot(m.e, m.f) > 9.99;
     });
     assert.ok(Math.abs(await slice.evaluate(distance) - 10) < .01);
-    assert.equal(await label.evaluate(n => n.parentNode.getAttribute("transform")), await slice.getAttribute("transform"));
+    // Sample both transforms in the same frame, even during the last animation tick.
+    assert.ok(await label.evaluate(n => {
+        const a = n.parentNode.transform.baseVal.consolidate().matrix;
+        const b = document.querySelector('.plot g[data-series] g[data-slice="0"]').transform.baseVal.consolidate().matrix;
+        return Math.hypot(a.e - b.e, a.f - b.f) < .01;
+    }));
     assert.equal(await plot.locator(".vizora-overlay path").count(), 0);
     await page.mouse.move(1, 1);
     await page.waitForFunction(() => {

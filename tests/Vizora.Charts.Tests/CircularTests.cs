@@ -25,8 +25,51 @@ internal static partial class Program
         public void Key(Forms.Keys key) => OnKeyDown(new Forms.KeyEventArgs(key));
     }
 
+    private sealed class SeparatorProbe : Probe, IChartCanvas
+    {
+        public readonly System.Collections.Generic.List<(int Color, double Width)> Strokes = new();
+
+        void IChartCanvas.Line(double x1, double y1, double x2, double y2, int color, double width)
+        {
+            Strokes.Add((color, width));
+        }
+    }
+
+    private static void TestSeparators(CircularSeries series)
+    {
+        var chart = new ChartModel { Theme = ChartTheme.Dark };
+        chart.Legend.Visible = false;
+        chart.Series.Add(series);
+        series.Items = new[] { new ChartPoint("A", 1), new ChartPoint("B", 2), new ChartPoint("C", 3) };
+
+        SeparatorProbe Render()
+        {
+            var canvas = new SeparatorProbe();
+            new ChartRenderer().Draw(canvas, chart, 600, 400);
+            return canvas;
+        }
+
+        var defaults = Render();
+        Check(series.SeparatorWidth == 2 && series.SeparatorColor == null && defaults.Strokes.Count == 3 &&
+            defaults.Strokes.All(s => s == (chart.Theme.Background, 2d)), "Separators follow the chart background");
+        series.SeparatorColor = 0x159652;
+        series.SeparatorWidth = .5;
+        series.SweepAngle = 180;
+        var half = Render();
+        Check(half.Strokes.Count == 2 && half.Strokes.All(s => s == (0x159652, .5)), "Partial arc separators");
+        var copy = (CircularSeries)ChartXml.Deserialize(ChartXml.Serialize(chart)).Series[0];
+        Check(copy.SeparatorWidth == .5 && copy.SeparatorColor == 0x159652, "Separator XML round trip");
+        series.ExplodeDistance = 12;
+        Check(Render().Strokes.Count == 0, "No separators between exploded slices");
+        series.ExplodeDistance = 0;
+        series.SeparatorWidth = 0;
+        Check(Render().Strokes.Count == 0, "Zero width disables separators");
+    }
+
     private static void TestCircular()
     {
+        TestSeparators(new PieSeries());
+        TestSeparators(new DoughnutSeries());
         var renderer = new ChartRenderer();
         var model = new ChartModel();
         var pie = new PieSeries

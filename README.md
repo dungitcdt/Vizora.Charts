@@ -29,6 +29,10 @@ Run the [web gallery](samples/Vizora.Charts.Samples.Web) with the .NET 8 SDK and
 dotnet run --project samples/Vizora.Charts.Samples.Web -- --urls http://127.0.0.1:5247
 ```
 
+### Angular 21
+
+Run the [Angular 21 demo and TypeScript library](web/README.md) with `cd web`, `npm ci` and `npm start`. The browser gallery includes 16 base charts and 31 examples of variants, analysis, data binding and interactions.
+
 ### Blazor Interactive Server
 
 Reference [Vizora.Charts.Web](src/Vizora.Charts.Web) from an ASP.NET Core application with static files and interactive server components enabled. See [Program.cs](samples/Vizora.Charts.Samples.Web/Program.cs) for registration. Create the model inside the interactive component. Use one instance per user.
@@ -693,6 +697,8 @@ progress.Series.Add(new GaugeSeries
 For PieSeries and DoughnutSeries, set `LabelPosition = PieLabelPosition.Outside` to move percentages outside. Set `ShowLeaderLines = false` to hide connectors while keeping labels visible. Labels default to Inside and connectors default to enabled for outside labels.
 
 Pie and doughnut slices move outward on hover by default. Set `HoverMode = PieHoverMode.PushOut` and `PushOutDistance = 10` to adjust the offset in device-independent pixels. The chart limits the distance to fit the available space. Use `PieHoverMode.Outline` for the original highlight or `PieHoverMode.None` to keep only the tooltip. `ExplodeDistance` controls permanent separation independently.
+
+Pie and doughnut separators default to `SeparatorWidth = 2` and `SeparatorColor = null` (chart background). Set width to 0 to disable them. For a custom color, use `SeparatorColor = 0x334155` in .NET or `separatorColor: '#334155'` in TypeScript. Separators narrow for small slices and are omitted when slices are exploded.
 
 ## Line and area styles
 

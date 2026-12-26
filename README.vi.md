@@ -14,6 +14,10 @@ Chạy [demo web](samples/Vizora.Charts.Samples.Web) với SDK và runtime .NET 
 dotnet run --project samples/Vizora.Charts.Samples.Web -- --urls http://127.0.0.1:5247
 ```
 
+### Angular 21
+
+Xem [thư viện TypeScript và demo Angular 21](web/README.md). Chạy lần lượt `cd web`, `npm ci` và `npm start` để thử 16 mẫu cơ bản và 31 mẫu mở rộng về biến thể, phân tích, dữ liệu và tương tác ngay trên trình duyệt.
+
 ### Blazor Interactive Server
 
 Thêm tham chiếu [Vizora.Charts.Web](src/Vizora.Charts.Web) vào dự án ASP.NET Core. Bật static files và Interactive Server theo [Program.cs](samples/Vizora.Charts.Samples.Web/Program.cs). Khởi tạo model riêng cho từng người dùng bên trong component tương tác.
@@ -627,6 +631,8 @@ progress.Series.Add(new GaugeSeries
 Với PieSeries và DoughnutSeries, đặt `LabelPosition = PieLabelPosition.Outside` để đưa phần trăm ra ngoài. Đặt `ShowLeaderLines = false` để ẩn đường nối mà vẫn giữ nhãn. Mặc định nhãn nằm bên trong và đường nối được bật khi chuyển ra ngoài.
 
 Mặc định khi rê chuột, lát Pie và Doughnut dịch ra ngoài 10 px. Đặt `HoverMode = PieHoverMode.PushOut` và chỉnh `PushOutDistance` theo đơn vị pixel độc lập với DPI. Chart giới hạn khoảng đẩy theo không gian còn trống. Chọn `PieHoverMode.Outline` để dùng hiệu ứng viền cũ hoặc `PieHoverMode.None` để chỉ hiện tooltip. `ExplodeDistance` vẫn điều chỉnh khoảng tách cố định giữa các lát.
+
+Đường phân cách Pie và Doughnut mặc định có `SeparatorWidth = 2` và `SeparatorColor = null` (theo màu nền chart). Đặt độ rộng bằng 0 để tắt. Ví dụ màu tùy chỉnh là `SeparatorColor = 0x334155` trên .NET hoặc `separatorColor: '#334155'` trên TypeScript. Đường phân cách tự thu hẹp với lát nhỏ và ẩn khi các lát đã tách rời.
 
 ## Đường, vùng và bảng thuộc tính
 
